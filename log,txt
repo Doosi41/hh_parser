@@ -1,0 +1,3 @@
+unset HH_ACCESS_TOKEN
+export HH_USER_AGENT='HHParser/1.0 (altaiabdurahim07@gmail.com)'
+python3 hh_parser.py 'c++' --remote --days 7 --limit 30

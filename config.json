@@ -1,0 +1,26 @@
+{
+  "title_queries": [
+    "C++",
+    "\"C developer\"",
+    "\"разработчик C\"",
+    "C#",
+    "Qt",
+    "Linux",
+    "Embedded",
+    "\"Junior Software Engineer\"",
+    "\"младший разработчик\"",
+    "\"System Programmer\"",
+    "\"системный программист\"",
+    "Backend",
+    "\"бэкенд-разработчик\"",
+    "\"IT intern\"",
+    "\"IT-стажировка\"",
+    "\"стажер-разработчик\"",
+    "\"стажер-программист\""
+  ],
+  "filters": {
+    "period": 14,
+    "experience": ["noExperience", "between1And3"]
+  },
+  "limit": 30
+}
