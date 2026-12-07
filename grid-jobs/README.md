@@ -66,5 +66,5 @@ uses a job-specific application link only when the original post contains a
 single unambiguous link on a supported hiring platform.
 
 **View listing** opens a direct employer or hiring-platform page. If none is
-available, the source name links to the job board instead. **Direct links
+available, the card shows an explicitly labeled link to the job board. **Direct links
 only** filters out cards without an employer URL.

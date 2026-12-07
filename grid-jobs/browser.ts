@@ -140,8 +140,8 @@ function card(job:Job) {
   updateBookmark();
   const url = listingURL(job.source,job.url);
   const direct = applicationURL(job.source,job.applyUrl ?? '');
-  const sourceLabel = make('strong', url ? '' : job.source);
-  if (url) {
+  const sourceLabel = make('strong', direct && url ? '' : job.source);
+  if (direct && url) {
     const sourceLink = make('a',job.source);
     sourceLink.href = url.href;
     sourceLink.target = '_blank';
@@ -155,12 +155,15 @@ function card(job:Job) {
   job.tags.slice(0,3).forEach(tag => chips.append(make('span',tag)));
   const foot = make('div','','job-footer');
   foot.append(make('span',job.salary || t('Salary not listed','Зарплата не указана')));
-  if (direct) {
-    const link = make('a',t('View listing ↗','К работодателю ↗'));
-    link.href = direct.href;
+  const target = direct ?? url;
+  if (target) {
+    const label = direct ? t('View listing','К работодателю') : t('On ','На ') + job.source;
+    const link = make('a',label + ' ↗');
+    link.href = target.href;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.setAttribute('aria-label',t('View employer listing: ','Вакансия у работодателя: ') + job.title);
+    link.setAttribute('aria-label', direct ? t('View employer listing: ','Вакансия у работодателя: ') + job.title :
+      t('View on ','Открыть на ') + job.source + ': ' + job.title);
     foot.append(link);
   }
   article.append(head,title,make('p',job.location || t('Check the listing for location details','Регион указан в объявлении'),'region'),chips,foot);
