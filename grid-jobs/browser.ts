@@ -76,7 +76,8 @@ const selectedCategories = checkboxFilter(
   'category', [...Object.keys(categories), internshipCategory], 'All categories',
 );
 const salary = get<HTMLInputElement>('salary');
-const more = get<HTMLButtonElement>('more');
+const pagination = get('pagination');
+const pageSize = 12;
 const retry = get<HTMLButtonElement>('retry');
 const saved = new Map<string,Job>();
 try {
@@ -85,7 +86,7 @@ try {
   }
 } catch {}
 let jobs:Job[] = [];
-let limit = 12;
+let currentPage = 1;
 let favourites = false;
 let loading = false;
 let failed = false;
@@ -129,6 +130,44 @@ function card(job:Job) {
   return article;
 }
 
+function drawPagination(pageCount: number) {
+  pagination.hidden = pageCount <= 1;
+  pagination.replaceChildren();
+  if (pagination.hidden) return;
+
+  function pageButton(label: string, page: number, disabled = false) {
+    const button = make('button', label);
+    button.type = 'button';
+    button.disabled = disabled;
+    button.onclick = () => {
+      currentPage = page;
+      draw();
+      const heading = get('board-title');
+      heading.focus({preventScroll:true});
+      get('vacancies').scrollIntoView({block:'start'});
+    };
+    pagination.append(button);
+    return button;
+  }
+
+  pageButton('Previous', currentPage - 1, currentPage === 1);
+  let previous = 0;
+  for (let page = 1; page <= pageCount; page++) {
+    const nearCurrent = Math.abs(page - currentPage) <= 1;
+    if (page > 4 && page < pageCount - 1 && !nearCurrent) continue;
+    if (page - previous > 1) {
+      const gap = make('span', '…');
+      gap.setAttribute('aria-hidden', 'true');
+      pagination.append(gap);
+    }
+    const button = pageButton(String(page), page, page === currentPage);
+    button.setAttribute('aria-label', `Page ${page}`);
+    if (page === currentPage) button.setAttribute('aria-current', 'page');
+    previous = page;
+  }
+  pageButton('Next', currentPage + 1, currentPage === pageCount);
+}
+
 function draw() {
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const geo = locationFilter.value.toLowerCase().trim();
@@ -148,20 +187,25 @@ function draw() {
     return matchesCategory && (!sources.size || sources.has(job.source)) && (!salary.checked || job.salary) &&
       job.location.toLowerCase().includes(geo) && terms.every(term => text.includes(term));
   });
+  const pageCount = Math.max(1, Math.ceil(list.length / pageSize));
+  currentPage = Math.min(currentPage, pageCount);
+  const start = (currentPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, list.length);
   get('saved-count').textContent = String(savedTechJobs.length);
   get('board-title').textContent = favourites ? 'Saved jobs' : 'Jobs';
-  get('count').textContent = loading && !favourites ? '' : 'Results: ' + list.length;
+  get('count').textContent = loading && !favourites ? '' :
+    list.length ? `Showing ${start + 1}–${end} of ${list.length}` : 'Results: 0';
   const results = get('results');
-  results.replaceChildren(...list.slice(0,limit).map(card));
+  results.replaceChildren(...list.slice(start,end).map(card));
   if (!list.length) results.append(make('p', !favourites && loading ? 'Loading jobs…' :
     !favourites && failed ? 'Job feeds are temporarily unavailable.' : 'No jobs match these filters.','empty'));
-  more.hidden = list.length <= limit;
+  drawPagination(pageCount);
 }
 function tab(savedOnly:boolean) {
   favourites = savedOnly;
   get('all-link').setAttribute('aria-current', String(!savedOnly));
   get('saved-link').setAttribute('aria-current', String(savedOnly));
-  limit = 12;
+  currentPage = 1;
   draw();
 }
 async function load() {
@@ -190,17 +234,10 @@ async function load() {
   }
 }
 
-for (const [name, home] of Object.entries(sourceHomes)) {
-  const link = make('a',name);
-  link.href = home;
-  get('source-links').append(link);
-}
-
 get('all-link').onclick = () => tab(false);
 get('saved-link').onclick = () => tab(true);
 get('filters').onsubmit = event => event.preventDefault();
-get('filters').oninput = () => { limit = 12; draw(); };
-more.onclick = () => { limit += 12; draw(); };
+get('filters').oninput = () => { currentPage = 1; draw(); };
 retry.onclick = load;
 tab(false);
 void load();
