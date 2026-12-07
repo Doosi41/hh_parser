@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Jobs — IT jobs</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="shell"><a class="brand" href="/"><i aria-hidden="true">//</i> GRID<em>JOBS</em></a><nav aria-label="Main navigation"><a id="all-link" href="#vacancies">Jobs</a><a id="saved-link" href="#vacancies">Saved jobs <small id="saved-count">0</small></a></nav></header>
+<main>
+<section class="hero shell"><div><p class="eyebrow">IT JOBS &amp; INTERNSHIPS</p><h1>FIND YOUR<br><em>NEXT IT ROLE.</em></h1><p class="intro">Find IT jobs and internships in Kyrgyzstan and remote roles worldwide. Search by role, company, or skill, then apply through the original listing.</p><a class="primary" href="#vacancies">Browse jobs ↘</a></div></section>
+<section class="shell board" id="vacancies"><div class="board-head"><h2 id="board-title">Jobs</h2><p id="count" role="status"></p></div>
+<form id="filters">
+<label>Search<input type="search" id="query" placeholder="Role, company, or skill"></label>
+<label>Source<select id="source"><option value="">All sources</option></select></label>
+<label>Category<select id="category"><option value="">All categories</option></select></label>
+<label>Location<input type="search" id="location" placeholder="e.g. Europe"></label>
+<label class="check"><input type="checkbox" id="salary">With salary</label>
+</form>
+<div class="feed"><div id="feed-status" aria-label="Source status"></div><button id="retry" hidden>Retry</button></div>
+<div id="results" class="results"></div><button id="more" hidden>Show more</button></section>
+</main>
+<footer class="shell"><b>GRID JOBS</b><nav id="source-links" aria-label="Job sources"></nav></footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
