@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { listingURL, type Job, type Source } from './types.ts';
+import { applicationURL, listingURL, type Job, type Source } from './types.ts';
 
 type Row = Record<string, unknown>;
 type Listing = {
@@ -10,6 +10,7 @@ type Listing = {
   tags?: unknown;
   date?: unknown;
   url: unknown;
+  applyUrl?: unknown;
   salary?: string;
 };
 type Download = (url: string, headers?: Record<string,string>) => Promise<Response>;
@@ -58,6 +59,28 @@ function plain(value: unknown) {
     const code = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2),16) : Number(entity.slice(1));
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
   });
+}
+
+// For community posts, accept only an unambiguous job-specific ATS link supplied by the author.
+const atsJobPaths: Record<string,RegExp> = {
+  'jobs.ashbyhq.com': /^\/[^/]+\/[0-9a-f-]{36}(?:\/|$)/i,
+  'jobs.lever.co': /^\/[^/]+\/[0-9a-f-]{36}(?:\/|$)/i,
+  'job-boards.greenhouse.io': /^\/[^/]+\/jobs\/\d+(?:\/|$)/,
+  'job-boards.eu.greenhouse.io': /^\/[^/]+\/jobs\/\d+(?:\/|$)/,
+  'boards.greenhouse.io': /^\/[^/]+\/jobs\/\d+(?:\/|$)/,
+  'apply.workable.com': /^\/[^/]+\/j\/[a-z0-9]+(?:\/|$)/i,
+  'jobs.smartrecruiters.com': /^\/[^/]+\/\d+(?:-|\/|$)/,
+};
+
+function postedApplication(comment: string) {
+  const candidates = new Set<string>();
+  for (const [,href] of comment.matchAll(/<a\s[^>]*?\bhref=["']([^"']+)["']/gi)) {
+    const url = applicationURL('Hacker News',plain(href));
+    if (url && Object.hasOwn(atsJobPaths,url.hostname) && atsJobPaths[url.hostname].test(url.pathname)) {
+      candidates.add(url.href);
+    }
+  }
+  return candidates.size === 1 ? [...candidates][0] : undefined;
 }
 
 const remote = /\b(?:fully remote|100% remote|remote (?:only|position|role|work)|position is remote|work from (?:home|anywhere))\b/i;
@@ -158,7 +181,7 @@ const adapters: Record<Source,Load> = {
   DevKG: listingPages('DevKG', 'https://devkg.com/ru/rabota'),
   'Remote OK': json('https://remoteok.com/api', row => ({
     id:row.id, title:row.position, company:row.company, date:row.date,
-    url:row.url, location:row.location, tags:row.tags, salary:salary(row.salary_min,row.salary_max,'USD'),
+    url:row.url, applyUrl:row.apply_url, location:row.location, tags:row.tags, salary:salary(row.salary_min,row.salary_max,'USD'),
   })),
   Jobicy: json('https://jobicy.com/api/jobs?limit=50', row => ({
     id:row.id, title:row.jobTitle, company:row.companyName, date:row.pubDate, url:row.url,
@@ -208,7 +231,8 @@ const adapters: Record<Source,Load> = {
     const suffix = ' at ' + plain(row['job:company']);
     return {
       title:raw.endsWith(suffix) ? raw.slice(0,-suffix.length) : raw, company:plain(row['job:company']),
-      location:plain(row['job:location']), date:row.pubDate, url:row.link, tags:labels(row.category),
+      location:plain(row['job:location']), date:row.pubDate, url:row.link,
+      applyUrl:plain(row['job:apply_url']), tags:labels(row.category),
     };
   }),
   'Hacker News': async download => {
@@ -226,13 +250,14 @@ const adapters: Record<Source,Load> = {
     return rows(response.hits).flatMap(row => {
       const commentId = text(row.objectID);
       if (String(row.parent_id) !== id || !/^\d+$/.test(commentId)) return [];
-      const header = plain(text(row.comment_text).split(/<p>|<br\s*\/?\s*>/i)[0].replace(/<[^>]*>/g,''));
+      const comment = text(row.comment_text);
+      const header = plain(comment.split(/<p>|<br\s*\/?\s*>/i)[0].replace(/<[^>]*>/g,''));
       const parts = header.split('|').map(part => part.trim());
       const location = parts.find(part => /\bremote\b/i.test(part) && !/\bno remote\b|remote.*\b(?:unavailable|not offered|not allowed)\b/i.test(part));
       const [company,title] = parts;
       if (!company || !title || !location || location === company || title === location || title.length > 180) return [];
       return [{company, title, location, date:row.created_at,
-        url:`https://news.ycombinator.com/item?id=${commentId}`, tags:['Remote']}];
+        url:`https://news.ycombinator.com/item?id=${commentId}`, applyUrl:postedApplication(comment), tags:['Remote']}];
     });
   },
 };
@@ -248,6 +273,7 @@ export async function loadSource(source: Source, download: Download): Promise<Jo
       id:`${source}:${listing.id ?? url.pathname+url.search}`, source, title,
       company:text(listing.company), location:text(listing.location),
       tags:labels(listing.tags), salary:listing.salary ?? '', url:url.href,
+      applyUrl:applicationURL(source,text(listing.applyUrl))?.href,
       date:Number.isFinite(date) ? new Date(date).toISOString() : '',
     }];
   });

@@ -1,4 +1,4 @@
-import { isInternship, isTechJob, listingURL, sourceHomes, type Feed, type Job } from './types.js';
+import { applicationURL, isInternship, isTechJob, listingURL, sourceHomes, type Feed, type Job } from './types.js';
 
 function get<T extends HTMLElement = HTMLElement>(id:string) {
   return document.getElementById(id) as T;
@@ -29,7 +29,7 @@ const categories = {
   'Cybersecurity': /\b(?:cyber[ -]?security|information security|security engineer|security analyst|cyber defense|appsec|infosec|penetration test\w*|blue team|red team)\b|информационной безопасности|кибербезопасност/i,
   'UX & UI Design': /\b(?:ux|ui|product design|interaction design)\b/i,
   'Product & Project Management': /\b(?:product[ -](?:manag\w*|owner|lead|strateg\w*)|project[ -]manag\w*|program[ -]manag\w*|scrum master|agile coach)\b/i,
-  'IT Support': /\b(?:technical support|it support|help[ -]?desk|it technician|desktop support)\b|техническо[йия] поддержк/i,
+  'IT Support': /\b(?:technical support|support engineer|it support|help[ -]?desk|it technician|desktop support)\b|техническо[йия] поддержк/i,
 };
 const internshipCategory = 'Internships & Apprenticeships';
 
@@ -137,20 +137,31 @@ function card(job:Job) {
     else { updateBookmark(); get('saved-count').textContent = String([...saved.values()].filter(isTechJob).length); }
   };
   updateBookmark();
-  head.append(make('strong',job.source),make('span',Number.isNaN(+date) ? '' : date.toLocaleDateString(language,{month:'short',day:'numeric'})),bookmark);
+  const url = listingURL(job.source,job.url);
+  const direct = applicationURL(job.source,job.applyUrl ?? '');
+  const sourceLabel = make('strong', direct && url ? '' : job.source);
+  if (direct && url) {
+    const sourceLink = make('a',job.source);
+    sourceLink.href = url.href;
+    sourceLink.target = '_blank';
+    sourceLink.rel = 'noopener';
+    sourceLabel.append(sourceLink);
+  }
+  head.append(sourceLabel,make('span',Number.isNaN(+date) ? '' : date.toLocaleDateString(language,{month:'short',day:'numeric'})),bookmark);
   const title = make('div','','job-title');
   title.append(make('h3',job.title),make('p',job.company));
   const chips = make('div','','chips');
   job.tags.slice(0,3).forEach(tag => chips.append(make('span',tag)));
   const foot = make('div','','job-footer');
   foot.append(make('span',job.salary || t('Salary not listed','Зарплата не указана')));
-  const url = listingURL(job.source,job.url);
-  if (url) {
-    const link = make('a',t('View listing ↗','К вакансии ↗'));
-    link.href = url.href;
+  const target = direct ?? url;
+  if (target) {
+    const link = make('a',direct ? t('Apply directly ↗','Откликнуться напрямую ↗') : t('View listing ↗','К вакансии ↗'));
+    link.href = target.href;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.setAttribute('aria-label', t('View listing on ','Вакансия на ') + job.source + ': ' + job.title);
+    link.setAttribute('aria-label', direct ? t('Apply directly: ','Откликнуться напрямую: ') + job.title :
+      t('View listing on ','Вакансия на ') + job.source + ': ' + job.title);
     foot.append(link);
   }
   article.append(head,title,make('p',job.location || t('Check the listing for location details','Регион указан в объявлении'),'region'),chips,foot);
@@ -243,6 +254,9 @@ async function load() {
     const response = await fetch('/api/jobs',{signal:AbortSignal.timeout(12000)});
     const feed = await response.json() as Feed;
     jobs = feed.jobs;
+    for (const job of jobs) {
+      if (saved.has(job.id)) saved.set(job.id,job);
+    }
     failed = !response.ok;
     retry.hidden = !failed;
   } catch {

@@ -59,3 +59,8 @@ feed as a Node.js Function at `/api/jobs`. Use Node.js 24.x.
 
 For HeadHunter, set `HH_ACCESS_TOKEN` and `HH_USER_AGENT` as server-side
 environment variables and redeploy after changing them.
+
+When a source supplies a direct application URL, the card links to that URL
+and retains a separate link to the source listing. For Hacker News, the app
+uses a job-specific application link only when the original post contains a
+single unambiguous link on a supported hiring platform.

@@ -170,3 +170,5 @@ footer a:focus-visible { text-decoration: underline; }
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+.metadata strong a:hover { text-decoration: underline; }
