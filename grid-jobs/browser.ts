@@ -154,7 +154,7 @@ function drawPagination(pageCount: number) {
   let previous = 0;
   for (let page = 1; page <= pageCount; page++) {
     const nearCurrent = Math.abs(page - currentPage) <= 1;
-    if (page > 4 && page < pageCount - 1 && !nearCurrent) continue;
+    if (page > 3 && page < pageCount - 1 && !nearCurrent) continue;
     if (page - previous > 1) {
       const gap = make('span', '…');
       gap.setAttribute('aria-hidden', 'true');
@@ -211,20 +211,13 @@ function tab(savedOnly:boolean) {
 async function load() {
   loading = true;
   retry.hidden = true;
-  get('feed-status').replaceChildren();
   draw();
   try {
     const response = await fetch('/api/jobs',{signal:AbortSignal.timeout(12000)});
     const feed = await response.json() as Feed;
     jobs = feed.jobs;
     failed = !response.ok;
-    const labels = {live:'online',cached:'cached',unavailable:'unavailable'};
-    get('feed-status').replaceChildren(...feed.sources.map(entry => {
-      const item = make('span', entry.name + ' · ' + labels[entry.status]);
-      item.dataset.status = entry.status;
-      return item;
-    }));
-    retry.hidden = feed.sources.every(entry => entry.status === 'live');
+    retry.hidden = !failed;
   } catch {
     failed = true;
     retry.hidden = false;
