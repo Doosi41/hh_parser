@@ -123,3 +123,5 @@ footer a {
   color: #f7f1eb;
   gap: 8px;
 }
+
+footer a:focus-visible { text-decoration: underline; }
