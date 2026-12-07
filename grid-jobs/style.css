@@ -112,3 +112,10 @@ footer { display: flex; justify-content: center; }
 }
 #results { margin-top: 12px; }
 #retry { margin-top: 12px; }
+
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+}
