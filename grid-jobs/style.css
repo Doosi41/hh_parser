@@ -125,3 +125,22 @@ footer a {
 }
 
 footer a:focus-visible { text-decoration: underline; }
+
+#language {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: #f7f1eb;
+  background: #191619;
+  font-weight: 700;
+}
+
+#language:hover { border-color: #ff9b91; }
+
+@media (max-width: 390px) {
+  header { gap: 8px; }
+  #main-nav { gap: 8px; }
+  .brand { letter-spacing: 0; }
+}

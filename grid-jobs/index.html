@@ -7,36 +7,36 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="shell"><a class="brand" href="/"><i aria-hidden="true">//</i> GRID<em>JOBS</em></a><nav aria-label="Main navigation"><a id="all-link" href="#vacancies">Jobs</a><a id="saved-link" href="#vacancies">Saved jobs <small id="saved-count">0</small></a></nav></header>
+<header class="shell"><a class="brand" href="/"><i aria-hidden="true">//</i> GRID<em>JOBS</em></a><nav id="main-nav" aria-label="Main navigation"><a id="all-link" href="#vacancies" data-ru="Вакансии">Jobs</a><a id="saved-link" href="#vacancies"><span data-ru="Избранное">Saved jobs</span> <small id="saved-count">0</small></a><button id="language" type="button" aria-label="Switch to Russian">RU</button></nav></header>
 <main>
-<section class="hero shell"><div><p class="eyebrow">IT JOBS &amp; INTERNSHIPS</p><h1>FIND YOUR<br><em>NEXT IT ROLE.</em></h1><p class="intro">Find IT jobs and internships in Kyrgyzstan and remote roles worldwide. Search by role, company, or skill, then apply through the original listing.</p><a class="primary" href="#vacancies">Browse jobs ↘</a></div></section>
+<section class="hero shell"><div><p class="eyebrow" data-ru="IT-ВАКАНСИИ И СТАЖИРОВКИ">IT JOBS &amp; INTERNSHIPS</p><h1><span data-ru="НАЙДИ СВОЮ">FIND YOUR</span><br><em data-ru="РАБОТУ В IT.">NEXT IT ROLE.</em></h1><p class="intro" data-ru="IT-вакансии и стажировки в Кыргызстане, а также удалённая работа по всему миру. Ищи по должности, компании или навыку и откликайся на сайте источника.">Find IT jobs and internships in Kyrgyzstan and remote roles worldwide. Search by role, company, or skill, then apply through the original listing.</p><a class="primary" href="#vacancies" data-ru="Смотреть вакансии ↘">Browse jobs ↘</a></div></section>
 <section class="shell board" id="vacancies"><div class="board-head"><h2 id="board-title" tabindex="-1">Jobs</h2><p id="count" role="status"></p></div>
 <form id="filters">
-<label>Search<input type="search" id="query" placeholder="Role, company, or skill"></label>
+<label><span data-ru="Поиск">Search</span><input type="search" id="query" placeholder="Role, company, or skill"></label>
 <div class="filter-field">
-  <span id="source-label">Source</span>
+  <span id="source-label" data-ru="Источник">Source</span>
   <details id="source" class="filter-picker">
     <summary aria-labelledby="source-label source-summary"><span id="source-summary"></span></summary>
     <div class="filter-panel">
-      <button type="button" class="clear-filter" aria-label="Clear source selection" disabled>Clear</button>
+      <button type="button" class="clear-filter" aria-label="Clear source selection" disabled data-ru="Сбросить">Clear</button>
       <div class="filter-options" role="group" aria-labelledby="source-label"></div>
     </div>
   </details>
 </div>
 <div class="filter-field">
-  <span id="category-label">Category</span>
+  <span id="category-label" data-ru="Направление">Category</span>
   <details id="category" class="filter-picker">
     <summary aria-labelledby="category-label category-summary"><span id="category-summary"></span></summary>
     <div class="filter-panel">
-      <button type="button" class="clear-filter" aria-label="Clear category selection" disabled>Clear</button>
+      <button type="button" class="clear-filter" aria-label="Clear category selection" disabled data-ru="Сбросить">Clear</button>
       <div class="filter-options" role="group" aria-labelledby="category-label"></div>
     </div>
   </details>
 </div>
-<label>Location<input type="search" id="location" placeholder="e.g. Europe"></label>
-<label class="check"><input type="checkbox" id="salary">With salary</label>
+<label><span data-ru="Регион">Location</span><input type="search" id="location" placeholder="e.g. Europe"></label>
+<label class="check"><input type="checkbox" id="salary"><span data-ru="С зарплатой">With salary</span></label>
 </form>
-<button id="retry" type="button" hidden>Retry</button>
+<button id="retry" type="button" hidden data-ru="Повторить">Retry</button>
 <div id="results" class="results"></div><nav id="pagination" aria-label="Job pages" hidden></nav></section>
 </main>
 <footer class="shell"><a href="https://github.com/Doosi41">GitHub · Doosi41 <span aria-hidden="true">↗</span></a></footer>
