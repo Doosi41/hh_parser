@@ -50,3 +50,12 @@ excluded.
   `HH_USER_AGENT` in an untracked `.env` file or export them in your shell.
   The token is used only by the server. Restart Grid Jobs after changing these
   settings.
+
+## Deploy on Vercel
+
+Import `Doosi41/hh_parser` and set **Root Directory** to `grid-jobs`.
+The checked-in `vercel.json` builds the site into `dist` and exposes the jobs
+feed as a Node.js Function at `/api/jobs`. Use Node.js 24.x.
+
+For HeadHunter, set `HH_ACCESS_TOKEN` and `HH_USER_AGENT` as server-side
+environment variables and redeploy after changing them.

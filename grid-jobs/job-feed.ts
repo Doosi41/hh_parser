@@ -1,5 +1,3 @@
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
 import { isTechJob, sourceHomes, type Feed, type Job, type Source } from './types.ts';
 import { loadSource } from './sources.ts';
 
@@ -42,36 +40,14 @@ function collect(source:Source) {
   return request;
 }
 
-const files = new Map([
-  ['/',['index.html','text/html; charset=utf-8']],
-  ['/style.css',['style.css','text/css; charset=utf-8']],
-  ['/types.js',['dist/types.js','text/javascript; charset=utf-8']],
-  ['/app.js',['dist/app.js','text/javascript; charset=utf-8']],
-  ['/hero.webp',['public/hero.webp','image/webp']],
-]);
-
-createServer(async (req,res) => {
-  const path = (req.url ?? '/').split('?')[0];
-  if (path === '/api/jobs') {
-    const jobs = (await Promise.all(sources.map(collect))).flat().sort((a,b) => b.date.localeCompare(a.date));
-    const seen = new Set<string>();
-    const unique = jobs.filter(job => {
-      const key = !job.company ? job.id : [job.company,job.title,job.location].map(value => value.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]+/gu,'')).join('|');
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    const feed:Feed = {jobs:unique,sources:sources.map(name => ({name,status:cache.get(name)?.status ?? 'unavailable'}))};
-    res.writeHead(feed.sources.every(entry => entry.status === 'unavailable') ? 503 : 200,{'Content-Type':'application/json; charset=utf-8'});
-    return res.end(JSON.stringify(feed));
-  }
-  const file = files.get(path);
-  if (file) {
-    try {
-      const content = await readFile(new URL(file[0],import.meta.url));
-      res.writeHead(200,{'Content-Type':file[1]});
-      return res.end(content);
-    } catch {}
-  }
-  res.writeHead(404).end('Not found');
-}).listen(Number(process.env.PORT || 4176),'127.0.0.1',() => console.log(`Grid Jobs → http://127.0.0.1:${process.env.PORT || 4176}`));
+export async function getFeed(): Promise<Feed> {
+  const jobs = (await Promise.all(sources.map(collect))).flat().sort((a,b) => b.date.localeCompare(a.date));
+  const seen = new Set<string>();
+  const unique = jobs.filter(job => {
+    const key = !job.company ? job.id : [job.company,job.title,job.location].map(value => value.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]+/gu,'')).join('|');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return {jobs:unique,sources:sources.map(name => ({name,status:cache.get(name)?.status ?? 'unavailable'}))};
+}

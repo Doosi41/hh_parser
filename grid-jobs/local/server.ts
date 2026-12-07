@@ -1,0 +1,27 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import jobs from '../api/jobs.ts';
+
+const files = new Map([
+  ['/',['dist/index.html','text/html; charset=utf-8']],
+  ['/style.css',['dist/style.css','text/css; charset=utf-8']],
+  ['/types.js',['dist/types.js','text/javascript; charset=utf-8']],
+  ['/browser.js',['dist/browser.js','text/javascript; charset=utf-8']],
+  ['/hero.webp',['dist/hero.webp','image/webp']],
+]);
+
+createServer(async (req,res) => {
+  const path = (req.url ?? '/').split('?')[0];
+  if (path === '/api/jobs') {
+    return jobs(req, res);
+  }
+  const file = files.get(path);
+  if (file) {
+    try {
+      const content = await readFile(new URL('../'+file[0],import.meta.url));
+      res.writeHead(200,{'Content-Type':file[1]});
+      return res.end(content);
+    } catch {}
+  }
+  res.writeHead(404).end('Not found');
+}).listen(Number(process.env.PORT || 4176),'127.0.0.1',() => console.log(`Grid Jobs → http://127.0.0.1:${process.env.PORT || 4176}`));
