@@ -9,7 +9,7 @@
 @media(max-width:980px){.shell{width:calc(100% - 36px)}.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){header{min-height:60px}nav{gap:10px;font-size:.75rem}.hero{min-height:438px;margin-top:13px;align-items:end;background:linear-gradient(0deg,#100e10 6%,#100e10ed 38%,#100e1040 95%),url('/hero.webp') 60% top/auto 82% no-repeat #211116}.hero>div{padding:105px 18px 28px}h1{font-size:clamp(31px,11vw,59px)}.board{padding-top:25px}#filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.results{grid-template-columns:1fr}}
 
-footer a:hover { text-decoration: underline; }
+footer a:hover { border-color: #ff9b91; }
 footer { display: flex; justify-content: center; }
 
 @media (min-width: 641px) and (max-width: 890px) {
