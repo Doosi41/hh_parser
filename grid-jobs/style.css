@@ -172,3 +172,6 @@ footer a:focus-visible { text-decoration: underline; }
 }
 
 .metadata strong a:hover { text-decoration: underline; }
+
+.filter-checks { display: grid; gap: 4px; }
+#filters .filter-checks .check { height: auto; min-height: 23px; }

@@ -29,11 +29,17 @@ export function listingURL(source: Source, value: string): URL | null {
   }
 }
 
+const jobBoardDomains = [
+  ...Object.values(sourceHomes).map(home => new URL(home).hostname.replace(/^www\./, '')),
+  'hh.ru', 'hh.kg', 'linkedin.com', 'indeed.com', 'glassdoor.com',
+];
+
 export function applicationURL(source: Source, value: string): URL | null {
   if (!value || !Object.hasOwn(sourceHomes,source) || listingURL(source,value)) return null;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password ? url : null;
+    const isJobBoard = jobBoardDomains.some(domain => url.hostname === domain || url.hostname.endsWith('.' + domain));
+    return url.protocol === 'https:' && !url.username && !url.password && !isJobBoard ? url : null;
   } catch {
     return null;
   }

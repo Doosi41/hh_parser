@@ -103,6 +103,7 @@ const categoryFilter = checkboxFilter(
   value => t(value, categoryLabels[value] ?? value),
 );
 const salary = get<HTMLInputElement>('salary');
+const directOnly = get<HTMLInputElement>('direct-only');
 const pagination = get('pagination');
 const pageSize = 12;
 const retry = get<HTMLButtonElement>('retry');
@@ -139,8 +140,8 @@ function card(job:Job) {
   updateBookmark();
   const url = listingURL(job.source,job.url);
   const direct = applicationURL(job.source,job.applyUrl ?? '');
-  const sourceLabel = make('strong', direct && url ? '' : job.source);
-  if (direct && url) {
+  const sourceLabel = make('strong', url ? '' : job.source);
+  if (url) {
     const sourceLink = make('a',job.source);
     sourceLink.href = url.href;
     sourceLink.target = '_blank';
@@ -154,14 +155,12 @@ function card(job:Job) {
   job.tags.slice(0,3).forEach(tag => chips.append(make('span',tag)));
   const foot = make('div','','job-footer');
   foot.append(make('span',job.salary || t('Salary not listed','Зарплата не указана')));
-  const target = direct ?? url;
-  if (target) {
-    const link = make('a',direct ? t('Apply directly ↗','Откликнуться напрямую ↗') : t('View listing ↗','К вакансии ↗'));
-    link.href = target.href;
+  if (direct) {
+    const link = make('a',t('View listing ↗','К работодателю ↗'));
+    link.href = direct.href;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.setAttribute('aria-label', direct ? t('Apply directly: ','Откликнуться напрямую: ') + job.title :
-      t('View listing on ','Вакансия на ') + job.source + ': ' + job.title);
+    link.setAttribute('aria-label',t('View employer listing: ','Вакансия у работодателя: ') + job.title);
     foot.append(link);
   }
   article.append(head,title,make('p',job.location || t('Check the listing for location details','Регион указан в объявлении'),'region'),chips,foot);
@@ -223,6 +222,7 @@ function draw() {
       (includeInternships && isInternship(job)) ||
       patterns.some(pattern => pattern.test([job.title,...job.tags].join(' ')));
     return matchesCategory && (!sources.size || sources.has(job.source)) && (!salary.checked || job.salary) &&
+      (!directOnly.checked || applicationURL(job.source,job.applyUrl ?? '')) &&
       job.location.toLowerCase().includes(geo) && terms.every(term => text.includes(term));
   });
   const pageCount = Math.max(1, Math.ceil(list.length / pageSize));

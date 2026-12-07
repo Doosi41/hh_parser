@@ -64,3 +64,7 @@ When a source supplies a direct application URL, the card links to that URL
 and retains a separate link to the source listing. For Hacker News, the app
 uses a job-specific application link only when the original post contains a
 single unambiguous link on a supported hiring platform.
+
+**View listing** opens a direct employer or hiring-platform page. If none is
+available, the source name links to the job board instead. **Direct links
+only** filters out cards without an employer URL.
