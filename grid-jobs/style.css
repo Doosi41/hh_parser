@@ -144,3 +144,29 @@ footer a:focus-visible { text-decoration: underline; }
   #main-nav { gap: 8px; }
   .brand { letter-spacing: 0; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  .hero > div { animation: grid-enter 520ms cubic-bezier(.16, 1, .3, 1) both; }
+
+  .job {
+    animation: grid-enter 300ms cubic-bezier(.16, 1, .3, 1) backwards;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .job:nth-child(3n + 2) { animation-delay: 25ms; }
+  .job:nth-child(3n) { animation-delay: 50ms; }
+
+  .filter-picker[open] .filter-panel {
+    animation: grid-enter 200ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+
+  :is(.primary, .bookmark, #language, #pagination button, footer a) {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  @keyframes grid-enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
