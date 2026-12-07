@@ -13,8 +13,26 @@
 <section class="shell board" id="vacancies"><div class="board-head"><h2 id="board-title">Jobs</h2><p id="count" role="status"></p></div>
 <form id="filters">
 <label>Search<input type="search" id="query" placeholder="Role, company, or skill"></label>
-<label>Source<select id="source"><option value="">All sources</option></select></label>
-<label>Category<select id="category"><option value="">All categories</option></select></label>
+<div class="filter-field">
+  <span id="source-label">Source</span>
+  <details id="source" class="filter-picker">
+    <summary aria-labelledby="source-label source-summary"><span id="source-summary"></span></summary>
+    <div class="filter-panel">
+      <button type="button" class="clear-filter" aria-label="Clear source selection" disabled>Clear</button>
+      <div class="filter-options" role="group" aria-labelledby="source-label"></div>
+    </div>
+  </details>
+</div>
+<div class="filter-field">
+  <span id="category-label">Category</span>
+  <details id="category" class="filter-picker">
+    <summary aria-labelledby="category-label category-summary"><span id="category-summary"></span></summary>
+    <div class="filter-panel">
+      <button type="button" class="clear-filter" aria-label="Clear category selection" disabled>Clear</button>
+      <div class="filter-options" role="group" aria-labelledby="category-label"></div>
+    </div>
+  </details>
+</div>
 <label>Location<input type="search" id="location" placeholder="e.g. Europe"></label>
 <label class="check"><input type="checkbox" id="salary">With salary</label>
 </form>

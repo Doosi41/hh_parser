@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import jobs from '../api/jobs.ts';
+import jobs from '../jobs-handler.ts';
 
 const files = new Map([
   ['/',['dist/index.html','text/html; charset=utf-8']],

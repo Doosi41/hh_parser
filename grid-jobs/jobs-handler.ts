@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getFeed } from '../job-feed.ts';
+import { getFeed } from './job-feed.ts';
 
 export default async function jobs(_req: IncomingMessage, res: ServerResponse) {
   const feed = await getFeed();

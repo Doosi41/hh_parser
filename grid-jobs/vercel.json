@@ -4,6 +4,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/jobs.ts": { "maxDuration": 30 }
+    "api/jobs.mjs": { "maxDuration": 30 }
   }
 }

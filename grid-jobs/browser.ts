@@ -12,8 +12,6 @@ function make<K extends keyof HTMLElementTagNameMap>(tag:K, text = '', css = '')
 
 const query = get<HTMLInputElement>('query');
 const locationFilter = get<HTMLInputElement>('location');
-const source = get<HTMLSelectElement>('source');
-const category = get<HTMLSelectElement>('category');
 const categories = {
   'AI & Machine Learning': /\b(?:ai|gen[ -]?ai|llms?|ml(?:ops)?|machine learning|deep learning|artificial intelligence|computer vision|nlp|data scien\w*)\b|машинн[а-яё]+ обучени|искусственн[а-яё]+ интеллект/i,
   'Software Engineering': /\b(?:software[ -](?:engineer\w*|develop\w*)|developer\w*|front[ -]?end|back[ -]?end|full[ -]?stack|programming|mobile engineer|qa|test automation|web develop\w*)\b|разработчи[кц]|программист|тестировщи[кц]/i,
@@ -24,6 +22,59 @@ const categories = {
   'Product & Project Management': /\b(?:product[ -](?:manag\w*|owner|lead|strateg\w*)|project[ -]manag\w*|program[ -]manag\w*|scrum master|agile coach)\b/i,
   'IT Support': /\b(?:technical support|it support|help[ -]?desk|it technician|desktop support)\b|техническо[йия] поддержк/i,
 };
+const internshipCategory = 'Internships & Apprenticeships';
+
+function checkboxFilter(id: string, options: string[], defaultLabel: string) {
+  const menu = get<HTMLDetailsElement>(id);
+  const summary = get(id + '-summary');
+  const trigger = menu.querySelector('summary')!;
+  const panel = menu.querySelector('.filter-options')!;
+  const clear = menu.querySelector<HTMLButtonElement>('.clear-filter')!;
+  const boxes = options.map(value => {
+    const label = make('label');
+    const box = make('input');
+    box.type = 'checkbox';
+    box.value = value;
+    label.append(box, make('span', value));
+    panel.append(label);
+    return box;
+  });
+
+  function values() {
+    return boxes.filter(box => box.checked).map(box => box.value);
+  }
+
+  function updateSummary() {
+    const selected = values();
+    summary.textContent = selected.length > 1 ? `${selected.length} selected` : selected[0] ?? defaultLabel;
+    clear.disabled = !selected.length;
+  }
+
+  menu.addEventListener('input', updateSummary);
+  clear.onclick = () => {
+    boxes.forEach(box => { box.checked = false; });
+    updateSummary();
+    trigger.focus();
+    menu.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      event.preventDefault();
+      menu.open = false;
+      trigger.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
+  updateSummary();
+  return values;
+}
+
+const selectedSources = checkboxFilter('source', Object.keys(sourceHomes), 'All sources');
+const selectedCategories = checkboxFilter(
+  'category', [...Object.keys(categories), internshipCategory], 'All categories',
+);
 const salary = get<HTMLInputElement>('salary');
 const more = get<HTMLButtonElement>('more');
 const retry = get<HTMLButtonElement>('retry');
@@ -81,14 +132,20 @@ function card(job:Job) {
 function draw() {
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const geo = locationFilter.value.toLowerCase().trim();
-  const categoryPattern = Object.entries(categories).find(([name]) => name === category.value)?.[1];
-  const internshipOnly = category.value === 'Internships & Apprenticeships';
+  const sources = new Set(selectedSources());
+  const categoryNames = selectedCategories();
+  const patterns = categoryNames.flatMap(name => {
+    const pattern = categories[name as keyof typeof categories];
+    return pattern ? [pattern] : [];
+  });
+  const includeInternships = categoryNames.includes(internshipCategory);
   const savedTechJobs = [...saved.values()].filter(isTechJob);
   const list = (favourites ? savedTechJobs : jobs).filter(job => {
     const text = [job.title,job.company,...job.tags].join(' ').toLowerCase();
-    return (!internshipOnly || isInternship(job)) &&
-      (!categoryPattern || categoryPattern.test([job.title,...job.tags].join(' '))) &&
-      (!source.value || job.source === source.value) && (!salary.checked || job.salary) &&
+    const matchesCategory = !categoryNames.length ||
+      (includeInternships && isInternship(job)) ||
+      patterns.some(pattern => pattern.test([job.title,...job.tags].join(' ')));
+    return matchesCategory && (!sources.size || sources.has(job.source)) && (!salary.checked || job.salary) &&
       job.location.toLowerCase().includes(geo) && terms.every(term => text.includes(term));
   });
   get('saved-count').textContent = String(savedTechJobs.length);
@@ -133,14 +190,7 @@ async function load() {
   }
 }
 
-for (const name of Object.keys(categories)) {
-  category.add(new Option(name,name));
-}
-
-category.add(new Option('Internships & Apprenticeships', 'Internships & Apprenticeships'));
-
 for (const [name, home] of Object.entries(sourceHomes)) {
-  source.add(new Option(name,name));
   const link = make('a',name);
   link.href = home;
   get('source-links').append(link);
