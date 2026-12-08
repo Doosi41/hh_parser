@@ -1,6 +1,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import jobs from '../jobs-handler.ts';
+import { getFeed } from '../job-feed.ts';
+
+setInterval(() => { void getFeed().catch(() => {}); },15 * 60_000).unref();
 
 const files = new Map([
   ['/',['dist/index.html','text/html; charset=utf-8']],
@@ -24,4 +27,4 @@ createServer(async (req,res) => {
     } catch {}
   }
   res.writeHead(404).end('Not found');
-}).listen(Number(process.env.PORT || 4176),'127.0.0.1',() => console.log(`Grid Jobs → http://127.0.0.1:${process.env.PORT || 4176}`));
+}).listen(Number(process.env.PORT || 4189),'127.0.0.1',() => console.log(`Grid Jobs → http://127.0.0.1:${process.env.PORT || 4189}`));

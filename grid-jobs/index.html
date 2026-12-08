@@ -14,16 +14,6 @@
 <form id="filters">
 <label><span data-ru="Поиск">Search</span><input type="search" id="query" placeholder="Role, company, or skill"></label>
 <div class="filter-field">
-  <span id="source-label" data-ru="Источник">Source</span>
-  <details id="source" class="filter-picker">
-    <summary aria-labelledby="source-label source-summary"><span id="source-summary"></span></summary>
-    <div class="filter-panel">
-      <button type="button" class="clear-filter" aria-label="Clear source selection" disabled data-ru="Сбросить">Clear</button>
-      <div class="filter-options" role="group" aria-labelledby="source-label"></div>
-    </div>
-  </details>
-</div>
-<div class="filter-field">
   <span id="category-label" data-ru="Направление">Category</span>
   <details id="category" class="filter-picker">
     <summary aria-labelledby="category-label category-summary"><span id="category-summary"></span></summary>
@@ -34,10 +24,7 @@
   </details>
 </div>
 <label><span data-ru="Регион">Location</span><input type="search" id="location" placeholder="e.g. Europe"></label>
-<div class="filter-checks">
 <label class="check"><input type="checkbox" id="salary"><span data-ru="С зарплатой">With salary</span></label>
-<label class="check"><input type="checkbox" id="direct-only"><span data-ru="Напрямую к работодателю">Direct links only</span></label>
-</div>
 </form>
 <button id="retry" type="button" hidden data-ru="Повторить">Retry</button>
 <div id="results" class="results"></div><nav id="pagination" aria-label="Job pages" hidden></nav></section>

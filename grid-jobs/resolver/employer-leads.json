@@ -1,0 +1,346 @@
+[
+  {
+    "source": "https://hire.kg/ru/kompanii",
+    "employers": [
+      {
+        "name": "Mad Devs",
+        "evidence": "https://hire.kg/ru/kompaniya-mad-devs-630"
+      },
+      {
+        "name": "\"МАКС СОФТ\"",
+        "evidence": "https://hire.kg/ru/kompaniya-maks-soft-694"
+      },
+      {
+        "name": "Beeline",
+        "evidence": "https://hire.kg/ru/kompaniya-beeline-1166"
+      },
+      {
+        "name": "Grand Systems",
+        "evidence": "https://hire.kg/ru/kompaniya-grand-systems-2226"
+      },
+      {
+        "name": "Элдик Банк",
+        "evidence": "https://hire.kg/ru/kompaniya-eldik-bank-2246"
+      },
+      {
+        "name": "Reviro",
+        "evidence": "https://hire.kg/ru/kompaniya-reviro-2254"
+      },
+      {
+        "name": "MetaLabs",
+        "evidence": "https://hire.kg/ru/kompaniya-metalabs-5494"
+      },
+      {
+        "name": "Vention",
+        "evidence": "https://hire.kg/ru/kompaniya-vention-6038"
+      },
+      {
+        "name": "Жаратман Салым",
+        "evidence": "https://hire.kg/ru/kompaniya-zharatman-salym-9510"
+      },
+      {
+        "name": "AlfaBit Payments",
+        "evidence": "https://hire.kg/ru/kompaniya-alfabit-payments-9538"
+      },
+      {
+        "name": "ГК Icon",
+        "evidence": "https://hire.kg/ru/kompaniya-gk-icon-9674"
+      },
+      {
+        "name": "WIRES KG",
+        "evidence": "https://hire.kg/ru/kompaniya-wires-kg-9806"
+      },
+      {
+        "name": "TBM Tuning",
+        "evidence": "https://hire.kg/ru/kompaniya-tbm-tuning-9850"
+      },
+      {
+        "name": "Ads Sign",
+        "evidence": "https://hire.kg/ru/kompaniya-ads-sign-10066"
+      },
+      {
+        "name": "ЗАО \"Банк Компаньон\"",
+        "evidence": "https://hire.kg/ru/kompaniya-zao-bank-kompanon-10068"
+      },
+      {
+        "name": "2ГИС",
+        "evidence": "https://hire.kg/ru/kompaniya-2gis-10076"
+      },
+      {
+        "name": "Тумар Сервис",
+        "evidence": "https://hire.kg/ru/kompaniya-tumar-servis-10096"
+      },
+      {
+        "name": "ЗАО «Демир Кыргыз Интернэшнл Банк» (DemirBank)",
+        "evidence": "https://hire.kg/ru/kompaniya-zao-demir-kyrgyz-interneshnl-bank-demirbank-10102"
+      },
+      {
+        "name": "Shanghai Group",
+        "evidence": "https://hire.kg/ru/kompaniya-shanghai-group-10110"
+      },
+      {
+        "name": "MDigital",
+        "evidence": "https://hire.kg/ru/kompaniya-mdigital-10118"
+      },
+      {
+        "name": "Entwicklerburg",
+        "evidence": "https://hire.kg/ru/kompaniya-entwicklerburg-10126"
+      },
+      {
+        "name": "BitBloom",
+        "evidence": "https://hire.kg/ru/kompaniya-bitblum-10150"
+      },
+      {
+        "name": "Mervey Ltd",
+        "evidence": "https://hire.kg/ru/kompaniya-mervey-ltd-10186"
+      },
+      {
+        "name": "BAKAI",
+        "evidence": "https://hire.kg/ru/kompaniya-bakai-10194"
+      },
+      {
+        "name": "I DO MARKETING",
+        "evidence": "https://hire.kg/ru/kompaniya-i-do-marketing-10243"
+      },
+      {
+        "name": "Bilet.kg",
+        "evidence": "https://hire.kg/ru/kompaniya-bilet-kg-10247"
+      },
+      {
+        "name": "ОсОО РЦА Бишкек",
+        "evidence": "https://hire.kg/ru/kompaniya-osoo-rtsa-bishkek-10346"
+      },
+      {
+        "name": "APRD",
+        "evidence": "https://hire.kg/ru/kompaniya-aprd-10350"
+      },
+      {
+        "name": "Interactive Online Technologies",
+        "evidence": "https://hire.kg/ru/kompaniya-interactive-online-technologies-10354"
+      },
+      {
+        "name": "Enzora",
+        "evidence": "https://hire.kg/ru/kompaniya-enzora-10358"
+      },
+      {
+        "name": "Modifai",
+        "evidence": "https://hire.kg/ru/kompaniya-modifai-10382"
+      }
+    ]
+  },
+  {
+    "source": "https://cip.kg/residents",
+    "employers": [
+      {
+        "name": "ОсОО \"Business Media Group\" (Бизнес Медиа Групп)"
+      },
+      {
+        "name": "ОсОО “ИНФОРМАЦИОННЫЙ ЦЕНТР “ТОКТОМ”"
+      },
+      {
+        "name": "ОсОО \"Инноват\""
+      },
+      {
+        "name": "ОсОО \"SolTech\" (\"СолТек\")"
+      },
+      {
+        "name": "ОсОО \"Тентек Форс\""
+      },
+      {
+        "name": "ОсОО \"Атлас АйТи\""
+      },
+      {
+        "name": "ОсОО \"Санарип Долбоор\""
+      },
+      {
+        "name": "ОсОО \"Пайда.кг\""
+      },
+      {
+        "name": "ОсОО \"Май Тикет\""
+      },
+      {
+        "name": "ОсОО \"Маркетплэйс\""
+      },
+      {
+        "name": "ОсОО \"ДОРИ ДИДЖИТАЛ\""
+      },
+      {
+        "name": "ОсОО «Сэвэн Медиа Групп»"
+      },
+      {
+        "name": "ОсОО \"ФискалеПро\""
+      },
+      {
+        "name": "ОсОО \"ЦАРКА КейДжи\""
+      },
+      {
+        "name": "ОсОО \"Ревиро Текнолоджис\""
+      },
+      {
+        "name": "ОсОО \"КРМЕД Партнерс\""
+      },
+      {
+        "name": "ОсОО \"Технология КГ\""
+      },
+      {
+        "name": "ОсОО \"Деволюшн\""
+      },
+      {
+        "name": "ОсОО \"КьюЭр Кард\""
+      },
+      {
+        "name": "ОсОО \"УЛУТ Софт\""
+      },
+      {
+        "name": "ОсОО \"КреаСофт\""
+      },
+      {
+        "name": "ОсОО «CompLife» («Комплайф»)"
+      },
+      {
+        "name": "ОсОО \"Эволюшн Групп\""
+      },
+      {
+        "name": "ОсОО \"Бринкс Солюшенс\""
+      },
+      {
+        "name": "ОсОО “Дзэнкай Уоркс”"
+      },
+      {
+        "name": "ОсОО \"АРТ-ФИНТЕХ\""
+      },
+      {
+        "name": "ОсОО \"Лидинг Технолоджиз\""
+      },
+      {
+        "name": "ОсОО \"Сэй тех\""
+      },
+      {
+        "name": "ОсОО \"Интер КИТ\""
+      },
+      {
+        "name": "ОсОО \"ЭлТех\""
+      },
+      {
+        "name": "ОсОО \"Энжи ЭйАй\""
+      },
+      {
+        "name": "ОсОО «Центр бизнеса и инноваций»"
+      },
+      {
+        "name": "ОсОО \"Глобал Кыргыз продукт\""
+      },
+      {
+        "name": "ОсОО \"Диджитал Спарк Гоу\""
+      },
+      {
+        "name": "ОсОО \"Капчек\""
+      },
+      {
+        "name": "ОсОО \"Timely Soft\"(Таймли Софт)"
+      },
+      {
+        "name": "ОсОО \"Тандем Азия\""
+      },
+      {
+        "name": "ОсОО \"Бизнес Бот\""
+      },
+      {
+        "name": "ОсОО \"СИ Инновейшн\""
+      },
+      {
+        "name": "ОсОО «Аттрактор Софтвэр»"
+      },
+      {
+        "name": "ОсОО \"Микрорет\""
+      },
+      {
+        "name": "ОсОО \"Орионикс Эквити\""
+      },
+      {
+        "name": "ОсОО \"Йорк\""
+      },
+      {
+        "name": "ОсОО «МЭД ЭЛИЕНС»"
+      },
+      {
+        "name": "ОсОО \"Кодифай Академи\""
+      },
+      {
+        "name": "ОсОО \"Блюберри\""
+      },
+      {
+        "name": "ОсОО \"996 Икс\""
+      },
+      {
+        "name": "ОсОО \"Тубокс Айти\""
+      },
+      {
+        "name": "ОсОО \"Намба Софт\""
+      },
+      {
+        "name": "ОсОО \"МДижитал\""
+      },
+      {
+        "name": "ОсОО \"Результант\""
+      },
+      {
+        "name": "ОсОО \"ПЛАННИНГ ЭНД СОЛЮШНС ГРУПП\""
+      },
+      {
+        "name": "ЗАО \"Туйун Платформа\""
+      },
+      {
+        "name": "ОсОО \"Мобиминт\""
+      },
+      {
+        "name": "ОсОО \"Финанс Софт Клуб\""
+      },
+      {
+        "name": "ОсОО \"Бустер Групп\""
+      },
+      {
+        "name": "ОсОО «Девелопер Платформа»"
+      },
+      {
+        "name": "ОсОО \"Клопос\""
+      },
+      {
+        "name": "ОсОО \"Долон Системс\""
+      },
+      {
+        "name": "ОсОО \"АСТРОТЕК\""
+      },
+      {
+        "name": "ОсОО \"Аваст\""
+      },
+      {
+        "name": "ОсОО \"Аладдин КГ\""
+      },
+      {
+        "name": "ОсОО «Алтын Алча Групп»"
+      },
+      {
+        "name": "ОсОО \"Мама Спэйс\""
+      },
+      {
+        "name": "ОсОО  \"Оратек СА\""
+      },
+      {
+        "name": "ОсОО  \"Телемедиа\""
+      },
+      {
+        "name": "Общество с ограниченной ответственностью «Фьюжн Эй Ай»"
+      },
+      {
+        "name": "Общество с ограниченной ответственностью «ТехЛаб"
+      },
+      {
+        "name": "Общество с ограниченной ответственностью \"Зейд плюс\""
+      },
+      {
+        "name": "Общество с ограниченной ответственностью \"ИНФОГОЛД\""
+      }
+    ]
+  }
+]

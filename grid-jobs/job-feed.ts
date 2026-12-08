@@ -1,9 +1,13 @@
-import { isTechJob, sourceHomes, type Feed, type Job, type Source } from './types.ts';
-import { loadSource } from './sources.ts';
+import { isTechJob, localJobPriority, sourceHomes, verifiedJobURL, type Feed, type Source } from './types.ts';
+import { isResearchSource, loadSource } from './sources.ts';
+import { resolveBatch, type ResolverInput } from './resolver/index.ts';
+import { deduplicate } from './resolver/dedupe.ts';
+
+import { collectEmployers, registeredEmployer } from './resolver/employers.ts';
 
 const sources = Object.keys(sourceHomes) as Source[];
-const cache = new Map<Source,{jobs:Job[]; next:number; status:Feed['sources'][number]['status']}>();
-const pending = new Map<Source,Promise<Job[]>>();
+const cache = new Map<Source,{jobs:ResolverInput[]; next:number; status:Feed['sources'][number]['status']}>();
+const pending = new Map<Source,Promise<ResolverInput[]>>();
 
 async function refresh(source:Source) {
   const previous = cache.get(source);
@@ -33,6 +37,7 @@ async function refresh(source:Source) {
 }
 
 function collect(source:Source) {
+  if (isResearchSource(source)) return Promise.resolve([]);
   const record = cache.get(source);
   if (record && record.next > Date.now()) return Promise.resolve(record.jobs);
   const request = pending.get(source) ?? refresh(source).finally(() => pending.delete(source));
@@ -40,14 +45,34 @@ function collect(source:Source) {
   return request;
 }
 
-export async function getFeed(): Promise<Feed> {
-  const jobs = (await Promise.all(sources.map(collect))).flat().sort((a,b) => b.date.localeCompare(a.date));
-  const seen = new Set<string>();
-  const unique = jobs.filter(job => {
-    const key = !job.company ? job.id : [job.company,job.title,job.location].map(value => value.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]+/gu,'')).join('|');
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
+async function buildFeed(resolverOptions?: {limit:number; timeout:number}): Promise<Feed> {
+  const [upstream, employerFeeds] = await Promise.all([Promise.all(sources.map(collect)),collectEmployers()]);
+  const direct = employerFeeds.flatMap(feed => feed.jobs);
+  const jobs = upstream.flat().sort((a,b) => b.date.localeCompare(a.date));
+  const resolved = await resolveBatch(jobs.map(job => {
+    const employer = registeredEmployer(job.company);
+    if (!employer) return job;
+    return {...job,employerUrl:employer.careers,candidateUrls:[
+      ...new Set([...(employer.board ? [employer.board] : []),...job.candidateUrls ?? []]),
+    ]};
+  }),resolverOptions);
+  const complete = [...direct,...resolved];
+  const catalog = deduplicate(complete).sort((a,b) => localJobPriority(b)-localJobPriority(a));
+  const stats = (counts: typeof complete, published: typeof complete) => ({
+    verified:counts.filter(verifiedJobURL).length,published:published.filter(verifiedJobURL).length,
   });
-  return {jobs:unique,sources:sources.map(name => ({name,status:cache.get(name)?.status ?? 'unavailable'}))};
+  return {jobs:catalog,sources:[
+    ...sources.map(name => ({name,status:isResearchSource(name) ? 'research_only' as const : cache.get(name)?.status ?? 'unavailable',
+      collected:cache.get(name)?.jobs.length ?? 0,...stats(complete.filter(job => job.source === name),catalog.filter(job => job.source === name))})),
+    ...employerFeeds.map(({employer,jobs,status,collected}) => ({
+      name:employer.name,status,collected,...stats(jobs,catalog.filter(job => job.source === 'Employer' && job.company === employer.name)),
+    })),
+  ]};
+}
+
+let pendingFeed: Promise<Feed> | undefined;
+export function getFeed(resolverOptions?: {limit:number; timeout:number}): Promise<Feed> {
+  if (resolverOptions) return buildFeed(resolverOptions);
+  pendingFeed ??= buildFeed().finally(() => { pendingFeed=undefined; });
+  return pendingFeed;
 }

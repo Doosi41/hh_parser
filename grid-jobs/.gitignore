@@ -3,3 +3,4 @@ dist/
 .vite/
 .env
 dist-server/
+grid-job-resolver.sqlite*

@@ -1,12 +1,24 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "NodeNext",
     "strict": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["*.ts", "api/**/*.ts", "local/**/*.ts"]
+  "include": [
+    "*.ts",
+    "api/**/*.ts",
+    "local/**/*.ts",
+    "tools/**/*.ts",
+    "tests/**/*.ts"
+  ]
 }

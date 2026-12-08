@@ -1,4 +1,4 @@
-import { applicationURL, isInternship, isTechJob, listingURL, sourceHomes, type Feed, type Job } from './types.js';
+import { isInternship, isTechJob, listingURL, verifiedJobURL, type Feed, type Job } from './types.js';
 
 function get<T extends HTMLElement = HTMLElement>(id:string) {
   return document.getElementById(id) as T;
@@ -97,13 +97,11 @@ function checkboxFilter(id: string, options: string[], defaultLabel: () => strin
   }};
 }
 
-const sourceFilter = checkboxFilter('source', Object.keys(sourceHomes), () => t('All sources','Все источники'));
 const categoryFilter = checkboxFilter(
   'category', [...Object.keys(categories), internshipCategory], () => t('All categories','Все направления'),
   value => t(value, categoryLabels[value] ?? value),
 );
 const salary = get<HTMLInputElement>('salary');
-const directOnly = get<HTMLInputElement>('direct-only');
 const pagination = get('pagination');
 const pageSize = 12;
 const retry = get<HTMLButtonElement>('retry');
@@ -119,7 +117,7 @@ let favourites = false;
 let loading = false;
 let failed = false;
 
-function card(job:Job) {
+function card(job:Job, direct:URL) {
   const article = make('article','','job');
   const head = make('div','','metadata');
   const date = new Date(job.date);
@@ -135,36 +133,32 @@ function card(job:Job) {
     else saved.set(job.id,job);
     try { localStorage.setItem('grid-saved',JSON.stringify([...saved.values()])); } catch {}
     if (favourites) { draw(); get('saved-link').focus(); }
-    else { updateBookmark(); get('saved-count').textContent = String([...saved.values()].filter(isTechJob).length); }
+    else { updateBookmark(); get('saved-count').textContent = String([...saved.values()].filter(job => isTechJob(job) && verifiedJobURL(job)).length); }
   };
   updateBookmark();
-  const url = listingURL(job.source,job.url);
-  const direct = applicationURL(job.source,job.applyUrl ?? '');
-  const sourceLabel = make('strong', direct && url ? '' : job.source);
-  if (direct && url) {
-    const sourceLink = make('a',job.source);
-    sourceLink.href = url.href;
-    sourceLink.target = '_blank';
-    sourceLink.rel = 'noopener';
-    sourceLabel.append(sourceLink);
-  }
-  head.append(sourceLabel,make('span',Number.isNaN(+date) ? '' : date.toLocaleDateString(language,{month:'short',day:'numeric'})),bookmark);
+  const provider = make('strong',job.ats_provider || t('Employer','Работодатель'));
+  head.append(provider,make('span',Number.isNaN(+date) ? '' : date.toLocaleDateString(language,{month:'short',day:'numeric'})),bookmark);
   const title = make('div','','job-title');
   title.append(make('h3',job.title),make('p',job.company));
   const chips = make('div','','chips');
   job.tags.slice(0,3).forEach(tag => chips.append(make('span',tag)));
   const foot = make('div','','job-footer');
   foot.append(make('span',job.salary || t('Salary not listed','Зарплата не указана')));
-  const target = direct ?? url;
-  if (target) {
-    const label = direct ? t('View listing','К работодателю') : t('On ','На ') + job.source;
-    const link = make('a',label + ' ↗');
-    link.href = target.href;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.setAttribute('aria-label', direct ? t('View employer listing: ','Вакансия у работодателя: ') + job.title :
-      t('View on ','Открыть на ') + job.source + ': ' + job.title);
-    foot.append(link);
+  const link = make('a',t('View listing ↗','К работодателю ↗'));
+  link.href = direct.href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.setAttribute('aria-label',t('View employer listing: ','Вакансия у работодателя: ') + job.title);
+  foot.append(link);
+  if (['Remote OK','We Work Remotely','Remote First Jobs','4dayweek.io'].includes(job.source)) {
+    const source = listingURL(job.source,job.source_url ?? job.url);
+    if (source) {
+      const credit = make('a',job.source);
+      credit.href = source.href;
+      credit.target = '_blank';
+      credit.rel = 'noopener';
+      provider.append(' · ',credit);
+    }
   }
   article.append(head,title,make('p',job.location || t('Check the listing for location details','Регион указан в объявлении'),'region'),chips,foot);
   return article;
@@ -211,22 +205,23 @@ function drawPagination(pageCount: number) {
 function draw() {
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const geo = locationFilter.value.toLowerCase().trim();
-  const sources = new Set(sourceFilter.values());
   const categoryNames = categoryFilter.values();
   const patterns = categoryNames.flatMap(name => {
     const pattern = categories[name as keyof typeof categories];
     return pattern ? [pattern] : [];
   });
   const includeInternships = categoryNames.includes(internshipCategory);
-  const savedTechJobs = [...saved.values()].filter(isTechJob);
-  const list = (favourites ? savedTechJobs : jobs).filter(job => {
+  const savedTechJobs = [...saved.values()].filter(job => isTechJob(job) && verifiedJobURL(job));
+  const list = (favourites ? savedTechJobs : jobs).flatMap(job => {
+    const target = verifiedJobURL(job);
+    if (!target) return [];
     const text = [job.title,job.company,...job.tags].join(' ').toLowerCase();
     const matchesCategory = !categoryNames.length ||
       (includeInternships && isInternship(job)) ||
       patterns.some(pattern => pattern.test([job.title,...job.tags].join(' ')));
-    return matchesCategory && (!sources.size || sources.has(job.source)) && (!salary.checked || job.salary) &&
-      (!directOnly.checked || applicationURL(job.source,job.applyUrl ?? '')) &&
+    const matches = matchesCategory && (!salary.checked || job.salary) &&
       job.location.toLowerCase().includes(geo) && terms.every(term => text.includes(term));
+    return matches ? [{job,target}] : [];
   });
   const pageCount = Math.max(1, Math.ceil(list.length / pageSize));
   currentPage = Math.min(currentPage, pageCount);
@@ -237,9 +232,11 @@ function draw() {
   get('count').textContent = loading && !favourites ? '' :
     list.length ? t(`Showing ${start + 1}–${end} of ${list.length}`, `Показано ${start + 1}–${end} из ${list.length}`) : t('Results: 0','Найдено: 0');
   const results = get('results');
-  results.replaceChildren(...list.slice(start,end).map(card));
+  results.replaceChildren(...list.slice(start,end).map(({job,target}) => card(job,target)));
   if (!list.length) results.append(make('p', !favourites && loading ? t('Loading jobs…','Загружаем вакансии…') :
-    !favourites && failed ? t('Job feeds are temporarily unavailable.','Источники вакансий временно недоступны.') : t('No jobs match these filters.','По этим фильтрам вакансий нет.'),'empty'));
+    !favourites && failed ? t('Job feeds are temporarily unavailable.','Источники вакансий временно недоступны.') :
+    !favourites && !jobs.length ? t('No verified employer listings yet.','Пока нет подтверждённых вакансий работодателей.') :
+    t('No jobs match these filters.','По этим фильтрам вакансий нет.'),'empty'));
   drawPagination(pageCount);
 }
 function tab(savedOnly:boolean) {
@@ -254,11 +251,20 @@ async function load() {
   retry.hidden = true;
   draw();
   try {
-    const response = await fetch('/api/jobs',{signal:AbortSignal.timeout(12000)});
+    const response = await fetch('/api/jobs',{signal:AbortSignal.timeout(24000)});
     const feed = await response.json() as Feed;
     jobs = feed.jobs;
+    let migrated = false;
     for (const job of jobs) {
-      if (saved.has(job.id)) saved.set(job.id,job);
+      const existing = [job.id,...job.alternate_ids ?? []].filter(id => saved.has(id));
+      if (existing.length) {
+        migrated ||= existing.some(id => id !== job.id);
+        existing.forEach(id => saved.delete(id));
+        saved.set(job.id,job);
+      }
+    }
+    if (migrated) {
+      try { localStorage.setItem('grid-saved',JSON.stringify([...saved.values()])); } catch {}
     }
     failed = !response.ok;
     retry.hidden = !failed;
@@ -280,11 +286,9 @@ function applyLanguage() {
   locationFilter.placeholder = t('e.g. Europe','Например, Бишкек');
   get('main-nav').setAttribute('aria-label',t('Main navigation','Основная навигация'));
   pagination.setAttribute('aria-label',t('Job pages','Страницы вакансий'));
-  get('source').querySelector('.clear-filter')?.setAttribute('aria-label',t('Clear source selection','Сбросить выбор источников'));
   get('category').querySelector('.clear-filter')?.setAttribute('aria-label',t('Clear category selection','Сбросить выбор направлений'));
   languageButton.textContent = t('RU','EN');
   languageButton.setAttribute('aria-label',t('Switch to Russian','Переключить на английский'));
-  sourceFilter.translate();
   categoryFilter.translate();
   draw();
 }

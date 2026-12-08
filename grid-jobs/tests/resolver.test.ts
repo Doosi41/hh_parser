@@ -1,0 +1,280 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { verifiedJobURL, type Job } from '../types.ts';
+import { atsCandidates, atsRef, type Candidate } from '../resolver/ats.ts';
+import { deduplicate } from '../resolver/dedupe.ts';
+import { loadHHHints } from '../resolver/headhunter.ts';
+import { publicAddress, publicURL, requestPublic, resolvePublicHost } from '../resolver/http.ts';
+import { fallback, matchScore, resolveJob, robotsAllows, type ResolverInput } from '../resolver/index.ts';
+import { ResolutionStore } from '../resolver/store.ts';
+
+const job: ResolverInput = {
+  id:'Remote OK:1',source:'Remote OK',title:'Senior Backend Developer', company:'Acme Inc',
+  location:'Bishkek',description:'Build TypeScript applications using PostgreSQL, distributed queues, automated deployments and integration testing',
+  date:'2026-11-01T00:00:00Z', tags:[], salary:'',url:'https://remoteok.com/remote-jobs/one',
+};
+const original='https://careers.acme.com/jobs/123';
+const candidate:Candidate = {
+  title:job.title,company:'Acme',location:'Bishkek, Kyrgyzstan',description:job.description!,original,
+};
+
+test('permits only HTTPS public URLs without credentials, IP literals, or non-default ports', () => {
+  for (const url of ['http://acme.com/','https://u:p@acme.com/','https://127.0.0.1/','https://0x7f000001/',
+    'https://[::1]/','https://acme.com:444/','https://kubernetes.default.svc.internal/','https://acme.com./']) {
+    assert.throws(() => publicURL(url));
+  }
+  assert.equal(publicURL(original+'#apply').href,original);
+});
+
+test('blocks private, mapped, and reserved DNS answers including mixed answer sets', async () => {
+  for (const ip of ['127.0.0.1','10.1.0.1','169.254.169.254','100.64.0.1','0.0.0.0',
+    '::ffff:127.0.0.1','fd00::1','fe80::1','2001:db8::1']) assert.equal(publicAddress(ip),false,ip);
+  assert(publicAddress('8.8.8.8'));
+  assert(publicAddress('2606:4700::1111'));
+  await assert.rejects(resolvePublicHost('acme.com',(async () =>
+    [{address:'8.8.8.8',family:4},{address:'10.0.0.1',family:4}]) as never),/non-public/);
+  assert.deepEqual(await resolvePublicHost('acme.com',(async () =>
+    [{address:'2606:4700::1111',family:6},{address:'8.8.8.8',family:4}]) as never),
+  {address:'8.8.8.8',family:4});
+});
+
+test('follows public redirects and validates each hop before the request', async () => {
+  const seen:string[] = [];
+  const result=await requestPublic('https://redirect.acme.com/open',AbortSignal.timeout(250),undefined, async url => {
+    seen.push(url.href);
+    return url.hostname === 'redirect.acme.com'
+      ? {status:302,location:original,body:''} : {status:200,body:'Job'};
+  });
+  assert.equal(result.url.href,original);
+  assert.equal(seen.length,2);
+  let hops=0;
+  await assert.rejects(requestPublic(original,AbortSignal.timeout(250),undefined,async () => {
+    hops++;
+    return {status:302,location:'https://169.254.169.254/',body:''};
+  }),/Unsafe/);
+  assert.equal(hops,1);
+  await assert.rejects(requestPublic(original,AbortSignal.timeout(250),undefined,
+    async () => ({status:302,location:original,body:''})),/loop/);
+  await assert.rejects(requestPublic(original,AbortSignal.timeout(250),(from,to) => from.origin === to.origin,
+    async () => ({status:302,location:'https://other.com/job',body:''})),/allowed site/);
+});
+
+test('uses scoped robots rules with wildcard, allow override and end anchor', () => {
+  const body='User-agent: *\nDisallow: /jobs/*\nAllow: /jobs/public$\nUser-agent: SomeBot\nDisallow: /';
+  assert(!robotsAllows(body,'/jobs/123'));
+  assert(robotsAllows(body,'/jobs/public'));
+  assert(!robotsAllows(body,'/jobs/public/hidden'));
+});
+
+test('maps Greenhouse, Lever, Ashby and SmartRecruiters using their documented returned URLs', async () => {
+  const uuid='17a25b21-6a3d-4d63-8b1e-fe54e33b56f9';
+  const samples = [
+    ['https://job-boards.greenhouse.io/acme/jobs/123','boards-api.greenhouse.io',
+      {id:123,title:job.title,absolute_url:'https://job-boards.greenhouse.io/acme/jobs/123'}],
+    [`https://jobs.eu.lever.co/acme/${uuid}`,'api.eu.lever.co',
+      {id:uuid,text:job.title,hostedUrl:`https://jobs.eu.lever.co/acme/${uuid}`,applyUrl:`https://jobs.eu.lever.co/acme/${uuid}/apply`}],
+    [`https://jobs.ashbyhq.com/acme/${uuid}`,'api.ashbyhq.com',
+      {jobs:[{title:job.title,jobUrl:`https://jobs.ashbyhq.com/acme/${uuid}`,applyUrl:`https://jobs.ashbyhq.com/acme/${uuid}/application`}]}],
+    ['https://jobs.smartrecruiters.com/Acme/123-senior-backend','api.smartrecruiters.com',
+      {id:'123',name:job.title,jobAdUrl:'https://jobs.smartrecruiters.com/Acme/123-senior-backend'}],
+  ] as const;
+  for (const [url,host,body] of samples) {
+    const ref=atsRef(url);
+    assert(ref);
+    const [entry] = await atsCandidates(ref,async requested => {
+      assert.equal(new URL(requested).hostname,host);
+      return body;
+    });
+    assert.equal(entry.original,url);
+    assert.equal(entry.title,job.title);
+  }
+  const listed = await atsCandidates({provider:'Ashby',board:'acme'}, async () => ({jobs:[
+    {title:job.title,isListed:false,jobUrl:`https://jobs.ashbyhq.com/acme/${uuid}`},
+  ]}));
+  assert.deepEqual(listed,[]);
+});
+
+test('rejects wrong company, location, seniority, and requisition ID', () => {
+  assert(matchScore(job,candidate,false,false)>0);
+  assert.equal(matchScore(job,{...candidate,company:'Other Company'},true,false),0);
+  assert.equal(matchScore(job,{...candidate,location:'Berlin'},true,false),0);
+  assert.equal(matchScore(job,{...candidate,title:'Junior Backend Developer'},true,false),0);
+  assert.equal(matchScore({...job,reference:'REQ-123'},{...candidate,reference:'REQ-124'},true,false),0);
+});
+
+test('finds a specific official careers page via JSON-LD and verifies its Apply button', async () => {
+  const employer='https://careers.acme.com/';
+  const apply=original+'/apply';
+  const resolved = await resolveJob({...job,employerUrl:employer},AbortSignal.timeout(1000),async input => {
+    const url=new URL(input);
+    if (url.pathname === '/robots.txt') return {url,status:404,body:''};
+    if (url.href === employer) return {url,status:200,body:'<a href="/careers">Careers</a>'};
+    if (url.pathname === '/careers') return {url,status:200,body:`<a href="${original}">${job.title}</a>`};
+    if (url.href === apply) return {url,status:200,body:'Application'};
+    assert.equal(url.href,original);
+    return {url,status:200,body:`<script type="application/ld+json">${JSON.stringify({
+      '@type':'JobPosting',title:job.title,url:original,description:job.description,
+      hiringOrganization:{name:'Acme'},jobLocation:{address:{addressLocality:'Bishkek'}},
+    })}</script><button data-apply-url="${apply}">Apply now</button>`};
+  });
+  assert.equal(resolved.original_url,original);
+  assert.equal(resolved.direct_apply_url,apply);
+  assert.equal(resolved.company_url,employer);
+  assert.equal(resolved.resolution_status,'verified');
+  assert(resolved.verified_at);
+});
+
+test('retains the aggregator on blocked pages and never treats a homepage as a vacancy', async () => {
+  const employer='https://othercareers.acme.com/';
+  const result=await resolveJob({...job,employerUrl:employer},AbortSignal.timeout(1000),async value => ({
+    url:new URL(value),status:200,type:'text/plain',body:'User-agent: *\nDisallow: /',
+  }));
+  assert.equal(result.original_url,null);
+  assert.equal(result.direct_apply_url,null);
+  assert.equal(result.company_url,employer);
+  assert.equal(result.source_url,job.url);
+  assert.equal(result.resolution_status,'source_only');
+});
+
+test('loads HeadHunter vacancy and employer hints with the same documented client', async () => {
+  const calls:string[]=[];
+  const headers={Authorization:'Bearer fixture'};
+  const result=await loadHHHints('123','77',headers,async (url,options) => {
+    calls.push(url);
+    assert.equal(options,headers);
+    return Response.json(url.endsWith('/vacancies/123')
+      ? {response_url:original,code:'REQ-123',employer:{id:'77'},description:job.description}
+      : {site_url:'https://careers.acme.com/'});
+  });
+  assert.deepEqual(calls,['https://api.hh.ru/vacancies/123','https://api.hh.ru/employers/77']);
+  assert.equal(result.applyUrl,original);
+  assert.equal(result.employerUrl,'https://careers.acme.com/');
+  assert.equal(result.reference,'REQ-123');
+});
+
+test('deduplicates cross-source copies and keeps distinct verified postings', () => {
+  const verified:Job={...job,is_verified:true,original_url:original,verified_at:new Date().toISOString()};
+  const cross:Job={...job,source:'Jobicy',id:'Jobicy:2',url:'https://jobicy.com/jobs/2'};
+  const other:Job={...cross,id:'Jobicy:3',is_verified:true,original_url:original+'4'};
+  const result=deduplicate([cross,verified,other]);
+  assert.equal(result.length,2);
+  assert.deepEqual(result.find(row => row.id === job.id)?.alternate_sources,[{source:'Jobicy',source_url:cross.url}]);
+});
+
+test('migrates the SQLite cache, persists resolutions, and rejects stale data', async () => {
+  const dir=await mkdtemp(join(tmpdir(),'grid-resolver-test-'));
+  const filename=join(dir,'cache.sqlite');
+  const old=new DatabaseSync(filename);
+  old.exec(`CREATE TABLE job_resolutions (
+    id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, source_url TEXT NOT NULL, original_url TEXT,
+    direct_apply_url TEXT, ats_provider TEXT, is_verified INTEGER NOT NULL, verified_at TEXT, expires_at INTEGER NOT NULL
+  )`);
+  old.close();
+  try {
+    const store=new ResolutionStore(filename);
+    const result={...fallback(job),original_url:original,is_verified:true,resolution_status:'verified' as const,verified_at:new Date().toISOString()};
+    store.write(job,'v1',result,10000);
+    store.close();
+    const reopened=new ResolutionStore(filename);
+    assert.deepEqual(reopened.read(job,'v1',9000),result);
+    assert.equal(reopened.read(job,'v1',10000),undefined);
+    assert.equal(reopened.read(job,'v2',9000),undefined);
+    reopened.close();
+  } finally { await rm(dir,{recursive:true,force:true}); }
+});
+
+test('resolves an exact ATS posting and drops an apply URL redirected to another posting', async () => {
+  const uuid='17a25b21-6a3d-4d63-8b1e-fe54e33b56f9';
+  const page=`https://jobs.ashbyhq.com/acme/${uuid}`;
+  const apply=page+'/application';
+  const other='https://jobs.ashbyhq.com/acme/27a25b21-6a3d-4d63-8b1e-fe54e33b56f9/application';
+  const read: Parameters<typeof resolveJob>[2] = async input => {
+    if (input === apply) return {url:new URL(other),status:200,body:''};
+    assert.equal(input,'https://api.ashbyhq.com/posting-api/job-board/acme');
+    return {url:new URL(input),status:200,body:JSON.stringify({jobs:[
+      {title:job.title,location:job.location,descriptionPlain:job.description,jobUrl:page,applyUrl:apply},
+    ]})};
+  };
+  const result=await resolveJob({...job,applyUrl:page},AbortSignal.timeout(1000),read);
+  assert.equal(result.original_url,page);
+  assert.equal(result.direct_apply_url,null);
+  assert.equal(result.ats_provider,'Ashby');
+  assert.equal(result.is_verified,true);
+});
+
+test('accepts a matching official HTML opening with an explicit apply link', async () => {
+  const employer='https://htmlcareers.acme.com/';
+  const position=employer+'jobs/123';
+  const apply=position+'/apply';
+  const resolved=await resolveJob({...job,employerUrl:employer},AbortSignal.timeout(1000),async input => {
+    const url=new URL(input);
+    if (url.pathname === '/robots.txt') return {url,status:404,body:''};
+    if (input === employer) return {url,status:200,body:`<a href="${position}">${job.title}</a>`};
+    if (input === position) return {url,status:200,body:`<h1>${job.title}</h1><a href="${apply}">Apply</a>`};
+    assert.equal(input,apply);
+    return {url,status:200,body:''};
+  });
+  assert.equal(resolved.original_url,position);
+  assert.equal(resolved.direct_apply_url,apply);
+});
+
+
+test('public catalog only admits verified links to an employer or ATS', () => {
+  assert.equal(verifiedJobURL({...job,...fallback(job)}),null);
+  const verified: Job={...job,...fallback(job),is_verified:true,resolution_status:'verified',
+    verified_at:new Date().toISOString(),original_url:original,direct_apply_url:original+'/apply'};
+  assert.equal(verifiedJobURL(verified)?.href,original+'/apply');
+  assert.equal(verifiedJobURL({...verified,direct_apply_url:'https://jobicy.com/jobs/123'})?.href,original);
+  assert.equal(verifiedJobURL({...verified,direct_apply_url:null,original_url:job.url}),null);
+});
+
+test('SmartRecruiters uses the URL from active posting details and skips on-site summaries', async () => {
+  const ref = atsRef('https://jobs.smartrecruiters.com/Acme')!;
+  const postingUrl = 'https://jobs.smartrecruiters.com/Acme/123-software-engineer';
+  const endpoints: string[] = [];
+  const candidates = await atsCandidates(ref,async endpoint => {
+    endpoints.push(endpoint);
+    if (endpoint.endsWith('?limit=100')) return {content:[
+      {id:'123',location:{remote:true}},{id:'124',location:{remote:true}},{id:'125',location:{remote:false}},
+    ]};
+    if (endpoint.endsWith('/123')) return {
+      id:'123',postingUrl,name:'Software Engineer',active:true,visibility:'PUBLIC',location:{remote:true},
+    };
+    if (endpoint.endsWith('/124')) return {id:'124',active:false,postingUrl};
+    throw new Error('Unexpected detail request');
+  },{remoteOnly:true});
+  assert.deepEqual(candidates.map(entry => entry.original),[postingUrl]);
+  assert.equal(endpoints.length,3);
+});
+
+test('Hire.kg capture tracks publisher evidence independently of external destinations', async () => {
+  const {classifyHirePosting,discoverCareerLinks} = await import('../resolver/discovery.ts');
+  const url = 'https://hire.kg/ru/vakansiya-example-1';
+  const data = {'@type':'JobPosting',url,hiringOrganization:{name:'Acme',
+    url:'https://hire.kg/ru/kompaniya-acme-2',sameAs:['https://acme.com','https://www.instagram.com/acme']}};
+  const capture = (value:object) => `<script type="application/ld+json">${JSON.stringify(value)}</script>`;
+  const only = classifyHirePosting(capture(data),url)!;
+  assert.equal(only.publisherEvidence,'company_profile');
+  assert.equal(only.destination,'hire_only');
+  assert.deepEqual(only.websites,['https://acme.com/']);
+  assert.equal(classifyHirePosting(capture({...data,applyUrl:'https://jobs.lever.co/acme'}),url)?.destination,'external_candidate');
+  assert.equal(classifyHirePosting(capture(data),'https://unrelated.com/ru/vakansiya-example-1'),undefined);
+  assert.deepEqual(discoverCareerLinks('<a href="/careers">Jobs</a><a href="https://jobs.lever.co/acme">Apply</a>',
+    new URL('https://acme.com')),{careers:['https://acme.com/careers'],ats:['https://jobs.lever.co/acme']});
+});
+
+test('local career adapters accept job-specific pages and preserve geographic priority', async () => {
+  const {careerURLs,publishedCareerJob} = await import('../resolver/careers.ts');
+  const {localJobPriority} = await import('../types.ts');
+  const source = {name:'O!',careers:'https://o.kg/ru/o-kompanii/job/professional/',adapter:'telecom' as const};
+  const url = new URL('engineer',source.careers);
+  assert.deepEqual(careerURLs(source,`<a href="${url.href}">Job</a><a href="/">Home</a>`,new URL(source.careers)),[url.href]);
+  assert.equal(publishedCareerJob(source,'<h1>Главная</h1>',url),undefined);
+  assert.equal(publishedCareerJob(source,'<span class="detail-page__title">Инженер опорной сети</span><div class="cv-form-wrapper">Прикрепить резюме</div>',url)?.title,'Инженер опорной сети');
+  assert.ok(localJobPriority({location:'Bishkek'}) > localJobPriority({location:'Remote, Worldwide'}));
+  assert.equal(localJobPriority({location:'Remote, United States'}),0);
+});

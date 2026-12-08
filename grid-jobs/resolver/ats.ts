@@ -1,0 +1,98 @@
+import { list, record, text } from './html.ts';
+import { publicURL } from './http.ts';
+
+export type Provider = 'Greenhouse' | 'Lever' | 'Ashby' | 'SmartRecruiters';
+export type AtsRef = { provider:Provider; board:string; id?:string; region?:'eu' };
+export interface Candidate {
+  title: string;
+  company: string;
+  location: string;
+  description: string;
+  original: string;
+  apply?: string;
+  ats?: AtsRef;
+  reference?: string;
+  date?: string;
+  remote?: boolean;
+  tags?: string[];
+}
+
+export function atsRef(value:string): AtsRef | undefined {
+  let url:URL;
+  try { url = publicURL(value); } catch { return; }
+  const [board,second,third] = url.pathname.split('/').filter(Boolean);
+  const slug = /^[\w.-]{1,100}$/;
+  if (!board || !slug.test(board)) return;
+  const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+  if (['boards.greenhouse.io','job-boards.greenhouse.io','boards.eu.greenhouse.io','job-boards.eu.greenhouse.io'].includes(url.hostname)) {
+    if (second && (second !== 'jobs' || !third || !/^\d+$/.test(third))) return;
+    return {provider:'Greenhouse',board,id:third,region:url.hostname.includes('.eu.')?'eu':undefined};
+  }
+  if (['jobs.lever.co','jobs.eu.lever.co','jobs.ashbyhq.com'].includes(url.hostname)) {
+    if (second && !uuid.test(second)) return;
+    return {provider:url.hostname.endsWith('lever.co')?'Lever':'Ashby',board,id:second,region:url.hostname.includes('.eu.')?'eu':undefined};
+  }
+  if (url.hostname === 'jobs.smartrecruiters.com') {
+    const id = second?.match(/^(\d+)(?:-|$)/)?.[1];
+    if (second && !id) return;
+    return {provider:'SmartRecruiters',board,id};
+  }
+}
+
+type GetJSON = (url:string) => Promise<unknown>;
+
+export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:boolean; remoteOnly?:boolean} = {}): Promise<Candidate[]> {
+  const {provider,board,id,region}=ref;
+  const component=encodeURIComponent(board);
+  let endpoint:string;
+  if (provider === 'Greenhouse') {
+    endpoint = `https://boards-api${region ? '.eu' : ''}.greenhouse.io/v1/boards/${component}/jobs` +
+      (id ? '/'+id+'?questions=false' : options.summary ? '' : '?content=true');
+  } else if (provider === 'Lever') {
+    endpoint = `https://api${region ? '.eu' : ''}.lever.co/v0/postings/${component}` + (id ? '/'+id : '') + '?mode=json&limit=100';
+  } else if (provider === 'Ashby') {
+    endpoint = 'https://api.ashbyhq.com/posting-api/job-board/'+component;
+  } else {
+    endpoint = 'https://api.smartrecruiters.com/v1/companies/'+component+'/postings'+(id ? '/'+id : '?limit=100');
+  }
+  const payload = await get(endpoint);
+  const body = record(payload);
+  let results = provider === 'Lever' ? list(payload) :
+    provider === 'Ashby' || !id ? list(body.jobs ?? body.content) : list(payload);
+  if (provider === 'SmartRecruiters' && !id) {
+    const summaries = results.map(record).filter(row => !options.remoteOnly || record(row.location).remote === true).slice(0,12);
+    results = [];
+    for (const row of summaries) {
+      const postingId = text(row.id);
+      if (!/^\d+$/.test(postingId)) continue;
+      const detail = await get(endpoint.split('?')[0]+'/'+postingId);
+      if (text(record(detail).id) === postingId) results.push(detail);
+    }
+  }
+  return results.slice(0,500).flatMap(item => {
+    const row = record(item);
+    if (row.isListed === false || row.active === false || row.visibility && row.visibility !== 'PUBLIC') return [];
+    const original = text(row.absolute_url ?? row.hostedUrl ?? row.jobUrl ?? row.postingUrl ?? row.jobAdUrl);
+    const apply = text(row.applyUrl ?? row.apply_url);
+    const parsed = atsRef(original);
+    const candidateId = parsed?.id ?? text(String(row.id ?? ''));
+    const sameBoard = !parsed || parsed.provider === provider && parsed.board.toLowerCase() === board.toLowerCase() &&
+      parsed.region === region && (!id || !parsed.id || parsed.id.toLowerCase() === id.toLowerCase());
+    if (!original || !sameBoard || id && candidateId.toLowerCase() !== id.toLowerCase()) return [];
+    const title = text(row.title ?? row.text ?? row.name);
+    const locationData = record(row.location);
+    const location = text(row.location ?? record(row.categories).location) ||
+      [locationData.name,locationData.city,locationData.region,locationData.country].map(text).filter(Boolean).join(', ');
+    const sections = list(record(row.jobAd).sections).map(section => Object.values(record(section)).map(value => text(record(value).text)).join(' ')).join(' ');
+    const workplace = text(row.workplaceType).toLowerCase();
+    const remote = row.isRemote === true || locationData.remote === true || workplace === 'remote' ||
+      !workplace && row.isRemote !== false && locationData.remote !== false && /\bremote\b/i.test(location);
+    return [{title,company:text(row.company_name ?? record(row.company).name) || text(body.name) || board,
+      location,description:text(row.descriptionPlain ?? row.content ?? row.description) || sections,
+      original,apply:apply || undefined,ats:{provider,board,id:candidateId || undefined,region},
+      reference:text(String(row.requisition_id ?? row.refNumber ?? '')),
+      date:text(row.publishedAt ?? row.first_published ?? row.releasedDate ?? row.updated_at) ||
+        (typeof row.createdAt === 'number' && Number.isFinite(row.createdAt) ? new Date(row.createdAt).toISOString() : ''),
+      remote,tags:[text(row.employmentType ?? record(row.categories).commitment ?? record(row.typeOfEmployment).label)].filter(Boolean)}];
+  });
+}
