@@ -69,6 +69,10 @@ export interface Job extends Partial<JobResolution> {
   url: string;
   applyUrl?: string;
   kyrgyzstan_eligibility?: KyrgyzstanEligibility;
+  candidate_work_eligibility?: CandidateWorkEligibility;
+  eligibility_review?: EligibilityReview;
+  experience_requirement?: ExperienceRequirement;
+  catalog?: 'regional' | 'industry';
   motorsport?: {categories:string[]; country:string; employment?:string; work:'On-site'|'Hybrid'|'Remote'|'Unspecified'};
   alternate_ids?: string[];
   alternate_sources?: {source:JobSource; source_url:string}[];
@@ -80,10 +84,11 @@ export function verifiedJobURL(job: Job): URL | null {
 
 export interface Feed {
   jobs: Job[];
-  sources: {name: string; status: 'live' | 'cached' | 'unavailable' | 'research_only' | 'unsupported'; collected?: number; verified?: number; published?: number; careers?:string; provider?:string; reason?:string}[];
+  industries?: Record<string,number>;
+  sources: {name: string; status: 'live' | 'cached' | 'unavailable' | 'research_only' | 'unsupported'; collected?: number; verified?: number; published?: number; careers?:string; provider?:string; industries?:string[]; reason?:string}[];
 }
 
-const technicalRole = /\b(?:software[ -](?:engineer\w*|develop\w*|architect\w*|programmer\w*|intern\w*)|developer\w*|programmer\w*|front[ -]?end|back[ -]?end|full[ -]?stack|qa\b|quality assurance engineer|sdet|test automation|engineer in test|firmware|embedded software|gameplay engineer|machine learning|deep learning|computer vision|data[ -](?:engineer\w*|scien\w*|analyst\w*|architect\w*|analytics)|business intelligence|devops|devsecops|sre|site reliability|platform engineer|cloud[ -](?:engineer\w*|architect\w*|infrastructure)|(?:network|infrastructure|security|systems|solutions)[ -](?:engineer\w*|architect\w*|administrat\w*)|systems? administrat\w*|database administrat\w*|cyber[ -]?security|cyber defense|information security|infosec|appsec|penetration test\w*|technical support|support engineer|it[ -](?:support|engineer\w*|technician\w*|administrat\w*|intern\w*)|help[ -]?desk|(?:ui|ux)(?:[ /&-]+(?:ui|ux))?[ /&-]+design\w*|technical product manager|(?:ai|llm|ml)[ -](?:engineer\w*|research\w*|develop\w*|intern\w*))\b/i;
+const technicalRole = /\b(?:software[ -](?:engineer\w*|develop\w*|architect\w*|programmer\w*|intern\w*|engineering manager)|developer\w*|programmer\w*|front[ -]?end|back[ -]?end|full[ -]?stack|qa\b|quality assurance engineer|sdet|test automation|engineer in test|firmware|embedded(?: systems?)?(?: software)?|gameplay engineer|machine learning|deep learning|computer vision|data[ -](?:engineer\w*|scien\w*|analyst\w*|architect\w*|analytics)|business intelligence|devops|devsecops|sre|site reliability|platform engineer|cloud[ -](?:engineer\w*|architect\w*|infrastructure)|(?:network|infrastructure|security|systems|solutions|robotics|hpc|quantum|storage|cluster|automation|scada|ics|ot|satellite|geospatial|geospatial software|scientific software|kernel|compiler|semiconductor|computer architecture|data cent(?:er|re)|distributed systems)[ -](?:engineer\w*|architect\w*|developer\w*|scientist\w*|administrat\w*|specialist\w*|research\w*|technician\w*)|systems? administrat\w*|database administrat\w*|cyber[ -]?security|cyber defense|industrial security|industrial cybersecurity|operational technology security|information security|infosec|appsec|penetration test\w*|technical support|support engineer|it[ -](?:support|engineer\w*|technician\w*|administrat\w*|intern\w*)|help[ -]?desk|(?:ui|ux)(?:[ /&-]+(?:ui|ux))?[ /&-]+design\w*|technical product manager|(?:ai|llm|ml)[ -](?:engineer\w*|research\w*|develop\w*|intern\w*))\b/i;
 const technicalTag = /^(?:software engineering|software development|full[- ]stack(?: programming)?|front[- ]end(?: programming)?|back[- ]end(?: programming)?|devops(?: & infrastructure)?|cybersecurity|data science|data engineering|machine learning|artificial intelligence|information technology|computer science|programming)$/i;
 const techSkill = /\b(?:python|java(?:script)?|typescript|react|django|wordpress|kubernetes|sql|golang|node\.js|\.net)\b/i;
 const technicalTitle = /\b(?:engineer\w*|scientist\w*|technician\w*|intern\w*|trainee\w*|apprentice\w*)\b/i;
@@ -117,6 +122,12 @@ export function localJobPriority(job: Pick<Job,'location'>) {
 export const experienceLevels = ['Internship','Junior','Middle','Senior','Lead'] as const;
 export type ExperienceLevel = typeof experienceLevels[number];
 
+export interface ExperienceRequirement {
+  status: 'required'|'not_required'|'preferred'|'unknown';
+  min_years?: number;
+  max_years?: number;
+}
+
 const experiencePatterns: Record<Exclude<ExperienceLevel,'Internship'>,RegExp> = {
   Junior: /\b(?:junior|jr\.?|entry[ -]level|new[ -]grad(?:uate)?)\b|джуниор|начинающ[а-яё]+/i,
   Middle: /\b(?:middle|mid[ -]level|mid(?=\s*[/+])|intermediate)\b|мидл/i,
@@ -129,7 +140,27 @@ export function jobExperience(job:Pick<Job,'title'|'tags'>): ExperienceLevel[] {
   return experienceLevels.filter(level => level === 'Internship' ? isInternship(job) : experiencePatterns[level].test(explicit));
 }
 
+export function experienceRequirement(job:Pick<Job,'title'|'tags'>, description = ''): ExperienceRequirement {
+  const text = [job.title,...job.tags,description].join(' ');
+  const years = text.match(/(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d+(?:\.\d+)?)\s*)?(?:years?|yrs?)\s+(?:of\s+)?(?:(?:relevant|professional|work)\s+)?experience\b/i);
+  if (years) return {status:'required',min_years:Number(years[1]),...(years[2] ? {max_years:Number(years[2])} : {})};
+  if (/\b(?:no|without|not requiring|does not require)[\w -]{0,24}(?:prior |previous )?experience\b|\bexperience\s+(?:is\s+)?(?:not required|not necessary|unnecessary)\b|\bno prior experience necessary\b/i.test(text)) {
+    return {status:'not_required'};
+  }
+  if (/\bexperience\s+(?:is\s+)?(?:preferred|a plus|helpful|desirable)\b/i.test(text)) return {status:'preferred'};
+  if (/\b(?:experience required|must have experience|prior experience required)\b/i.test(text)) return {status:'required'};
+  return {status:'unknown'};
+}
+
 export type KyrgyzstanEligibility = 'eligible' | 'restricted' | 'unknown';
+export type CandidateWorkEligibility = 'eligible' | 'restricted' | 'unknown';
+export interface EligibilityReview {
+  citizenship: 'compatible' | 'incompatible' | 'unknown';
+  work_authorization: 'sponsorship_available' | 'existing_authorization_required' | 'unknown';
+  export_control: 'possible_restriction' | 'unknown';
+  security_clearance: 'required' | 'unknown';
+  relocation: 'support_available' | 'unknown';
+}
 const remoteWord = /\bremote\b|удал[её]н/i;
 const worldwide = /\b(?:worldwide|globally|anywhere in the world|work from anywhere|global|anywhere)\b/i;
 const geographicLimit = /\b(?:u\.?s\.?a?\.?|united states|canada|eu|europe(?:an union)?|emea|uk|united kingdom|latam|americas|apac|australia|india|germany|poland|ireland|france|spain|netherlands|portugal|singapore|brazil|mexico|argentina|kazakhstan|uzbekistan|estonia|croatia|new zealand|japan|philippines|south africa|asia)\b/i;
@@ -148,6 +179,38 @@ export function kyrgyzstanEligibility(location:string, description = ''): Kyrgyz
     if (worldwide.test(location) && !/\b(?:only|except|within|outside)\b/i.test(location.replace(/\bremote only\b/i,''))) return 'eligible';
   }
   return 'unknown';
+}
+
+// Candidate profile: Kazakhstan citizenship, currently in Kyrgyzstan, remote work
+// and relocation possible. Only explicit nationality barriers are confirmed;
+// missing visa or work-permit information remains Unknown.
+export function candidateWorkEligibility(description = ''): CandidateWorkEligibility {
+  const review = reviewEligibility(description);
+  if (review.citizenship === 'incompatible') return 'restricted';
+  if (review.citizenship === 'compatible' || review.work_authorization === 'sponsorship_available') return 'eligible';
+  return 'unknown';
+}
+
+export function reviewEligibility(description = ''): EligibilityReview {
+  const namedCitizen = description.match(/\b(?:must be|requires?)\s+(?:a\s+)?([a-z][a-z.-]*(?:\s+[a-z][a-z.-]*){0,2}) citizen\b/i)?.[1]?.toLowerCase();
+  const namedNationality = description.match(/\b(?:must be|requires? being)\s+(?:a\s+)?(?:citizen|national) of\s+(?:the )?([a-z][a-z -]{1,35})\b/i)?.[1]?.trim().toLowerCase();
+  const citizenshipRequired = /\b(?:u\.?s\.?|united states) citizenship (?:is )?required\b/i.test(description);
+  const nationality = namedCitizen ?? namedNationality;
+  const kazakhCitizenshipRequired = /\b(?:kazakh|kazakhstani|citizen of kazakhstan|citizenship of kazakhstan)\b/i.test(nationality ?? '') ||
+    /\bcitizenship of kazakhstan required\b/i.test(description);
+  const citizenRequired = citizenshipRequired || Boolean(nationality && !kazakhCitizenshipRequired);
+  const sponsorship = /\b(?:visa sponsorship|work permit sponsorship|relocation support) (?:is )?(?:available|provided|offered)\b|\bwe (?:can|will) sponsor (?:a )?visa\b/i.test(description);
+  const existingAuthorization = /\b(?:must|need to|required to) (?:already )?(?:be legally )?authori[sz]ed to work\b|\bexisting (?:work )?authori[sz]ation required\b|\bno (?:visa|work permit) sponsorship\b/i.test(description);
+  const exportControlled = /\b(?:itar|export[- ]controlled|us person|u\.s\. person|controlled goods|export control restrictions?)\b/i.test(description);
+  const clearance = /\b(?:active|current|valid|required) (?:secret|top secret|security) clearance\b|\bclearance required\b/i.test(description);
+  const relocation = /\brelocation (?:support|assistance|package) (?:is )?(?:available|provided|offered)\b|\bwe (?:can|will) relocate\b/i.test(description);
+  return {
+    citizenship:citizenRequired ? 'incompatible' : kazakhCitizenshipRequired ? 'compatible' : 'unknown',
+    work_authorization:sponsorship ? 'sponsorship_available' : existingAuthorization ? 'existing_authorization_required' : 'unknown',
+    export_control:exportControlled ? 'possible_restriction' : 'unknown',
+    security_clearance:clearance ? 'required' : 'unknown',
+    relocation:relocation ? 'support_available' : 'unknown',
+  };
 }
 
 export function availableFromKyrgyzstan(job: Pick<Job,'location'|'kyrgyzstan_eligibility'>) {

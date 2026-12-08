@@ -11,6 +11,7 @@ export interface Candidate {
   original: string;
   apply?: string;
   ats?: AtsRef;
+  companyConfirmed?: boolean;
   reference?: string;
   date?: string;
   remote?: boolean;
@@ -66,7 +67,7 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
   const payload = await get(endpoint);
   const body = record(payload);
   let results = provider === 'Lever' ? list(payload) : provider === 'Pinpoint' ? list(body.data) :
-    provider === 'Ashby' || !id ? list(body.jobs ?? body.content) : list(payload);
+    provider === 'Greenhouse' && id ? [payload] : provider === 'Ashby' || !id ? list(body.jobs ?? body.content) : list(payload);
   if (provider === 'SmartRecruiters' && !id) {
     const summaries = results.map(record).filter(row => !options.remoteOnly || record(row.location).remote === true).slice(0,12);
     results = [];
@@ -97,7 +98,8 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
     const workplace = text(row.workplaceType ?? row.workplace_type).toLowerCase();
     const remote = row.isRemote === true || locationData.remote === true || workplace === 'remote' ||
       !workplace && row.isRemote !== false && locationData.remote !== false && /\bremote\b/i.test(location);
-    return [{title,company:text(row.company_name ?? record(row.company).name) || text(body.name) || board,
+    const confirmedCompany=text(row.company_name ?? row.companyName ?? record(row.company).name);
+    return [{title,company:confirmedCompany || text(body.name) || board,companyConfirmed:Boolean(confirmedCompany),
       location,description:text(row.descriptionPlain ?? row.content ?? row.description) || sections,
       original,apply:apply || undefined,ats:{provider,board,id:candidateId || undefined,region},
       reference:text(String(row.requisition_id ?? row.refNumber ?? '')),

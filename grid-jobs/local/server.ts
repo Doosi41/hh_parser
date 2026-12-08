@@ -2,9 +2,17 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import jobs from '../jobs-handler.ts';
 import { getFeed } from '../job-feed.ts';
+import { getIndustryFeed } from '../industry-feed.ts';
+import { getRegionalFeed } from '../regional-feed.ts';
 import { racingTeamIcons } from '../types.ts';
 
-setInterval(() => { void getFeed().catch(() => {}); },15 * 60_000).unref();
+setInterval(() => {
+  void (async () => {
+    await getFeed();
+    await getIndustryFeed();
+    await getRegionalFeed();
+  })().catch(() => {});
+},15 * 60_000).unref();
 
 const files = new Map([
   ['/',['dist/index.html','text/html; charset=utf-8']],

@@ -40,7 +40,7 @@ test('live SmartRecruiters policy is honored', {timeout:20_000}, async () => {
 });
 
 test('live Kyrgyz employer websites publish job-specific pages', {timeout:30_000}, async () => {
-  const names = ['O! (Nur Telecom)','Beeline','Банк Компаньон','EPAM Systems'];
+  const names = ['O! (Nur Telecom)','Beeline','EPAM Systems'];
   const feeds = await Promise.allSettled(names.map(name => fetchEmployer(employers.find(entry => entry.name === name)!)));
   const jobs = feeds.flatMap(result => result.status === 'fulfilled' ? result.value.jobs : []);
   assert.ok(new Set(jobs.map(job => job.company)).size >= 2,'expected postings from multiple Kyrgyz sources');
@@ -52,7 +52,7 @@ test('live Kyrgyz employer websites publish job-specific pages', {timeout:30_000
 });
 
 test('live Central Asia sources expose individual vacancies', {timeout:30_000}, async () => {
-  const names = ['Reviro','Uzum','Kolesa Group','inDrive'];
+  const names = ['Reviro','Uzum','inDrive'];
   const results = await Promise.allSettled(names.map(name => fetchEmployer(employers.find(entry => entry.name === name)!)));
   const jobs = results.flatMap(result => result.status === 'fulfilled' ? result.value.jobs : []);
   assert.ok(new Set(jobs.map(job => job.company)).size >= 2);

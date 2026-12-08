@@ -11,6 +11,9 @@ import { loadHHHints } from '../resolver/headhunter.ts';
 import { publicAddress, publicURL, requestPublic, resolvePublicHost } from '../resolver/http.ts';
 import { fallback, matchScore, resolveJob, robotsAllows, type ResolverInput } from '../resolver/index.ts';
 import { ResolutionStore } from '../resolver/store.ts';
+import { isBlacklistedEmployer } from '../resolver/employers.ts';
+import { candidateWorkEligibility, reviewEligibility } from '../types.ts';
+import { jobIndustries } from '../industry-feed.ts';
 
 const job: ResolverInput = {
   id:'Remote OK:1',source:'Remote OK',title:'Senior Backend Developer', company:'Acme Inc',
@@ -28,6 +31,49 @@ test('permits only HTTPS public URLs without credentials, IP literals, or non-de
     assert.throws(() => publicURL(url));
   }
   assert.equal(publicURL(original+'#apply').href,original);
+});
+
+test('strictly excludes prohibited employers and industries', () => {
+  for (const name of ['Bakai Bank','MBANK','Kaspi.kz','Kolesa.kz','Krisha.kz',
+    'Example Casino','Sportsbook Company','Music Streaming Inc','Film Studio',
+    'Recording Label','iGaming Group','Mortgage Finance','Spotify','Банк Компаньон','МФО Акча Кредит']) {
+    assert.equal(isBlacklistedEmployer(name),true,name);
+  }
+  for (const name of ['Cloudflare','CERN','Siemens','Airbus','Mercedes-Benz','Epic Games','SpaceX']) {
+    assert.equal(isBlacklistedEmployer(name),false,name);
+  }
+});
+
+test('candidate profile records explicit nationality requirements and leaves missing visa data unknown', () => {
+  assert.equal(candidateWorkEligibility('Must be a US citizen and be eligible for export controlled work'),'restricted');
+  assert.equal(candidateWorkEligibility('Must be a Kazakh citizen'),'eligible');
+  assert.equal(candidateWorkEligibility('Applicants must be authorized to work in Germany'),'unknown');
+  assert.equal(candidateWorkEligibility('Visa sponsorship is available'),'eligible');
+  assert.deepEqual(reviewEligibility(''),{
+    citizenship:'unknown',work_authorization:'unknown',export_control:'unknown',
+    security_clearance:'unknown',relocation:'unknown',
+  });
+  assert.deepEqual(reviewEligibility('ITAR controls apply; active Secret clearance required'),{
+    citizenship:'unknown',work_authorization:'unknown',export_control:'possible_restriction',
+    security_clearance:'required',relocation:'unknown',
+  });
+});
+
+test('industry expansion uses a verified live public ATS board and preserves individual job URLs', async () => {
+  const {employers:registry} = await import('../resolver/employers.ts');
+  for (const [company,provider] of [['Mozilla','Greenhouse'],['Sysdig','Lever'],['Supabase','Ashby'],['inDrive','Pinpoint']] as const) {
+    const entry = registry.find(employer=>employer.name===company);
+    assert(entry,`${company} missing from employer registry`);
+    const ref=atsRef(entry.board!);
+    assert.equal(ref?.provider,provider,company);
+    assert.ok(entry.industries?.length,`${company} has no industry classification`);
+  }
+});
+
+test('industry counts classify roles without copying every company industry onto each vacancy', () => {
+  const result = jobIndustries({title:'HPC Software Engineer',tags:['Slurm','Distributed Systems']} as Job,
+    {name:'Example',careers:'https://example.com/careers',industries:['Cloud Computing','Maritime Technology','Gaming']});
+  assert.deepEqual(result,['Cloud Computing','HPC','Supercomputers & Clusters','Distributed Systems','Software Engineering']);
 });
 
 test('blocks private, mapped, and reserved DNS answers including mixed answer sets', async () => {

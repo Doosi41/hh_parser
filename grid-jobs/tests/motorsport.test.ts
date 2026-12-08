@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { motorsportCategories, racingCountry, racingWork } from '../motorsport.ts';
 import { discoverRacingPostings, racingPostingURL } from '../resolver/racing.ts';
 import { racingSources } from '../resolver/racing-sources.ts';
+import { experienceRequirement } from '../types.ts';
 
 test('racing categories preserve technical, commercial and early careers roles', () => {
   assert.ok(motorsportCategories('Graduate Aerodynamics Engineer').includes('Graduate Programs'));
@@ -19,6 +20,15 @@ test('country and format facets are separate and missing formats remain unspecif
   assert.equal(racingWork('Silverstone','ORA ON SITE'),'On-site');
   assert.equal(racingWork('Hinwil','Hybrid'),'Hybrid');
   assert.equal(racingWork('London',''),'Unspecified');
+});
+
+test('experience requirement only shows years stated in the vacancy text', () => {
+  const job = {title:'Software Engineer',tags:[]};
+  assert.deepEqual(experienceRequirement(job,'At least 3 years of professional experience required'),{status:'required',min_years:3});
+  assert.deepEqual(experienceRequirement(job,'3–5 years of experience'),{status:'required',min_years:3,max_years:5});
+  assert.deepEqual(experienceRequirement(job,'No prior experience required'),{status:'not_required'});
+  assert.deepEqual(experienceRequirement(job,'Experience preferred'),{status:'preferred'});
+  assert.deepEqual(experienceRequirement(job,''),{status:'unknown'});
 });
 
 test('source policies reject aggregator links and the employer homepage', () => {

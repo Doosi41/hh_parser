@@ -66,6 +66,7 @@ type PublicDocument = Awaited<ReturnType<typeof requestPublic>>;
 type Reader = (url:string, signal:AbortSignal, redirectAllowed?: (from:URL,to:URL)=>boolean) => Promise<PublicDocument>;
 const documents = new Map<string,{result:PublicDocument; expires:number}>();
 const robots = new Map<string,{body:string; expires:number}>();
+const robotsPending = new Map<string,Promise<{body:string;expires:number}>>();
 
 function withinHost(from:URL,to:URL) {
   return from.hostname.replace(/^www\./,'') === to.hostname.replace(/^www\./,'');
@@ -117,20 +118,28 @@ export async function readAllowed(value:string, signal:AbortSignal, read:Reader 
   const url = publicURL(value);
   let rules = robots.get(url.origin);
   if (!rules || rules.expires <= Date.now()) {
-    const result = await read(new URL('/robots.txt',url).href,signal,withinHost);
-    let body = result.body;
-    if (result.type?.startsWith('application/json')) {
-      try {
-        const wrapped: unknown = JSON.parse(body);
-        if (typeof wrapped === 'string') body = wrapped;
-      } catch { /* An unwrapped policy can still contain ordinary robots directives. */ }
+    let pending = robotsPending.get(url.origin);
+    if (!pending) {
+      pending = (async () => {
+        const result = await read(new URL('/robots.txt',url).href,signal,withinHost);
+        let body = result.body;
+        if (result.type?.startsWith('application/json')) {
+          try {
+            const wrapped: unknown = JSON.parse(body);
+            if (typeof wrapped === 'string') body = wrapped;
+          } catch { /* An unwrapped policy can still contain ordinary robots directives. */ }
+        }
+        const hasPolicy = /^\s*(?:#(?:[^\n]*)\n\s*)*(?:user-agent|sitemap)\s*:/i.test(body);
+        const allowed = result.status === 404 || result.status === 410 ||
+          result.status === 200 && (Boolean(result.type?.startsWith('text/plain')) || hasPolicy);
+        if (!allowed) throw new Error('Robots policy unavailable');
+        const value = {body:result.status === 200 ? body : '',expires:Date.now()+3600_000};
+        bounded(robots,url.origin,value);
+        return value;
+      })().finally(() => robotsPending.delete(url.origin));
+      robotsPending.set(url.origin,pending);
     }
-    const hasPolicy = /^\s*(?:#(?:[^\n]*)\n\s*)*(?:user-agent|sitemap)\s*:/i.test(body);
-    const allowed = result.status === 404 || result.status === 410 ||
-      result.status === 200 && (Boolean(result.type?.startsWith('text/plain')) || hasPolicy);
-    if (!allowed) throw new Error('Robots policy unavailable');
-    rules = {body:result.status === 200 ? body : '',expires:Date.now()+3600_000};
-    bounded(robots,url.origin,rules);
+    rules = await pending;
   }
   if (!robotsAllows(rules.body,url.pathname+url.search)) throw new Error('Robots policy disallows page');
   const result = await read(url.href,signal,(from,to) => withinHost(from,to) && robotsAllows(rules.body,to.pathname+to.search));

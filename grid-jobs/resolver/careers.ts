@@ -60,7 +60,7 @@ export function careerURLs(source:CareerSource, body:string, base:URL) {
 
 const clean = (html:string) => decode(html.replace(/<!--[\s\S]*?-->|<[^>]+>/g,' ').replace(/\s+/g,' ')).trim();
 
-export function publishedCareerJob(source:CareerSource, body:string, url:URL): Candidate | undefined {
+export function publishedCareerJob(source:CareerSource, body:string, url:URL, includeAll = false): Candidate | undefined {
   const heading = clean(body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '');
   const aliases = [source.name,...source.aliases ?? []].map(companyKey);
   const structured = parsedJobs(body,url).find(job => normalized(job.title) === normalized(heading) && aliases.includes(companyKey(job.company)));
@@ -89,14 +89,14 @@ export function publishedCareerJob(source:CareerSource, body:string, url:URL): C
   } else {
     application = (/<form\b|vacancy-application/i.test(body)) && /apply now|откликнуться/i.test(body);
   }
-  if (!title || !application || !isTechJob({title,tags:[]})) return;
+  if (!title || !application || !includeAll && !isTechJob({title,tags:[]})) return;
   const location = source.adapter === 'uzum' ?
     clean(body.match(/<[^>]+class="[^"]*(?:job-description|vacancy-info|vacancy-header|vacancy-description)_description[^"]*"[^>]*>([\s\S]*?)<\//i)?.[1] ?? '') :
     /\bBishkek\b|Бишкек/i.test(clean(body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''))) ? 'Bishkek' : '';
   return {title,company:source.name,location,description:'',original:url.href};
 }
 
-export async function careerCandidates(source:CareerSource, signal:AbortSignal): Promise<Candidate[]> {
+export async function careerCandidates(source:CareerSource, signal:AbortSignal, includeAll = false): Promise<Candidate[]> {
   const feed = await readAllowed(source.sitemap ?? source.careers,signal);
   let urls = careerURLs(source,feed.body,feed.url);
   if (source.priorityPostingIds?.length) {
@@ -113,7 +113,7 @@ export async function careerCandidates(source:CareerSource, signal:AbortSignal):
       const detail = await readAllowed(url,signal);
       readable++;
       if (new URL(url).pathname.replace(/\/$/,'') !== detail.url.pathname.replace(/\/$/,'')) return;
-      return publishedCareerJob(source,detail.body,detail.url);
+      return publishedCareerJob(source,detail.body,detail.url,includeAll);
     }));
     for (const result of results) {
       if (result.status === 'fulfilled' && result.value) candidates.push(result.value);

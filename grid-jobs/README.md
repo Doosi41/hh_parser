@@ -1,35 +1,81 @@
-# GRIDJOBS — Motorsport careers
+# GRIDJOBS
 
-GRIDJOBS lists current vacancies from racing teams, championships and
-motorsport employers. Each card opens a verified employer or ATS posting.
+**Открытый агрегатор реальных вакансий в автоспорте и гражданских технологических отраслях.**
 
-Start with Node.js 24 or newer.
+GRIDJOBS собирает вакансии гоночных команд, работодателей Центральной Азии и международных технологических компаний. Каталог включает разработку ПО, HPC, облака, кибербезопасность, промышленную автоматизацию, космос, транспорт, научные вычисления и другие технические направления.
+
+Карточки ведут на конкретную публикацию работодателя или его ATS. Если источник нельзя проверить, вакансия не показывается как подтверждённая прямая ссылка. Требования к гражданству, разрешению на работу, релокации и ограничениям безопасности остаются `Unknown`, если работодатель их не указал.
+
+## Возможности
+
+- Каталоги Motorsport, Central Asia и Industries.
+- Поиск и фильтры по работодателю, категории, стране, опыту и формату работы.
+- Избранное хранится в браузере пользователя.
+- Адаптеры для Greenhouse, Lever, Ashby, SmartRecruiters, Pinpoint и карьерных страниц компаний.
+- Проверка конкретных вакансий, дедупликация, кеширование и обновление источников.
+- Категоризация по отрасли и роли без подмены прямой ссылки главной страницей компании.
+
+## Запуск
+
+Нужен Node.js 24 или новее.
 
 ```sh
-./start.sh
+npm install
+npm run build
+PORT=4189 npm start
 ```
 
-Open http://127.0.0.1:4189/. Search and filter by employer, discipline, country,
-experience or work format. Bookmarks are stored in your browser.
+Откройте [http://127.0.0.1:4189](http://127.0.0.1:4189). Скрипт `./start.sh` также устанавливает зависимости, собирает приложение и запускает локальный сервер.
 
-## Sources and refresh
+Если порт 4189 уже занят предыдущим экземпляром, остановите его в исходном терминале сочетанием `Ctrl+C`, затем запустите сервер снова.
 
-`resolver/racing-sources.ts` is the active source registry. It contains
-official career indexes, narrowly scoped ATS tenants and source diagnostics.
-The application collects public employer career pages, [Personio XML feeds](https://support.personio.de/hc/en-us/articles/360001674232-Integrate-positions-from-Personio-into-your-website-via-XML),
-[Pinpoint posting feeds](https://developers.pinpointhq.com/docs/jobs-json-endpoint)
-and [Oracle recruiting requisitions](https://docs.oracle.com/en/cloud/saas/human-resources/farws/api-recruiting-ce-job-requisitions.html).
+## Каталоги и API
 
-The collector obeys robots policies, validates public HTTPS destinations and
-redirects, checks the individual listing and available expiry information,
-and removes duplicate posting URLs and talent pools. Missing work format
-and seniority remain unspecified. The feed refreshes every 15 minutes and
-may serve a recent verified cache for up to one hour if a source fails.
-The public API reports each source status, ATS and counts. Unsupported or
-unavailable sources contribute no unverified cards.
+| Каталог | URL |
+| --- | --- |
+| Motorsport | `/api/jobs` |
+| Central Asia | `/api/jobs?catalog=regional` |
+| Industries | `/api/jobs?catalog=industry` |
+
+В API у каждой записи есть источник и статус разрешения ссылки. В ответе каталога доступны статусы и счётчики источников; Industry feed также возвращает число вакансий по категориям.
+
+## Обновление и проверка источников
+
+Коллекторы обновляют данные каждые 15 минут и могут временно отдавать свежий кеш при сбое источника. Используются публичные ATS API и официальные страницы карьеры. Сборщик соблюдает доступные правила `robots.txt`, ограничения запросов и требования источников; запрещённые обходы и фиктивные вакансии не используются.
 
 ```sh
+npm run discover -- audit
+npm run discover -- employer "Company Name"
+npm run report
+```
+
+Основной реестр источников находится в `resolver/employers.ts` и `resolver/racing-sources.ts`.
+
+## Разработка
+
+```sh
+npm run build
 npm test
 npm run test:live
-npm run backfill
+npm run test:industry
 ```
+
+Интеграционные тесты обращаются к выбранным публичным источникам и проверяют прямые ссылки. Удалённые источники могут временно не отвечать или запрещать автоматические запросы; такие источники отмечаются недоступными, а не заменяются выдуманными данными.
+
+Структура проекта:
+
+- `browser.ts`, `index.html`, `style.css` — Formula 1 и motorsport интерфейс.
+- `types.ts` — общая схема вакансии и правила классификации.
+- `resolver/` — источники, ATS-адаптеры, SSRF-защита, проверка ссылок и дедупликация.
+- `job-feed.ts`, `regional-feed.ts`, `industry-feed.ts` — сборка каталогов.
+- `jobs-handler.ts`, `local/server.ts`, `api/` — HTTP API и локальный сервер.
+- `tests/` — unit и live integration tests.
+- `tools/` — аудит источников, обнаружение и отчёты.
+
+## Правила источников и контента
+
+Нельзя добавлять фиктивные вакансии, выдуманные ссылки, источники без разрешения на сбор или ссылки на агрегаторы вместо работодателя. Не добавляйте источники и вакансии, связанные с порнографией, сексуальной эксплуатацией, графическим насилием, банковским и кредитным бизнесом, микрофинансированием, ипотекой и процентными займами. Также исключены gambling/iGaming, музыкальная и киноиндустрия. Подробные правила вкладов — в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Лицензия
+
+Код распространяется по лицензии MIT. См. [LICENSE](LICENSE).

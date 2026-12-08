@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { applicationURL, type Job } from '../types.ts';
+import { applicationURL, candidateWorkEligibility, experienceRequirement, kyrgyzstanEligibility, reviewEligibility, type Job } from '../types.ts';
 import { motorsportCategories, racingCountry, racingEmployment, racingWork } from '../motorsport.ts';
 import { atsCandidates, atsRef } from './ats.ts';
 import { list, pageLinks, postingData, record, text } from './html.ts';
@@ -163,14 +163,21 @@ function makeJob(source:RacingSource, listing:Listing): Job | undefined {
   const scopeEvidence = source.name === 'Scuderia Ferrari' ? [title,listing.department].filter(Boolean).join(' ') :
     title+' '+(listing.description ?? '');
   if (!title || talentPool.test(title) || source.scope && !source.scope.test(scopeEvidence)) return;
+  if (candidateWorkEligibility(listing.description) === 'restricted') return;
   const original = applicationURL('Employer',listing.url);
   if (!original || original.pathname === '/' && !original.search) return;
   const location = listing.location ?? '';
+  const locationEligibility = kyrgyzstanEligibility(location,listing.description);
+  const workEligibility = candidateWorkEligibility(listing.description);
   const tags = listing.department ? [listing.department] : [];
   const date = Date.parse(listing.date ?? '');
   return {
     id:`racing:${source.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}:${original.hostname}${original.pathname.replace(/\/$/,'')}${original.search}`,
     source:'Employer',company:source.name,title,location,tags,salary:'',date:Number.isFinite(date)?new Date(date).toISOString():'',
+    kyrgyzstan_eligibility:locationEligibility,
+    candidate_work_eligibility:workEligibility === 'eligible' || locationEligibility === 'eligible' ? 'eligible' : 'unknown',
+    eligibility_review:reviewEligibility(listing.description),
+    experience_requirement:experienceRequirement({title,tags},listing.description),
     url:original.href,source_url:original.href,original_url:original.href,direct_apply_url:null,company_url:source.careers,
     ats_provider:source.provider,resolution_status:'verified',is_verified:true,verified_at:new Date().toISOString(),
     motorsport:{categories:motorsportCategories(title,tags),country:racingCountry(location,source.country),employment:racingEmployment(title,listing.employment ?? []),work:racingWork(location,listing.work ?? '')},

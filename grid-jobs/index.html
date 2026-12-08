@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Find current motorsport vacancies from Formula 1 teams, championships and racing employers.">
+<meta name="description" content="Find verified IT vacancies across motorsport and civil technology industries worldwide.">
 <meta name="theme-color" content="#101015">
-<title>GRIDJOBS — Motorsport careers</title>
+<title>GRIDJOBS — Motorsport & technology careers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,18 +20,23 @@
   </div>
 </header>
 <main>
-  <section class="hero" aria-labelledby="headline">
+  <section class="hero" id="catalog-hero" aria-labelledby="headline">
     <div class="shell hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow">Formula 1 &amp; motorsport careers</p>
-        <h1 id="headline">WORK IN<br><em>MOTORSPORT.</em></h1>
-        <p>Find open roles across racing teams, championships and the companies behind them.</p>
+        <p class="eyebrow" id="catalog-eyebrow">Formula 1 &amp; motorsport careers</p>
+        <h1 id="headline"><span id="headline-prefix">WORK IN</span><br><em id="headline-region">MOTORSPORT.</em></h1>
+        <p id="catalog-description">Find open roles across racing teams, championships and the companies behind them.</p>
         <a href="#vacancies" class="hero-action">Explore vacancies <span aria-hidden="true">↘</span></a>
       </div>
       <div class="hero-status" aria-live="polite"><span class="status-dot"></span><span id="feed-status">Checking employer feeds</span></div>
     </div>
   </section>
   <section class="shell board" id="vacancies" aria-labelledby="board-title">
+    <div class="catalog-tabs" role="group" aria-label="Job catalog">
+      <button id="catalog-racing" type="button" aria-pressed="true">Motorsport</button>
+      <button id="catalog-regional" type="button" aria-pressed="false">Central Asia</button>
+      <button id="catalog-industry" type="button" aria-pressed="false">Industries</button>
+    </div>
     <div class="board-head">
       <h2 id="board-title" tabindex="-1">The job grid</h2>
       <p id="count" role="status"></p>
@@ -59,7 +64,7 @@
 </main>
 <footer class="shell footer">
   <a class="footer-brand" href="/">GRIDJOBS</a>
-  <span>Independent motorsport careers directory</span>
+  <span>Independent motorsport & technology careers directory</span>
   <a href="https://github.com/Doosi41/hh_parser" rel="noopener" target="_blank">GitHub ↗</a>
 </footer>
 <script type="module" src="/browser.js"></script>
