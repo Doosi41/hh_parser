@@ -1,11 +1,11 @@
-import { applicationURL, isTechJob, type Job, type Feed } from '../types.ts';
+import { applicationURL, isTechJob, jobExperience, kyrgyzstanEligibility, type Job, type Feed } from '../types.ts';
 import { atsCandidates, atsRef, type Candidate } from './ats.ts';
 import { headPublic } from './http.ts';
-import { readATS } from './index.ts';
+import { parsedJobs, readAllowed, readATS } from './index.ts';
 import { careerCandidates, type CareerSource } from './careers.ts';
-import { companyKey } from './text.ts';
+import { companyKey, normalized } from './text.ts';
 
-interface Employer extends CareerSource { board?: string }
+interface Employer extends CareerSource { board?: string; includeDescriptions?:boolean; regions?:string[] }
 
 export const employers: Employer[] = [
   {name:'O! (Nur Telecom)',careers:'https://o.kg/ru/o-kompanii/job/professional/',country:'Kyrgyzstan',adapter:'telecom',aliases:['НУР Телеком']},
@@ -14,6 +14,14 @@ export const employers: Employer[] = [
     country:'Kyrgyzstan',adapter:'kompanion',aliases:['Kompanion Bank','ЗАО Банк Компаньон']},
   {name:'EPAM Systems',careers:'https://careers.epam.com/en/jobs/kyrgyzstan',sitemap:'https://careers.epam.com/sitemap.xml.gz',
     priorityPostingIds:['blt3f66b464fd2d8d84','blt9f57de402c3c425e'],country:'Kyrgyzstan',adapter:'epam',aliases:['EPAM','EPAM Systems, Inc.']},
+  {name:'Reviro',careers:'https://www.reviro.io/careers',country:'Kyrgyzstan',adapter:'reviro',aliases:['Ревиро Текнолоджис']},
+  {name:'MDigital',careers:'https://mdigital.kg/career',country:'Kyrgyzstan',aliases:['МДижитал']},
+  {name:'Kolesa Group',careers:'https://kolesa.group/career/job',country:'Kazakhstan',adapter:'kolesa'},
+  {name:'Uzum',careers:'https://people.uzum.com/career/ru/vacancies',country:'Uzbekistan',adapter:'uzum'},
+  {name:'inDrive',careers:'https://careers.indrive.com/vacancies/',board:'https://indrive.pinpointhq.com/',
+    regions:['Kyrgyzstan','Kazakhstan','Uzbekistan']},
+  {name:'Wikimedia Foundation',careers:'https://wikimediafoundation.org/about/jobs/',board:'https://job-boards.greenhouse.io/wikimedia',includeDescriptions:true},
+  {name:'MEMX',careers:'https://memx.com/careers/',board:'https://job-boards.greenhouse.io/memx',includeDescriptions:true},
   {name:'GitLab', careers:'https://about.gitlab.com/jobs/', board:'https://job-boards.greenhouse.io/gitlab'},
   {name:'Sysdig', careers:'https://sysdig.com/careers/', board:'https://jobs.lever.co/sysdig'},
   {name:'Supabase', careers:'https://supabase.com/careers', board:'https://jobs.ashbyhq.com/supabase'},
@@ -41,7 +49,10 @@ async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal
     if (!ref?.id || ref.provider !== board?.provider || ref.region !== board.region ||
         ref.board.toLowerCase() !== board.board.toLowerCase()) return;
     try {
-      const page = await headPublic(url.href,signal,(from,to) => sameOrigin(from,to));
+      // Pinpoint's public posting routes can return 404 to HEAD while GET serves the live posting.
+      const page = ref.provider === 'Pinpoint' ? await readAllowed(url.href,signal) : await headPublic(url.href,signal,sameOrigin);
+      if (ref.provider === 'Pinpoint' && !parsedJobs(page.body,page.url).some(job =>
+        companyKey(job.company) === companyKey(employer.name) && normalized(job.title) === normalized(candidate.title))) return;
       const final = atsRef(page.url.href);
       if (page.status < 200 || page.status >= 300 || final?.id !== ref.id || final.board.toLowerCase() !== ref.board.toLowerCase()) return;
     } catch { return; }
@@ -63,7 +74,7 @@ async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal
   const date = Date.parse(candidate.date ?? '');
   return {
     id:`employer:${companyKey(employer.name)}:${ref?.id ?? url.pathname.replace(/\/$/,'')}`,
-    source:'Employer', title:candidate.title, company:employer.name, location, tags:candidate.tags ?? [],
+    source:'Employer', kyrgyzstan_eligibility:kyrgyzstanEligibility(location,candidate.description), title:candidate.title, company:employer.name, location, tags:candidate.tags ?? [],
     salary:'', date:Number.isFinite(date) ? new Date(date).toISOString() : '', url:url.href, source_url:url.href,
     company_url:employer.careers, original_url:url.href, direct_apply_url:directApply, ats_provider:ref?.provider ?? null,
     resolution_status:'verified', is_verified:true, verified_at:new Date().toISOString(),
@@ -71,11 +82,18 @@ async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal
 }
 
 export async function fetchEmployer(employer:Employer): Promise<EmployerFeed> {
-  const signal = AbortSignal.timeout(employer.adapter === 'epam' ? 12_000 : 8500);
+  const signal = AbortSignal.timeout(14_000);
   const board = employer.board ? atsRef(employer.board) : undefined;
-  const candidates = board ? await atsCandidates(board,async url => JSON.parse((await readATS(url,signal)).body) as unknown,{summary:true,remoteOnly:true}) :
+  const candidates = board ? await atsCandidates(board,async url => JSON.parse((await readATS(url,signal)).body) as unknown,{summary:!employer.includeDescriptions,remoteOnly:!employer.country}) :
     await careerCandidates(employer,signal);
-  const relevant = candidates.filter(row => (!board || row.remote) && isTechJob({title:row.title,tags:row.tags ?? []}));
+  const priority = (row:Candidate) => {
+    const levels = jobExperience({title:row.title,tags:row.tags ?? []});
+    return Number(kyrgyzstanEligibility(row.location,row.description) === 'eligible') * 2 +
+      Number(levels.some(level => level === 'Internship' || level === 'Junior' || level === 'Middle'));
+  };
+  const relevant = candidates.filter(row => (!employer.regions || employer.regions.some(country => row.location.includes(country))) &&
+    (!board || row.remote || employer.country || /Central Asia|Kyrgyzstan|Uzbekistan|Kazakhstan/i.test(row.location)) &&
+    isTechJob({title:row.title,tags:row.tags ?? []})).sort((a,b) => priority(b)-priority(a));
   const jobs: Job[] = [];
   for (let offset = 0; offset < Math.min(16,relevant.length) && !signal.aborted; offset+=4) {
     const batch = await Promise.all(relevant.slice(offset,offset+4).map(row => verify(employer,row,signal)));

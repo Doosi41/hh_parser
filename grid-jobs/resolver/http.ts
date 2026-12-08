@@ -71,7 +71,7 @@ async function fetchHop(url:URL,signal:AbortSignal,method = 'GET'): Promise<Hop>
     const req = request(url,{
       signal, agent:false, family:pinned.family, method,
       lookup: (_host,_opts,done) => done(null,pinned.address,pinned.family),
-      headers:{'User-Agent':agent, Accept:'text/html, application/json, text/plain', 'Accept-Encoding':'identity'},
+      headers:{'User-Agent':agent, Accept:'text/html, application/json, application/xml, text/plain', 'Accept-Encoding':'identity'},
     }, res => {
       const status = res.statusCode ?? 500;
       const { location, 'content-type':type, 'retry-after':retry } = res.headers;
@@ -80,7 +80,7 @@ async function fetchHop(url:URL,signal:AbortSignal,method = 'GET'): Promise<Hop>
         blockedUntil.set(url.hostname,Date.now()+Math.max(60_000,delay || 0));
       }
       res.on('error',reject);
-      if (method === 'HEAD' || status < 200 || status >= 300 || !type || !/^(?:text\/(?:html|plain)|application\/(?:json|ld\+json|xhtml\+xml|xml)|text\/xml)\b/i.test(type)) {
+      if (method === 'HEAD' || status < 200 || status >= 300 || !type || !/^(?:text\/(?:html|plain)|application\/(?:json|ld\+json|xhtml\+xml|rss\+xml|atom\+xml|vnd\.oracle\.adf\.resourcecollection\+json|xml)|text\/xml)\b/i.test(type)) {
         res.destroy();
         resolve({status,location,type,body:''});
         return;

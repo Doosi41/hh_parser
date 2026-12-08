@@ -50,3 +50,12 @@ test('live Kyrgyz employer websites publish job-specific pages', {timeout:30_000
     assert.ok(url && url.pathname !== '/' && url.origin === new URL(job.company_url!).origin);
   }
 });
+
+test('live Central Asia sources expose individual vacancies', {timeout:30_000}, async () => {
+  const names = ['Reviro','Uzum','Kolesa Group','inDrive'];
+  const results = await Promise.allSettled(names.map(name => fetchEmployer(employers.find(entry => entry.name === name)!)));
+  const jobs = results.flatMap(result => result.status === 'fulfilled' ? result.value.jobs : []);
+  assert.ok(new Set(jobs.map(job => job.company)).size >= 2);
+  assert.ok(jobs.some(job => /Kazakhstan|Uzbekistan/.test(job.location)));
+  assert.ok(jobs.every(job => verifiedJobURL(job) && job.original_url !== job.company_url));
+});

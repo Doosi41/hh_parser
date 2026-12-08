@@ -1,309 +1,220 @@
-import { isInternship, isTechJob, listingURL, verifiedJobURL, type Feed, type Job } from './types.js';
+import { experienceLevels, jobExperience, verifiedJobURL, type Feed, type Job } from './types.js';
 
-function get<T extends HTMLElement = HTMLElement>(id:string) {
+function byId<T extends HTMLElement = HTMLElement>(id:string) {
   return document.getElementById(id) as T;
 }
-function make<K extends keyof HTMLElementTagNameMap>(tag:K, text = '', css = '') {
+function element<K extends keyof HTMLElementTagNameMap>(tag:K, text = '', className = '') {
   const node = document.createElement(tag);
+  node.className = className;
   node.textContent = text;
-  node.className = css;
   return node;
 }
 
-let language: 'en' | 'ru' = 'en';
-try {
-  if (localStorage.getItem('grid-language') === 'ru') language = 'ru';
-} catch {}
-const t = (en: string, ru: string) => language === 'ru' ? ru : en;
-const staticText = [...document.querySelectorAll<HTMLElement>('[data-ru]')].map(element => ({
-  element, en:element.textContent ?? '', ru:element.dataset.ru ?? '',
-}));
-
-const query = get<HTMLInputElement>('query');
-const locationFilter = get<HTMLInputElement>('location');
-const categories = {
-  'AI & Machine Learning': /\b(?:ai|gen[ -]?ai|llms?|ml(?:ops)?|machine learning|deep learning|artificial intelligence|computer vision|nlp|data scien\w*)\b|машинн[а-яё]+ обучени|искусственн[а-яё]+ интеллект/i,
-  'Software Engineering': /\b(?:software[ -](?:engineer\w*|develop\w*)|developer\w*|front[ -]?end|back[ -]?end|full[ -]?stack|programming|mobile engineer|qa|test automation|web develop\w*)\b|разработчи[кц]|программист|тестировщи[кц]/i,
-  'Data & Analytics': /\b(?:data[ -](?:anal\w*|engineer\w*|scien\w*|platform|visuali[sz]ation)|analytics|business intelligence|bi developer|statistician)\b|аналитик данных|анализ данных/i,
-  'DevOps & Infrastructure': /\b(?:devops|devsecops|sre|site reliability|cloud|infrastructure|systems administrat\w*|platform engineer|kubernetes)\b|системн[а-яё]* администрат|администратор баз данных|сетевой инженер/i,
-  'Cybersecurity': /\b(?:cyber[ -]?security|information security|security engineer|security analyst|cyber defense|appsec|infosec|penetration test\w*|blue team|red team)\b|информационной безопасности|кибербезопасност/i,
-  'UX & UI Design': /\b(?:ux|ui|product design|interaction design)\b/i,
-  'Product & Project Management': /\b(?:product[ -](?:manag\w*|owner|lead|strateg\w*)|project[ -]manag\w*|program[ -]manag\w*|scrum master|agile coach)\b/i,
-  'IT Support': /\b(?:technical support|support engineer|it support|help[ -]?desk|it technician|desktop support)\b|техническо[йия] поддержк/i,
+const filters = byId<HTMLFormElement>('filters');
+const query = byId<HTMLInputElement>('query');
+const facets = {
+  team:byId<HTMLSelectElement>('team'),
+  category:byId<HTMLSelectElement>('category'),
+  country:byId<HTMLSelectElement>('country'),
+  experience:byId<HTMLSelectElement>('experience'),
+  work:byId<HTMLSelectElement>('work'),
+  employment:byId<HTMLSelectElement>('employment'),
 };
-const internshipCategory = 'Internships & Apprenticeships';
-
-const categoryLabels: Record<string, string> = {
-  'AI & Machine Learning':'ИИ и машинное обучение',
-  'Software Engineering':'Разработка ПО',
-  'Data & Analytics':'Данные и аналитика',
-  'DevOps & Infrastructure':'DevOps и инфраструктура',
-  'Cybersecurity':'Кибербезопасность',
-  'UX & UI Design':'UX/UI-дизайн',
-  'Product & Project Management':'Управление продуктами и проектами',
-  'IT Support':'IT-поддержка',
-  [internshipCategory]:'Стажировки и программы обучения',
-};
-
-function checkboxFilter(id: string, options: string[], defaultLabel: () => string, optionLabel = (value: string) => value) {
-  const menu = get<HTMLDetailsElement>(id);
-  const summary = get(id + '-summary');
-  const trigger = menu.querySelector('summary')!;
-  const panel = menu.querySelector('.filter-options')!;
-  const clear = menu.querySelector<HTMLButtonElement>('.clear-filter')!;
-  const boxes = options.map(value => {
-    const label = make('label');
-    const box = make('input');
-    box.type = 'checkbox';
-    box.value = value;
-    const caption = make('span', optionLabel(value));
-    label.append(box, caption);
-    panel.append(label);
-    return {box,caption};
-  });
-
-  function values() {
-    return boxes.filter(({box}) => box.checked).map(({box}) => box.value);
-  }
-
-  function updateSummary() {
-    const selected = values();
-    summary.textContent = selected.length > 1 ? t(`${selected.length} selected`, `Выбрано: ${selected.length}`) :
-      selected.length ? optionLabel(selected[0]) : defaultLabel();
-    clear.disabled = !selected.length;
-  }
-
-  menu.addEventListener('input', updateSummary);
-  clear.onclick = () => {
-    boxes.forEach(({box}) => { box.checked = false; });
-    updateSummary();
-    trigger.focus();
-    menu.dispatchEvent(new Event('input', {bubbles:true}));
-  };
-  menu.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.open) {
-      event.preventDefault();
-      menu.open = false;
-      trigger.focus();
-    }
-  });
-  document.addEventListener('click', event => {
-    if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
-  });
-  updateSummary();
-  return {values, translate() {
-    for (const {box,caption} of boxes) caption.textContent = optionLabel(box.value);
-    updateSummary();
-  }};
-}
-
-const categoryFilter = checkboxFilter(
-  'category', [...Object.keys(categories), internshipCategory], () => t('All categories','Все направления'),
-  value => t(value, categoryLabels[value] ?? value),
-);
-const salary = get<HTMLInputElement>('salary');
-const pagination = get('pagination');
-const pageSize = 12;
-const retry = get<HTMLButtonElement>('retry');
 const saved = new Map<string,Job>();
 try {
-  for (const job of JSON.parse(localStorage.getItem('grid-saved') ?? '[]') as Job[]) {
-    if (job?.id && Array.isArray(job.tags) && typeof job.location === 'string') saved.set(job.id,job);
-  }
-} catch {}
-let jobs:Job[] = [];
-let currentPage = 1;
-let favourites = false;
-let loading = false;
-let failed = false;
+  for (const job of JSON.parse(localStorage.getItem('grid-saved') ?? '[]') as Job[]) if (job?.id) saved.set(job.id,job);
+} catch { /* storage is optional */ }
+const accents: Record<string,string> = {
+  'Formula 1':'#e32229','Scuderia Ferrari':'#d90023','Mercedes-AMG F1':'#007968','Red Bull Racing':'#253a91',
+  'McLaren Racing':'#e26505','Aston Martin F1':'#007656','Williams Racing':'#1169bc','Alpine F1':'#1d55bd',
+  'Haas F1':'#a8232c','Racing Bulls':'#3544b0','Audi F1':'#bc2453','Cadillac F1':'#26262c',
+  'Formula E':'#2a54c3','FIA':'#35366f','Porsche Motorsport':'#9e2034',
+};
 
-function card(job:Job, direct:URL) {
-  const article = make('article','','job');
-  const head = make('div','','metadata');
-  const date = new Date(job.date);
-  const bookmark = make('button','','bookmark');
-  function updateBookmark() {
-    bookmark.textContent = saved.has(job.id) ? '★' : '☆';
-    bookmark.setAttribute('aria-pressed',String(saved.has(job.id)));
-  }
-  bookmark.setAttribute('aria-label',t('Save job: ','Сохранить вакансию: ') + job.title);
+let jobs:Job[] = [];
+let showingSaved = false;
+let failed = false;
+let loading = false;
+let page = 1;
+const pageSize = 12;
+
+function persist() {
+  try { localStorage.setItem('grid-saved',JSON.stringify([...saved.values()])); } catch {}
+}
+function options(select:HTMLSelectElement, values:string[], label:string, sort = true) {
+  const value = select.value;
+  const choices = [...new Set(values.filter(Boolean))];
+  if (sort) choices.sort((a,b)=>a.localeCompare(b));
+  select.replaceChildren(new Option(label,''),...choices.map(item => new Option(item,item)));
+  select.value = choices.includes(value) ? value : '';
+}
+function activeSaved() {
+  return [...saved.values()].filter(job => job.motorsport && verifiedJobURL(job));
+}
+function updateFacets() {
+  const pool = [...jobs,...activeSaved()];
+  options(facets.team,pool.map(job=>job.company),'All employers');
+  options(facets.category,pool.flatMap(job=>job.motorsport?.categories ?? []),'All categories');
+  options(facets.country,pool.map(job=>job.motorsport?.country ?? ''),'All countries');
+  options(facets.experience,[...experienceLevels,'Graduate','Unspecified'],'Any experience',false);
+  options(facets.work,['On-site','Hybrid','Remote','Unspecified'],'Any format',false);
+  options(facets.employment,pool.map(job=>job.motorsport?.employment ?? 'Unspecified'),'Any employment');
+  const shortcuts = [
+    ['Software','Software Engineering'],['Data','Data Science & Analytics'],['Aerodynamics','Aerodynamics'],
+    ['Race engineering','Race Engineering'],['Marketing','Marketing & Media'],['Early careers','Internships'],
+  ];
+  const available = new Set(pool.flatMap(job=>job.motorsport?.categories ?? []));
+  byId('disciplines').replaceChildren(...shortcuts.filter(([,category])=>available.has(category)).map(([label,category])=>{
+    const button = element('button',label);
+    button.type = 'button';
+    button.dataset.category = category;
+    button.onclick = () => {
+      facets.category.value = facets.category.value === category ? '' : category;
+      page = 1;
+      draw();
+    };
+    return button;
+  }));
+  byId('disciplines').hidden = !byId('disciplines').childElementCount;
+}
+function jobLevels(job:Job) {
+  const levels:string[] = jobExperience(job);
+  if (job.motorsport?.categories.includes('Graduate Programs')) levels.push('Graduate');
+  if (job.motorsport?.categories.includes('Internships') && !levels.includes('Internship')) levels.push('Internship');
+  return levels.length ? levels : ['Unspecified'];
+}
+function card(job:Job, url:URL) {
+  const article = element('article','','card');
+  article.style.setProperty('--team',accents[job.company] ?? '#252530');
+  const top = element('div','','card-top');
+  const employer = element('span','','team');
+  const mark = element('i');
+  mark.setAttribute('aria-hidden','true');
+  employer.append(mark,document.createTextNode(job.company));
+  const bookmark = element('button','','bookmark');
   bookmark.type = 'button';
+  function updateBookmark() {
+    const selected = saved.has(job.id);
+    bookmark.textContent = selected ? '★' : '☆';
+    bookmark.setAttribute('aria-pressed',String(selected));
+    bookmark.setAttribute('aria-label',(selected ? 'Remove saved vacancy: ' : 'Save vacancy: ')+job.title);
+  }
+  updateBookmark();
   bookmark.onclick = () => {
     if (saved.has(job.id)) saved.delete(job.id);
     else saved.set(job.id,job);
-    try { localStorage.setItem('grid-saved',JSON.stringify([...saved.values()])); } catch {}
-    if (favourites) { draw(); get('saved-link').focus(); }
-    else { updateBookmark(); get('saved-count').textContent = String([...saved.values()].filter(job => isTechJob(job) && verifiedJobURL(job)).length); }
+    persist();
+    if (showingSaved) {
+      draw();
+      byId('saved').focus();
+    } else {
+      updateBookmark();
+      byId('saved-count').textContent = String(activeSaved().length);
+    }
   };
-  updateBookmark();
-  const provider = make('strong',job.ats_provider || t('Employer','Работодатель'));
-  head.append(provider,make('span',Number.isNaN(+date) ? '' : date.toLocaleDateString(language,{month:'short',day:'numeric'})),bookmark);
-  const title = make('div','','job-title');
-  title.append(make('h3',job.title),make('p',job.company));
-  const chips = make('div','','chips');
-  job.tags.slice(0,3).forEach(tag => chips.append(make('span',tag)));
-  const foot = make('div','','job-footer');
-  foot.append(make('span',job.salary || t('Salary not listed','Зарплата не указана')));
-  const link = make('a',t('View listing ↗','К работодателю ↗'));
-  link.href = direct.href;
+  top.append(employer,bookmark);
+  const tags = element('div','','tags');
+  for (const tag of [...job.motorsport!.categories.slice(0,2),job.motorsport!.work,job.motorsport!.employment ?? 'Unspecified'].filter(tag=>tag !== 'Unspecified')) {
+    tags.append(element('span',tag));
+  }
+  const footer = element('div','','card-foot');
+  const date = element('time');
+  if (job.date && Number.isFinite(Date.parse(job.date))) {
+    date.dateTime = job.date;
+    date.textContent = new Date(job.date).toLocaleDateString('en-GB',{month:'short',day:'numeric'});
+  }
+  const link = element('a',job.direct_apply_url ? 'Apply on employer site ↗' : 'View vacancy ↗');
+  link.href = url.href;
   link.target = '_blank';
   link.rel = 'noopener';
-  link.setAttribute('aria-label',t('View employer listing: ','Вакансия у работодателя: ') + job.title);
-  foot.append(link);
-  if (['Remote OK','We Work Remotely','Remote First Jobs','4dayweek.io'].includes(job.source)) {
-    const source = listingURL(job.source,job.source_url ?? job.url);
-    if (source) {
-      const credit = make('a',job.source);
-      credit.href = source.href;
-      credit.target = '_blank';
-      credit.rel = 'noopener';
-      provider.append(' · ',credit);
-    }
-  }
-  article.append(head,title,make('p',job.location || t('Check the listing for location details','Регион указан в объявлении'),'region'),chips,foot);
+  link.setAttribute('aria-label',`View ${job.title} at ${job.company}`);
+  footer.append(date,link);
+  article.append(top,element('h3',job.title),element('p',job.location || 'See listing for location','location'),tags,footer);
   return article;
 }
-
-function drawPagination(pageCount: number) {
-  pagination.hidden = pageCount <= 1;
-  pagination.replaceChildren();
-  if (pagination.hidden) return;
-
-  function pageButton(label: string, page: number, disabled = false) {
-    const button = make('button', label);
-    button.type = 'button';
-    button.disabled = disabled;
-    button.onclick = () => {
-      currentPage = page;
-      draw();
-      const heading = get('board-title');
-      heading.focus({preventScroll:true});
-      get('vacancies').scrollIntoView({block:'start'});
-    };
-    pagination.append(button);
-    return button;
-  }
-
-  pageButton(t('Previous','Назад'), currentPage - 1, currentPage === 1);
-  let previous = 0;
-  for (let page = 1; page <= pageCount; page++) {
-    const nearCurrent = Math.abs(page - currentPage) <= 1;
-    if (page > 3 && page < pageCount - 1 && !nearCurrent) continue;
-    if (page - previous > 1) {
-      const gap = make('span', '…');
-      gap.setAttribute('aria-hidden', 'true');
-      pagination.append(gap);
-    }
-    const button = pageButton(String(page), page, page === currentPage);
-    button.setAttribute('aria-label', t(`Page ${page}`, `Страница ${page}`));
-    if (page === currentPage) button.setAttribute('aria-current', 'page');
-    previous = page;
-  }
-  pageButton(t('Next','Далее'), currentPage + 1, currentPage === pageCount);
-}
-
 function draw() {
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const geo = locationFilter.value.toLowerCase().trim();
-  const categoryNames = categoryFilter.values();
-  const patterns = categoryNames.flatMap(name => {
-    const pattern = categories[name as keyof typeof categories];
-    return pattern ? [pattern] : [];
+  const list = (showingSaved ? activeSaved() : jobs).flatMap(job => {
+    const info = job.motorsport;
+    const url = verifiedJobURL(job);
+    if (!url || !info) return [];
+    const haystack = [job.title,job.company,job.location,...info.categories].join(' ').toLowerCase();
+    if (!terms.every(term=>haystack.includes(term)) ||
+        facets.team.value && job.company !== facets.team.value ||
+        facets.category.value && !info.categories.includes(facets.category.value) ||
+        facets.country.value && info.country !== facets.country.value ||
+        facets.experience.value && !jobLevels(job).includes(facets.experience.value) ||
+        facets.work.value && info.work !== facets.work.value ||
+        facets.employment.value && (info.employment ?? 'Unspecified') !== facets.employment.value) return [];
+    return [{job,url}];
   });
-  const includeInternships = categoryNames.includes(internshipCategory);
-  const savedTechJobs = [...saved.values()].filter(job => isTechJob(job) && verifiedJobURL(job));
-  const list = (favourites ? savedTechJobs : jobs).flatMap(job => {
-    const target = verifiedJobURL(job);
-    if (!target) return [];
-    const text = [job.title,job.company,...job.tags].join(' ').toLowerCase();
-    const matchesCategory = !categoryNames.length ||
-      (includeInternships && isInternship(job)) ||
-      patterns.some(pattern => pattern.test([job.title,...job.tags].join(' ')));
-    const matches = matchesCategory && (!salary.checked || job.salary) &&
-      job.location.toLowerCase().includes(geo) && terms.every(term => text.includes(term));
-    return matches ? [{job,target}] : [];
-  });
-  const pageCount = Math.max(1, Math.ceil(list.length / pageSize));
-  currentPage = Math.min(currentPage, pageCount);
-  const start = (currentPage - 1) * pageSize;
-  const end = Math.min(start + pageSize, list.length);
-  get('saved-count').textContent = String(savedTechJobs.length);
-  get('board-title').textContent = favourites ? t('Saved jobs','Избранное') : t('Jobs','Вакансии');
-  get('count').textContent = loading && !favourites ? '' :
-    list.length ? t(`Showing ${start + 1}–${end} of ${list.length}`, `Показано ${start + 1}–${end} из ${list.length}`) : t('Results: 0','Найдено: 0');
-  const results = get('results');
-  results.replaceChildren(...list.slice(start,end).map(({job,target}) => card(job,target)));
-  if (!list.length) results.append(make('p', !favourites && loading ? t('Loading jobs…','Загружаем вакансии…') :
-    !favourites && failed ? t('Job feeds are temporarily unavailable.','Источники вакансий временно недоступны.') :
-    !favourites && !jobs.length ? t('No verified employer listings yet.','Пока нет подтверждённых вакансий работодателей.') :
-    t('No jobs match these filters.','По этим фильтрам вакансий нет.'),'empty'));
-  drawPagination(pageCount);
+  for (const button of byId('disciplines').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(button.dataset.category === facets.category.value));
+  }
+  const pages = Math.max(1,Math.ceil(list.length/pageSize));
+  page = Math.min(page,pages);
+  const start = (page-1)*pageSize;
+  byId('results').replaceChildren(...list.slice(start,start+pageSize).map(({job,url})=>card(job,url)));
+  byId('board-title').textContent = showingSaved ? 'Saved vacancies' : 'The job grid';
+  byId('saved-count').textContent = String(activeSaved().length);
+  byId('count').textContent = loading && !showingSaved ? '' : list.length ?
+    `Showing ${start+1}–${Math.min(start+pageSize,list.length)} of ${list.length}` : '0 vacancies';
+  const empty = byId('empty');
+  empty.hidden = list.length > 0;
+  empty.textContent = showingSaved ? (activeSaved().length ? 'No saved vacancies match these filters.' : 'Saved vacancies will appear here.') :
+    loading ? 'Loading vacancies from employers…' : failed ? 'Employer feeds are temporarily unavailable.' :
+    jobs.length ? 'No vacancies match these filters.' : 'There are no verified vacancies available right now.';
+  const pager = byId('pages');
+  pager.hidden = pages < 2;
+  function button(label:string,target:number,disabled:boolean) {
+    const item = element('button',label);
+    item.type = 'button';
+    item.disabled = disabled;
+    item.onclick = () => {
+      page = target;
+      draw();
+      byId('board-title').focus({preventScroll:true});
+      byId('vacancies').scrollIntoView({block:'start'});
+    };
+    return item;
+  }
+  pager.replaceChildren(button('← Previous',page-1,page===1),element('span',`${page} / ${pages}`),button('Next →',page+1,page===pages));
 }
 function tab(savedOnly:boolean) {
-  favourites = savedOnly;
-  get('all-link').setAttribute('aria-current', String(!savedOnly));
-  get('saved-link').setAttribute('aria-current', String(savedOnly));
-  currentPage = 1;
+  showingSaved = savedOnly;
+  byId('all').setAttribute('aria-pressed',String(!savedOnly));
+  byId('saved').setAttribute('aria-pressed',String(savedOnly));
+  page = 1;
   draw();
 }
 async function load() {
   loading = true;
-  retry.hidden = true;
+  failed = false;
+  byId('retry').hidden = true;
   draw();
   try {
-    const response = await fetch('/api/jobs',{signal:AbortSignal.timeout(24000)});
+    const response = await fetch('/api/jobs',{signal:AbortSignal.timeout(28_000)});
+    if (!response.ok) throw new Error('Feed unavailable');
     const feed = await response.json() as Feed;
     jobs = feed.jobs;
-    let migrated = false;
-    for (const job of jobs) {
-      const existing = [job.id,...job.alternate_ids ?? []].filter(id => saved.has(id));
-      if (existing.length) {
-        migrated ||= existing.some(id => id !== job.id);
-        existing.forEach(id => saved.delete(id));
-        saved.set(job.id,job);
-      }
-    }
-    if (migrated) {
-      try { localStorage.setItem('grid-saved',JSON.stringify([...saved.values()])); } catch {}
-    }
-    failed = !response.ok;
-    retry.hidden = !failed;
+    for (const job of jobs) if (saved.has(job.id)) saved.set(job.id,job);
+    updateFacets();
+    const active = feed.sources.filter(source=>source.status === 'live' || source.status === 'cached').length;
+    byId('feed-status').textContent = `${jobs.length} vacancies · ${active} employer feeds`;
   } catch {
     failed = true;
-    retry.hidden = false;
+    byId('retry').hidden = false;
+    byId('feed-status').textContent = 'Employer feeds unavailable';
   } finally {
     loading = false;
     draw();
   }
 }
-
-const languageButton = get<HTMLButtonElement>('language');
-function applyLanguage() {
-  document.documentElement.lang = language;
-  document.title = t('Grid Jobs — IT jobs','Grid Jobs — IT-вакансии');
-  for (const {element,en,ru} of staticText) element.textContent = t(en,ru);
-  query.placeholder = t('Role, company, or skill','Должность, компания или навык');
-  locationFilter.placeholder = t('e.g. Europe','Например, Бишкек');
-  get('main-nav').setAttribute('aria-label',t('Main navigation','Основная навигация'));
-  pagination.setAttribute('aria-label',t('Job pages','Страницы вакансий'));
-  get('category').querySelector('.clear-filter')?.setAttribute('aria-label',t('Clear category selection','Сбросить выбор направлений'));
-  languageButton.textContent = t('RU','EN');
-  languageButton.setAttribute('aria-label',t('Switch to Russian','Переключить на английский'));
-  categoryFilter.translate();
-  draw();
-}
-
-languageButton.onclick = () => {
-  language = language === 'en' ? 'ru' : 'en';
-  try { localStorage.setItem('grid-language',language); } catch {}
-  applyLanguage();
-};
-
-get('all-link').onclick = () => tab(false);
-get('saved-link').onclick = () => tab(true);
-get('filters').onsubmit = event => event.preventDefault();
-get('filters').oninput = () => { currentPage = 1; draw(); };
-retry.onclick = load;
-tab(false);
-applyLanguage();
+filters.onsubmit = event => event.preventDefault();
+filters.oninput = () => { page=1; draw(); };
+byId('all').onclick = () => tab(false);
+byId('saved').onclick = () => tab(true);
+byId('reset').onclick = () => { filters.reset(); page=1; draw(); };
+byId('retry').onclick = load;
+updateFacets();
 void load();

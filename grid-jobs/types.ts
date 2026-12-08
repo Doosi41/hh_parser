@@ -68,6 +68,8 @@ export interface Job extends Partial<JobResolution> {
   date: string;
   url: string;
   applyUrl?: string;
+  kyrgyzstan_eligibility?: KyrgyzstanEligibility;
+  motorsport?: {categories:string[]; country:string; employment?:string; work:'On-site'|'Hybrid'|'Remote'|'Unspecified'};
   alternate_ids?: string[];
   alternate_sources?: {source:JobSource; source_url:string}[];
 }
@@ -78,17 +80,17 @@ export function verifiedJobURL(job: Job): URL | null {
 
 export interface Feed {
   jobs: Job[];
-  sources: {name: string; status: 'live' | 'cached' | 'unavailable' | 'research_only'; collected?: number; verified?: number; published?: number}[];
+  sources: {name: string; status: 'live' | 'cached' | 'unavailable' | 'research_only' | 'unsupported'; collected?: number; verified?: number; published?: number; careers?:string; provider?:string; reason?:string}[];
 }
 
-const technicalRole = /\b(?:software[ -](?:engineer\w*|develop\w*|architect\w*|programmer\w*|intern\w*)|developer\w*|programmer\w*|front[ -]?end|back[ -]?end|full[ -]?stack|qa\b|quality assurance engineer|sdet|test automation|engineer in test|firmware|embedded software|gameplay engineer|machine learning|deep learning|computer vision|data[ -](?:engineer\w*|scien\w*|analyst\w*|architect\w*|analytics)|business intelligence|devops|devsecops|sre|site reliability|platform engineer|cloud[ -](?:engineer\w*|architect\w*|infrastructure)|(?:network|infrastructure|security|systems|solutions)[ -](?:engineer\w*|architect\w*|administrat\w*)|systems? administrat\w*|database administrat\w*|cyber[ -]?security|cyber defense|information security|infosec|appsec|penetration test\w*|technical support|support engineer|it[ -](?:support|engineer\w*|technician\w*|administrat\w*|intern\w*)|help[ -]?desk|(?:ui|ux)[ /&-]+design\w*|technical product manager|(?:ai|llm|ml)[ -](?:engineer\w*|research\w*|develop\w*|intern\w*))\b/i;
+const technicalRole = /\b(?:software[ -](?:engineer\w*|develop\w*|architect\w*|programmer\w*|intern\w*)|developer\w*|programmer\w*|front[ -]?end|back[ -]?end|full[ -]?stack|qa\b|quality assurance engineer|sdet|test automation|engineer in test|firmware|embedded software|gameplay engineer|machine learning|deep learning|computer vision|data[ -](?:engineer\w*|scien\w*|analyst\w*|architect\w*|analytics)|business intelligence|devops|devsecops|sre|site reliability|platform engineer|cloud[ -](?:engineer\w*|architect\w*|infrastructure)|(?:network|infrastructure|security|systems|solutions)[ -](?:engineer\w*|architect\w*|administrat\w*)|systems? administrat\w*|database administrat\w*|cyber[ -]?security|cyber defense|information security|infosec|appsec|penetration test\w*|technical support|support engineer|it[ -](?:support|engineer\w*|technician\w*|administrat\w*|intern\w*)|help[ -]?desk|(?:ui|ux)(?:[ /&-]+(?:ui|ux))?[ /&-]+design\w*|technical product manager|(?:ai|llm|ml)[ -](?:engineer\w*|research\w*|develop\w*|intern\w*))\b/i;
 const technicalTag = /^(?:software engineering|software development|full[- ]stack(?: programming)?|front[- ]end(?: programming)?|back[- ]end(?: programming)?|devops(?: & infrastructure)?|cybersecurity|data science|data engineering|machine learning|artificial intelligence|information technology|computer science|programming)$/i;
 const techSkill = /\b(?:python|java(?:script)?|typescript|react|django|wordpress|kubernetes|sql|golang|node\.js|\.net)\b/i;
 const technicalTitle = /\b(?:engineer\w*|scientist\w*|technician\w*|intern\w*|trainee\w*|apprentice\w*)\b/i;
 const unrelatedRole = /\b(?:business develop\w*|sales|recruit\w*|talent acquisition|marketing|account executive|copywriter|video editor|content creator|human resources)\b/i;
 const negatedIT = /\bnon[- ](?:it|technical)\b/i;
 
-const localTechnicalRole = /разработчи[кц]|программист|тестировщи[кц]|системн[а-яё]* администрат|администратор (?:баз данных|сетей)|администрировани[ея] (?:баз данных|сетей)|информационной безопасности|кибербезопасност|техническо[йия] поддержк|системн[ыи]й аналитик|аналитик данных|машинн[а-яё]+ обучени|сетевой инженер|инженер (?:опорной|транспортной) сети|(?:планировани|эксплуатаци|оптимизаци)[а-яё]+ транспортной сети|инженер [а-яё ]{0,35}сет[ие]|сетев[а-яё]+ администрат|ит[ -]специалист|стаж[её]р[а-яё -]*антифрод/i;
+const localTechnicalRole = /разработчи[кц]|программист|тестировщи[кц]|системн[а-яё]* администрат|администратор (?:баз данных|сетей)|администрировани[ея] (?:баз данных|сетей)|информационной безопасности|кибербезопасност|техническо[йия] поддержк|системн[ыи]й аналитик|аналитик данных|машинн[а-яё]+ обучени|сетевой инженер|инженер (?:опорной|транспортной) сети|(?:планировани|эксплуатаци|оптимизаци)[а-яё]+ транспортной сети|инженер [а-яё ]{0,35}сет[ие]|сетев[а-яё]+ администрат|ит[ -]специалист|стаж[её]р[а-яё -]*(?:антифрод|anti-fraud)/i;
 const localExcludedRole = /продаж|маркетолог|рекрутер|копирайтер|видеомонтаж|менеджер по персоналу/i;
 const localTechnicalPlacement = /(?:стаж[её]р|стажировк|практикант|такшалуучу).*(?:разработ|программир|информати|\b(?:it|devops|qa|frontend|backend|data science)\b)|(?:разработ|программир|информати|\b(?:it|devops|qa|frontend|backend|data science)\b).*(?:стаж[её]р|стажировк|практикант|такшалуучу)/i;
 
@@ -109,5 +111,62 @@ const centralAsiaLocation = /\b(?:central asia|kazakhstan|uzbekistan|tajikistan|
 export function localJobPriority(job: Pick<Job,'location'>) {
   if (kyrgyzstanLocation.test(job.location)) return 3;
   if (centralAsiaLocation.test(job.location)) return 2;
-  return /\bremote\b/i.test(job.location) && /(?:\b(?:global|worldwide)\b|\banywhere\s*$)/i.test(job.location) ? 1 : 0;
+  return availableFromKyrgyzstan(job) ? 1 : 0;
+}
+
+export const experienceLevels = ['Internship','Junior','Middle','Senior','Lead'] as const;
+export type ExperienceLevel = typeof experienceLevels[number];
+
+const experiencePatterns: Record<Exclude<ExperienceLevel,'Internship'>,RegExp> = {
+  Junior: /\b(?:junior|jr\.?|entry[ -]level|new[ -]grad(?:uate)?)\b|джуниор|начинающ[а-яё]+/i,
+  Middle: /\b(?:middle|mid[ -]level|mid(?=\s*[/+])|intermediate)\b|мидл/i,
+  Senior: /\b(?:senior|sr\.?)\b|сеньор|старш(?:ий|ая|его)\b/i,
+  Lead: /\b(?:lead(?! generation)|staff|principal|chief|head of engineering)\b|тимлид|техлид|ведущ[а-яё]+/i,
+};
+
+export function jobExperience(job:Pick<Job,'title'|'tags'>): ExperienceLevel[] {
+  const explicit = [job.title,...job.tags].join(' ');
+  return experienceLevels.filter(level => level === 'Internship' ? isInternship(job) : experiencePatterns[level].test(explicit));
+}
+
+export type KyrgyzstanEligibility = 'eligible' | 'restricted' | 'unknown';
+const remoteWord = /\bremote\b|удал[её]н/i;
+const worldwide = /\b(?:worldwide|globally|anywhere in the world|work from anywhere|global|anywhere)\b/i;
+const geographicLimit = /\b(?:u\.?s\.?a?\.?|united states|canada|eu|europe(?:an union)?|emea|uk|united kingdom|latam|americas|apac|australia|india|germany|poland|ireland|france|spain|netherlands|portugal|singapore|brazil|mexico|argentina|kazakhstan|uzbekistan|estonia|croatia|new zealand|japan|philippines|south africa|asia)\b/i;
+const restrictedDescription = /\b(?:only (?:open |available )?(?:to|in|for)|must (?:be based|reside|live|be located)|hiring only|eligible (?:locations|countries)|remote only in|remote within)\b[^.!?\n]{0,110}/gi;
+
+export function kyrgyzstanEligibility(location:string, description = ''): KyrgyzstanEligibility {
+  if (/\b(?:excluding|except|not available in)\b[^.!?\n]{0,60}(?:kyrgyzstan|central asia)/i.test(location+'\n'+description)) return 'restricted';
+  const explicitKyrgyzstan = kyrgyzstanLocation.test(location);
+  const remote = remoteWord.test(location);
+  if (explicitKyrgyzstan && !remote) return 'eligible';
+  if (remote) {
+    const restrictions = [...description.matchAll(restrictedDescription)].map(match => match[0]);
+    if (restrictions.some(value => geographicLimit.test(value) && !kyrgyzstanLocation.test(value) && !/central asia/i.test(value))) return 'restricted';
+    if (explicitKyrgyzstan || /\bcentral asia\b|центральная азия/i.test(location)) return 'eligible';
+    if (geographicLimit.test(location) || /\b(?:almaty|astana|tashkent|new york|new york city|san francisco|seattle|london|berlin|paris|warsaw|toronto)\b|алмат[ыа]|ташкент/i.test(location)) return 'restricted';
+    if (worldwide.test(location) && !/\b(?:only|except|within|outside)\b/i.test(location.replace(/\bremote only\b/i,''))) return 'eligible';
+  }
+  return 'unknown';
+}
+
+export function availableFromKyrgyzstan(job: Pick<Job,'location'|'kyrgyzstan_eligibility'>) {
+  return (job.kyrgyzstan_eligibility ?? kyrgyzstanEligibility(job.location)) === 'eligible';
+}
+
+const reportCountries: readonly [string,RegExp][] = [
+  ['Kyrgyzstan',kyrgyzstanLocation], ['Kazakhstan',/\b(?:kazakhstan|almaty|astana)\b|казахстан|алматы|астана/i],
+  ['Uzbekistan',/\b(?:uzbekistan|tashkent)\b|узбекистан|ташкент/i],
+  ['United States',/\b(?:united states|usa|us)\b/i], ['Canada',/\bcanada\b/i],
+  ['United Kingdom',/\b(?:united kingdom|uk)\b/i], ['Germany',/\bgermany\b/i],
+  ['India',/\bindia\b/i], ['Poland',/\bpoland\b/i], ['Ireland',/\bireland\b/i],
+  ['Spain',/\bspain\b/i], ['France',/\bfrance\b/i], ['Netherlands',/\bnetherlands\b/i],
+  ['Brazil',/\bbrazil\b/i], ['Mexico',/\bmexico\b/i], ['Australia',/\baustralia\b/i],
+  ['Estonia',/\bestonia\b/i], ['Croatia',/\bcroatia\b/i], ['Italy',/\bitaly\b/i],
+  ['Japan',/\bjapan\b/i], ['Sweden',/\bsweden\b/i], ['Switzerland',/\bswitzerland\b/i],
+  ['Portugal',/\bportugal\b/i], ['Singapore',/\bsingapore\b/i],
+];
+
+export function jobCountries(location:string): string[] {
+  return reportCountries.filter(([,pattern]) => pattern.test(location)).map(([name]) => name);
 }

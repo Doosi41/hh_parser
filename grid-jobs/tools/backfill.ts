@@ -1,6 +1,6 @@
 import { getFeed } from '../job-feed.ts';
 
-const feed = await getFeed({limit:200,timeout:30_000});
+const feed = await getFeed();
 const verified = feed.jobs.filter(job => job.is_verified);
 console.log(JSON.stringify({
   listings:feed.jobs.length,

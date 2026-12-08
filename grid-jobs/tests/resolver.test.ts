@@ -278,3 +278,39 @@ test('local career adapters accept job-specific pages and preserve geographic pr
   assert.ok(localJobPriority({location:'Bishkek'}) > localJobPriority({location:'Remote, Worldwide'}));
   assert.equal(localJobPriority({location:'Remote, United States'}),0);
 });
+
+test('experience levels use explicit labels and support mixed levels', async () => {
+  const {jobExperience} = await import('../types.ts');
+  assert.deepEqual(jobExperience({title:'Junior+/Middle Backend Developer',tags:[]}),['Junior','Middle']);
+  assert.deepEqual(jobExperience({title:'Стажёр-разработчик',tags:[]}),['Internship']);
+  assert.deepEqual(jobExperience({title:'Lead/Senior Data Engineer',tags:[]}),['Senior','Lead']);
+  assert.deepEqual(jobExperience({title:'Backend Engineer',tags:[]}),[]);
+});
+
+test('Kyrgyzstan availability distinguishes explicit geography, restrictions and missing evidence', async () => {
+  const {kyrgyzstanEligibility} = await import('../types.ts');
+  assert.equal(kyrgyzstanEligibility('Remote Worldwide'),'eligible');
+  assert.equal(kyrgyzstanEligibility('Remote Worldwide','Candidates must be based in Canada.'),'restricted');
+  assert.equal(kyrgyzstanEligibility('Remote US Only'),'restricted');
+  assert.equal(kyrgyzstanEligibility('Remote EU Only'),'restricted');
+  assert.equal(kyrgyzstanEligibility('Remote anywhere in Germany'),'restricted');
+  assert.equal(kyrgyzstanEligibility('Remote'),'unknown');
+  assert.equal(kyrgyzstanEligibility('Remote: Central Asia'),'eligible');
+  assert.equal(kyrgyzstanEligibility('Remote: Kyrgyzstan'),'eligible');
+  assert.equal(kyrgyzstanEligibility('Bishkek'),'eligible');
+  assert.equal(kyrgyzstanEligibility('Remote Worldwide','This position is not available in Kyrgyzstan.'),'restricted');
+});
+
+test('Pinpoint public API accepts active posting URLs for the configured tenant', async () => {
+  const board = atsRef('https://example.pinpointhq.com/')!;
+  const url = 'https://example.pinpointhq.com/en/postings/4779ae60-6a87-4768-bfda-823c8f11d410';
+  const item = {title:'Middle QA Engineer',url,location:{name:'Kazakhstan'},workplace_type:'hybrid'};
+  const result = await atsCandidates(board,async endpoint => {
+    assert.equal(endpoint,'https://example.pinpointhq.com/postings.json');
+    return {data:[item,{...item,deadline_at:'2000-01-01'}, {...item,url:url.replace('//example.','//other.')}]};
+  });
+  assert.equal(result.length,1);
+  assert.equal(result[0].original,url);
+  assert.equal(result[0].location,'Kazakhstan');
+  assert.equal(result[0].remote,false);
+});

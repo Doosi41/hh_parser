@@ -3,33 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grid Jobs — IT jobs</title>
+<meta name="description" content="Find current motorsport vacancies from Formula 1 teams, championships and racing employers.">
+<meta name="theme-color" content="#101015">
+<title>GRIDJOBS — Motorsport careers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="shell"><a class="brand" href="/"><i aria-hidden="true">//</i> GRID<em>JOBS</em></a><nav id="main-nav" aria-label="Main navigation"><a id="all-link" href="#vacancies" data-ru="Вакансии">Jobs</a><a id="saved-link" href="#vacancies"><span data-ru="Избранное">Saved jobs</span> <small id="saved-count">0</small></a><button id="language" type="button" aria-label="Switch to Russian">RU</button></nav></header>
+<a class="skip" href="#vacancies">Skip to vacancies</a>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="/" aria-label="GridJobs home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>GRID<span>JOBS</span></a>
+    <nav aria-label="Main navigation"><button id="all" type="button" aria-pressed="true">Vacancies</button><button id="saved" type="button" aria-pressed="false">Saved <span id="saved-count">0</span></button></nav>
+  </div>
+</header>
 <main>
-<section class="hero shell"><div><p class="eyebrow" data-ru="IT-ВАКАНСИИ И СТАЖИРОВКИ">IT JOBS &amp; INTERNSHIPS</p><h1><span data-ru="НАЙДИ СВОЮ">FIND YOUR</span><br><em data-ru="РАБОТУ В IT.">NEXT IT ROLE.</em></h1><p class="intro" data-ru="IT-вакансии и стажировки в Кыргызстане, а также удалённая работа по всему миру. Ищи по должности, компании или навыку и откликайся на сайте источника.">Find IT jobs and internships in Kyrgyzstan and remote roles worldwide. Search by role, company, or skill, then apply through the original listing.</p><a class="primary" href="#vacancies" data-ru="Смотреть вакансии ↘">Browse jobs ↘</a></div></section>
-<section class="shell board" id="vacancies"><div class="board-head"><h2 id="board-title" tabindex="-1">Jobs</h2><p id="count" role="status"></p></div>
-<form id="filters">
-<label><span data-ru="Поиск">Search</span><input type="search" id="query" placeholder="Role, company, or skill"></label>
-<div class="filter-field">
-  <span id="category-label" data-ru="Направление">Category</span>
-  <details id="category" class="filter-picker">
-    <summary aria-labelledby="category-label category-summary"><span id="category-summary"></span></summary>
-    <div class="filter-panel">
-      <button type="button" class="clear-filter" aria-label="Clear category selection" disabled data-ru="Сбросить">Clear</button>
-      <div class="filter-options" role="group" aria-labelledby="category-label"></div>
+  <section class="hero" aria-labelledby="headline">
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Formula 1 &amp; motorsport careers</p>
+        <h1 id="headline">WORK IN<br><em>MOTORSPORT.</em></h1>
+        <p>Find open roles across racing teams, championships and the companies behind them.</p>
+        <a href="#vacancies" class="hero-action">Explore vacancies <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-status" aria-live="polite"><span class="status-dot"></span><span id="feed-status">Checking employer feeds</span></div>
     </div>
-  </details>
-</div>
-<label><span data-ru="Регион">Location</span><input type="search" id="location" placeholder="e.g. Europe"></label>
-<label class="check"><input type="checkbox" id="salary"><span data-ru="С зарплатой">With salary</span></label>
-</form>
-<button id="retry" type="button" hidden data-ru="Повторить">Retry</button>
-<div id="results" class="results"></div><nav id="pagination" aria-label="Job pages" hidden></nav></section>
+  </section>
+  <section class="shell board" id="vacancies" aria-labelledby="board-title">
+    <div class="board-head">
+      <h2 id="board-title" tabindex="-1">The job grid</h2>
+      <p id="count" role="status"></p>
+    </div>
+    <form id="filters" role="search" aria-label="Filter vacancies">
+      <div class="search-line">
+        <label for="query"><span>Search vacancies</span><input id="query" type="search" placeholder="Job title, employer or location" autocomplete="off"></label>
+        <button id="reset" type="button">Clear filters</button>
+      </div>
+      <div class="facets">
+        <label for="team"><span>Team or employer</span><select id="team"></select></label>
+        <label for="category"><span>Category</span><select id="category"></select></label>
+        <label for="country"><span>Country</span><select id="country"></select></label>
+        <label for="experience"><span>Experience</span><select id="experience"></select></label>
+        <label for="work"><span>Work format</span><select id="work"></select></label>
+        <label for="employment"><span>Employment type</span><select id="employment"></select></label>
+      </div>
+      <div id="disciplines" class="disciplines" role="group" aria-label="Quick discipline filters"></div>
+    </form>
+    <div id="results" class="results"></div>
+    <p id="empty" class="empty" hidden></p>
+    <button id="retry" class="secondary" type="button" hidden>Retry employer feeds</button>
+    <nav id="pages" class="pages" aria-label="Vacancy pages" hidden></nav>
+  </section>
 </main>
-<footer class="shell"><a href="https://github.com/Doosi41"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>GitHub · Doosi41 <span aria-hidden="true">↗</span></a></footer>
+<footer class="shell footer">
+  <a class="footer-brand" href="/">GRIDJOBS</a>
+  <span>Independent motorsport careers directory</span>
+  <a href="https://github.com/Doosi41/hh_parser" rel="noopener" target="_blank">GitHub ↗</a>
+</footer>
 <script type="module" src="/browser.js"></script>
 </body>
 </html>

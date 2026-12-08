@@ -5,7 +5,7 @@ import { getFeed } from './job-feed.ts';
 export default async function jobs(_req: IncomingMessage, res: ServerResponse) {
   try {
     const feed = await getFeed();
-    const unavailable = feed.sources.every(entry => entry.status === 'unavailable' || entry.status === 'research_only');
+    const unavailable = feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
     res.writeHead(unavailable ? 503 : 200, {'Content-Type': 'application/json; charset=utf-8'});
     res.end(JSON.stringify({...feed,jobs:feed.jobs.filter(verifiedJobURL)}));
   } catch (error) {

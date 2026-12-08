@@ -105,7 +105,7 @@ function bounded<K,V>(cache:Map<K,V>, key:K, value:V) {
 
 export async function readATS(value:string, signal:AbortSignal, read:Reader = requestPublic) {
   const url = publicURL(value);
-  if (url.hostname === 'api.smartrecruiters.com' && read === requestPublic) {
+  if ((url.hostname === 'api.smartrecruiters.com' || url.hostname.endsWith('.pinpointhq.com')) && read === requestPublic) {
     return readAllowed(value,signal,read);
   }
   const result = await read(url.href,signal,withinHost);
@@ -118,9 +118,18 @@ export async function readAllowed(value:string, signal:AbortSignal, read:Reader 
   let rules = robots.get(url.origin);
   if (!rules || rules.expires <= Date.now()) {
     const result = await read(new URL('/robots.txt',url).href,signal,withinHost);
-    const allowed = result.status === 404 || result.status === 410 || result.status === 200 && Boolean(result.type?.startsWith('text/plain'));
+    let body = result.body;
+    if (result.type?.startsWith('application/json')) {
+      try {
+        const wrapped: unknown = JSON.parse(body);
+        if (typeof wrapped === 'string') body = wrapped;
+      } catch { /* An unwrapped policy can still contain ordinary robots directives. */ }
+    }
+    const hasPolicy = /^\s*(?:#(?:[^\n]*)\n\s*)*(?:user-agent|sitemap)\s*:/i.test(body);
+    const allowed = result.status === 404 || result.status === 410 ||
+      result.status === 200 && (Boolean(result.type?.startsWith('text/plain')) || hasPolicy);
     if (!allowed) throw new Error('Robots policy unavailable');
-    rules = {body:result.status === 200 ? result.body : '',expires:Date.now()+3600_000};
+    rules = {body:result.status === 200 ? body : '',expires:Date.now()+3600_000};
     bounded(robots,url.origin,rules);
   }
   if (!robotsAllows(rules.body,url.pathname+url.search)) throw new Error('Robots policy disallows page');
@@ -152,6 +161,7 @@ export function parsedJobs(html:string,url:URL): Candidate[] {
     const organization = record(data.hiringOrganization);
     const locations = list(data.jobLocation).map(place => record(record(place).address))
       .flatMap(address => [address.addressLocality,address.addressRegion,address.addressCountry].map(text)).filter(Boolean);
+    const coverage = list(data.applicantLocationRequirements).map(item => text(record(item).name)).filter(Boolean);
     const raw = text(data.url);
     let original = url.href;
     try {
@@ -162,8 +172,8 @@ export function parsedJobs(html:string,url:URL): Candidate[] {
     let applyUrl: string | undefined;
     try { if (apply) applyUrl=new URL(apply,url).href; } catch {}
     return [{
-      title:text(data.title),company:text(organization.name),location:locations.join(', '),
-      description:text(data.description),date:text(data.datePosted),remote:data.jobLocationType === 'TELECOMMUTE',reference:text(String(record(data.identifier).value ?? '')),
+      title:text(data.title),company:text(organization.name),location:[...new Set([...locations,...coverage])].join(', '),
+      description:text(data.description),date:text(data.datePosted),remote:list(data.jobLocationType).includes('TELECOMMUTE'),reference:text(String(record(data.identifier).value ?? '')),
       original,apply:applyUrl,ats:atsRef(original),
     }];
   });

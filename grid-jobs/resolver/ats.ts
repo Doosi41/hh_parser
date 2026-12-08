@@ -1,7 +1,7 @@
 import { list, record, text } from './html.ts';
 import { publicURL } from './http.ts';
 
-export type Provider = 'Greenhouse' | 'Lever' | 'Ashby' | 'SmartRecruiters';
+export type Provider = 'Greenhouse' | 'Lever' | 'Ashby' | 'SmartRecruiters' | 'Pinpoint';
 export type AtsRef = { provider:Provider; board:string; id?:string; region?:'eu' };
 export interface Candidate {
   title: string;
@@ -22,8 +22,14 @@ export function atsRef(value:string): AtsRef | undefined {
   try { url = publicURL(value); } catch { return; }
   const [board,second,third] = url.pathname.split('/').filter(Boolean);
   const slug = /^[\w.-]{1,100}$/;
-  if (!board || !slug.test(board)) return;
   const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+  if (/^[a-z0-9-]+\.pinpointhq\.com$/.test(url.hostname)) {
+    const match = url.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?postings\/([^/]+)(?:\/applications\/new)?\/?$/i);
+    const candidate = match?.[1];
+    if (candidate && uuid.test(candidate)) return {provider:'Pinpoint',board:url.hostname.split('.')[0],id:candidate};
+    return url.pathname === '/' ? {provider:'Pinpoint',board:url.hostname.split('.')[0]} : undefined;
+  }
+  if (!board || !slug.test(board)) return;
   if (['boards.greenhouse.io','job-boards.greenhouse.io','boards.eu.greenhouse.io','job-boards.eu.greenhouse.io'].includes(url.hostname)) {
     if (second && (second !== 'jobs' || !third || !/^\d+$/.test(third))) return;
     return {provider:'Greenhouse',board,id:third,region:url.hostname.includes('.eu.')?'eu':undefined};
@@ -52,12 +58,14 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
     endpoint = `https://api${region ? '.eu' : ''}.lever.co/v0/postings/${component}` + (id ? '/'+id : '') + '?mode=json&limit=100';
   } else if (provider === 'Ashby') {
     endpoint = 'https://api.ashbyhq.com/posting-api/job-board/'+component;
+  } else if (provider === 'Pinpoint') {
+    endpoint = 'https://'+component+'.pinpointhq.com/postings.json';
   } else {
     endpoint = 'https://api.smartrecruiters.com/v1/companies/'+component+'/postings'+(id ? '/'+id : '?limit=100');
   }
   const payload = await get(endpoint);
   const body = record(payload);
-  let results = provider === 'Lever' ? list(payload) :
+  let results = provider === 'Lever' ? list(payload) : provider === 'Pinpoint' ? list(body.data) :
     provider === 'Ashby' || !id ? list(body.jobs ?? body.content) : list(payload);
   if (provider === 'SmartRecruiters' && !id) {
     const summaries = results.map(record).filter(row => !options.remoteOnly || record(row.location).remote === true).slice(0,12);
@@ -72,7 +80,9 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
   return results.slice(0,500).flatMap(item => {
     const row = record(item);
     if (row.isListed === false || row.active === false || row.visibility && row.visibility !== 'PUBLIC') return [];
-    const original = text(row.absolute_url ?? row.hostedUrl ?? row.jobUrl ?? row.postingUrl ?? row.jobAdUrl);
+    const deadline = Date.parse(text(row.deadline_at));
+    if (Number.isFinite(deadline) && deadline <= Date.now()) return [];
+    const original = text(row.absolute_url ?? row.hostedUrl ?? row.jobUrl ?? row.postingUrl ?? row.jobAdUrl ?? (provider === 'Pinpoint' ? row.url : undefined));
     const apply = text(row.applyUrl ?? row.apply_url);
     const parsed = atsRef(original);
     const candidateId = parsed?.id ?? text(String(row.id ?? ''));
@@ -82,9 +92,9 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
     const title = text(row.title ?? row.text ?? row.name);
     const locationData = record(row.location);
     const location = text(row.location ?? record(row.categories).location) ||
-      [locationData.name,locationData.city,locationData.region,locationData.country].map(text).filter(Boolean).join(', ');
+      [...new Set([locationData.name,locationData.city,locationData.region,locationData.country].map(text).filter(Boolean))].join(', ');
     const sections = list(record(row.jobAd).sections).map(section => Object.values(record(section)).map(value => text(record(value).text)).join(' ')).join(' ');
-    const workplace = text(row.workplaceType).toLowerCase();
+    const workplace = text(row.workplaceType ?? row.workplace_type).toLowerCase();
     const remote = row.isRemote === true || locationData.remote === true || workplace === 'remote' ||
       !workplace && row.isRemote !== false && locationData.remote !== false && /\bremote\b/i.test(location);
     return [{title,company:text(row.company_name ?? record(row.company).name) || text(body.name) || board,
@@ -93,6 +103,6 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
       reference:text(String(row.requisition_id ?? row.refNumber ?? '')),
       date:text(row.publishedAt ?? row.first_published ?? row.releasedDate ?? row.updated_at) ||
         (typeof row.createdAt === 'number' && Number.isFinite(row.createdAt) ? new Date(row.createdAt).toISOString() : ''),
-      remote,tags:[text(row.employmentType ?? record(row.categories).commitment ?? record(row.typeOfEmployment).label)].filter(Boolean)}];
+      remote,tags:[text(row.employmentType ?? row.employment_type_text ?? record(row.categories).commitment ?? record(row.typeOfEmployment).label)].filter(Boolean)}];
   });
 }
