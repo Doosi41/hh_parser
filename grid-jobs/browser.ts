@@ -1,4 +1,4 @@
-import { experienceLevels, jobExperience, verifiedJobURL, type Feed, type Job } from './types.js';
+import { experienceLevels, jobExperience, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 
 function byId<T extends HTMLElement = HTMLElement>(id:string) {
   return document.getElementById(id) as T;
@@ -90,7 +90,19 @@ function card(job:Job, url:URL) {
   const employer = element('span','','team');
   const mark = element('i');
   mark.setAttribute('aria-hidden','true');
-  employer.append(mark,document.createTextNode(job.company));
+  const icon = Object.hasOwn(racingTeamIcons,job.company) ? racingTeamIcons[job.company] : undefined;
+  if (icon) {
+    const logo = element('img','','team-icon');
+    logo.alt = '';
+    logo.width = 21;
+    logo.height = 21;
+    logo.loading = 'lazy';
+    logo.decoding = 'async';
+    logo.addEventListener('error',() => logo.replaceWith(mark),{once:true});
+    logo.src = '/team-icons/'+icon;
+    employer.append(logo);
+  } else employer.append(mark);
+  employer.append(document.createTextNode(job.company));
   const bookmark = element('button','','bookmark');
   bookmark.type = 'button';
   function updateBookmark() {

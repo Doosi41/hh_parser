@@ -170,3 +170,16 @@ const reportCountries: readonly [string,RegExp][] = [
 export function jobCountries(location:string): string[] {
   return reportCountries.filter(([,pattern]) => pattern.test(location)).map(([name]) => name);
 }
+
+export const racingTeamIcons: Readonly<Record<string,string>> = {
+  'Mercedes-AMG F1':'mercedes.ico',
+  'Red Bull Racing':'red-bull.png',
+  'Audi F1':'audi.png',
+  'Cadillac F1':'cadillac.png',
+  'Williams Racing':'williams.ico',
+  'Haas F1':'haas.png',
+  'Racing Bulls':'racing-bulls.ico',
+  'Formula E':'formula-e.png',
+  'Prodrive Motorsport':'prodrive.png',
+  'Aston Martin F1':'aston.png',
+};

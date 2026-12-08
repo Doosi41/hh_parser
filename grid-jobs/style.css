@@ -55,6 +55,7 @@ input,select{min-width:0;width:100%;height:42px;padding:8px 11px;border:1px soli
 .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #1d131421;border-inline-color:#a6a5a8}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .team{display:flex;align-items:center;gap:8px;font-weight:750;font-size:.76rem}
+.team-icon{display:block;width:21px;height:21px;object-fit:contain;flex:none}
 .team i{display:inline-block;width:9px;height:9px;flex:none;background:var(--team,var(--red));transform:skewX(-16deg)}
 .bookmark{width:34px;height:34px;border:1px solid var(--line);background:white;color:var(--ink);font-size:1.22rem;line-height:1}
 .bookmark:hover,.bookmark[aria-pressed=true]{color:#a40d16;border-color:#da555a;background:#fff1f1}

@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import jobs from '../jobs-handler.ts';
 import { getFeed } from '../job-feed.ts';
+import { racingTeamIcons } from '../types.ts';
 
 setInterval(() => { void getFeed().catch(() => {}); },15 * 60_000).unref();
 
@@ -12,6 +13,10 @@ const files = new Map([
   ['/browser.js',['dist/browser.js','text/javascript; charset=utf-8']],
   ['/hero.webp',['dist/hero.webp','image/webp']],
 ]);
+
+for (const icon of Object.values(racingTeamIcons)) {
+  files.set('/team-icons/'+icon,['dist/team-icons/'+icon,icon.endsWith('.png') ? 'image/png' : 'image/x-icon']);
+}
 
 createServer(async (req,res) => {
   const path = (req.url ?? '/').split('?')[0];
