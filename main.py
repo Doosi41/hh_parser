@@ -1,6 +1,9 @@
+import argparse
 import json
 import os
+import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -82,6 +85,8 @@ def search(session, queries, filters, limit):
 
 
 def format_salary(salary):
+    if isinstance(salary, str):
+        return salary.strip() or "Not specified"
     salary = salary or {}
     lower, upper = salary.get("from"), salary.get("to")
     if lower is None and upper is None:
@@ -101,6 +106,36 @@ def format_salary(salary):
     return f"{bounds} {currency}".strip()
 
 
+def search_remotive(queries, filters, limit):
+    keywords = "|".join(re.escape(query.strip().strip('"')) for query in queries)
+    matches_query = re.compile(rf"(?<![\w+#])(?:{keywords})(?![\w+#])", re.IGNORECASE)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=filters.get("period", 14))
+    response = requests.get("https://remotive.com/api/remote-jobs", timeout=TIMEOUT)
+    response.raise_for_status()
+    vacancies = {}
+    for job in response.json()["jobs"]:
+        published = datetime.fromisoformat(job["publication_date"].replace("Z", "+00:00"))
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=timezone.utc)
+        if published < cutoff:
+            continue
+        tags = [tag.strip() for tag in job.get("tags") or [] if matches_query.search(tag)]
+        if not matches_query.search(job["title"]) and not tags:
+            continue
+        vacancies.setdefault(job["id"], {
+            "name": job["title"],
+            "employer": {"name": job.get("company_name")},
+            "area": {"name": job.get("candidate_required_location")},
+            "work_format": [{"id": "REMOTE"}],
+            "salary": job.get("salary"),
+            "alternate_url": job["url"],
+            "matching_tags": tags,
+        })
+        if len(vacancies) == limit:
+            break
+    return vacancies.values()
+
+
 def print_vacancies(vacancies):
     print(f"[+] Found {len(vacancies)} vacancies")
     for number, vacancy in enumerate(vacancies, start=1):
@@ -115,12 +150,14 @@ def print_vacancies(vacancies):
         print(f"Location: {location or 'Not specified'}")
         print(f"Salary: {format_salary(vacancy.get('salary'))}")
         print(f"Experience: {experience or 'Not specified'}")
+        if vacancy.get("matching_tags"):
+            print("Matching tags: " + ", ".join(vacancy["matching_tags"]))
         print(f"Link: {vacancy['alternate_url']}")
     print("\n[+] Search completed.")
 
 
-def report_http_error(response):
-    message = f"Ошибка HeadHunter API: HTTP {response.status_code}"
+def report_http_error(response, source):
+    message = f"Ошибка {source} API: HTTP {response.status_code}"
     try:
         payload = response.json()
     except ValueError:
@@ -136,7 +173,7 @@ def report_http_error(response):
             if description:
                 message += f" — {description}"
     print(message, file=sys.stderr)
-    if response.status_code in (401, 403):
+    if source == "HeadHunter" and response.status_code in (401, 403):
         if response.request and response.request.url == f"{API_URL}/token":
             print("hh отклонил запрос токена. Проверь OAuth-данные приложения в .env.", file=sys.stderr)
         elif response.request and response.request.headers.get("Authorization"):
@@ -148,15 +185,23 @@ def report_http_error(response):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Поиск вакансий через API")
+    parser.add_argument("--source", choices=("hh", "remotive"), default="hh")
+    args = parser.parse_args()
+    source = "Remotive" if args.source == "remotive" else "HeadHunter"
     load_dotenv(ROOT / ".env")
     try:
         queries, filters, limit = load_config()
-        with requests.Session() as session:
-            configure_session(session)
-            vacancies = search(session, queries, filters, limit)
+        if args.source == "remotive":
+            print("[+] Searching vacancies on Remotive...")
+            vacancies = search_remotive(queries, filters, limit)
+        else:
+            with requests.Session() as session:
+                configure_session(session)
+                vacancies = search(session, queries, filters, limit)
         print_vacancies(vacancies)
     except requests.HTTPError as error:
-        report_http_error(error.response)
+        report_http_error(error.response, source)
         return 1
     except (requests.RequestException, OSError, ValueError, KeyError) as error:
         print(f"Не удалось получить вакансии: {error}", file=sys.stderr)

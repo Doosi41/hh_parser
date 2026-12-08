@@ -12,6 +12,7 @@
     "\"System Programmer\"",
     "\"системный программист\"",
     "Backend",
+    "Python",
     "\"бэкенд-разработчик\"",
     "\"IT intern\"",
     "\"IT-стажировка\"",
@@ -19,8 +20,8 @@
     "\"стажер-программист\""
   ],
   "filters": {
-    "period": 14,
+    "period": 60,
     "experience": ["noExperience", "between1And3"]
   },
-  "limit": 30
+  "limit": 90
 }

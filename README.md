@@ -21,6 +21,18 @@ python main.py
 Данные приложения выдаёт [кабинет разработчика hh](https://dev.hh.ru/admin).
 Без токена hh может запросить CAPTCHA. [Документация API](https://api.hh.ru/openapi/redoc)
 
+## Поиск без токена через Remotive
+
+```sh
+python main.py --source remotive
+```
+
+Этот режим получает JSON из [публичного API Remotive](https://remotive.com/remote-jobs/api)
+и выводит удалённые вакансии. Ключевые слова из `title_queries` ищутся в
+названиях и тегах вакансий. Режим использует `filters.period`
+и `limit`. Остальные поля `filters` относятся к hh. Географические ограничения
+Remotive показывает в строке `Location`. Опыт работы отдельным полем API не отдаёт.
+
 ## Фильтры
 
 В `config.json` измените `title_queries` (варианты названий вакансий),
