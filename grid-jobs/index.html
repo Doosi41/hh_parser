@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Find verified IT vacancies across motorsport and civil technology industries worldwide.">
-<meta name="theme-color" content="#101015">
+<meta name="theme-color" content="#101015" id="theme-color">
 <title>GRIDJOBS — Motorsport & technology careers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
 <header class="topbar">
   <div class="shell topbar-inner">
     <a class="brand" href="/" aria-label="GridJobs home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>GRID<span>JOBS</span></a>
-    <nav aria-label="Main navigation"><button id="all" type="button" aria-pressed="true">Vacancies</button><button id="saved" type="button" aria-pressed="false">Saved <span id="saved-count">0</span></button></nav>
+    <nav aria-label="Main navigation"><button id="all" type="button" aria-pressed="true">Vacancies</button><button id="saved" type="button" aria-pressed="false">Saved <span id="saved-count">0</span></button><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg></button></nav>
   </div>
 </header>
 <main>
@@ -47,7 +47,16 @@
         <button id="reset" type="button">Clear filters</button>
       </div>
       <div class="facets">
-        <label for="team"><span>Team or employer</span><select id="team"></select></label>
+        <div class="company-filter">
+          <span class="field-label" id="companies-label">Companies</span>
+          <details id="companies-filter">
+            <summary id="companies-summary" aria-labelledby="companies-label">All companies</summary>
+            <div class="company-popover">
+              <input id="company-search" type="search" placeholder="Find a company" autocomplete="off" aria-label="Find a company">
+              <div id="company-options" class="company-options" role="group" aria-labelledby="companies-label"></div>
+            </div>
+          </details>
+        </div>
         <label for="category"><span>Category</span><select id="category"></select></label>
         <label for="country"><span>Country</span><select id="country"></select></label>
         <label for="experience"><span>Experience</span><select id="experience"></select></label>
