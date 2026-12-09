@@ -21,12 +21,14 @@ const companyOptions = byId<HTMLDivElement>('company-options');
 const companySummary = byId<HTMLElement>('companies-summary');
 const selectedCompanies = new Set<string>();
 const selectedSkills = new Set<string>();
+const selectedExperience = new Set<string>();
 const skillOptions = byId<HTMLDivElement>('skill-options');
 const skillSummary = byId<HTMLElement>('skills-summary');
+const experienceOptions = byId<HTMLDivElement>('experience-options');
+const experienceSummary = byId<HTMLElement>('experience-summary');
 const facets = {
   category:byId<HTMLSelectElement>('category'),
   country:byId<HTMLSelectElement>('country'),
-  experience:byId<HTMLSelectElement>('experience'),
   work:byId<HTMLSelectElement>('work'),
   employment:byId<HTMLSelectElement>('employment'),
   visa:byId<HTMLSelectElement>('visa'),
@@ -134,7 +136,20 @@ function updateFacets() {
   options(facets.category,pool.flatMap(job=>job.motorsport?.categories ?? []),'All categories');
   byId('category-label').textContent = catalog === 'industry' ? 'Industry' : 'Category';
   options(facets.country,pool.map(job=>job.motorsport?.country ?? ''),'All countries');
-  options(facets.experience,[...experienceLevels,'Graduate','Unspecified'],'Any experience',false);
+  const levels=[...experienceLevels,'Graduate','Unspecified'];
+  for (const selected of selectedExperience) if (!levels.includes(selected as typeof levels[number])) selectedExperience.delete(selected);
+  experienceOptions.replaceChildren(...levels.map(level=>{
+    const label=element('label','','experience-option');
+    const checkbox=document.createElement('input');
+    checkbox.type='checkbox'; checkbox.value=level; checkbox.checked=selectedExperience.has(level);
+    checkbox.onchange=()=>{
+      if(checkbox.checked)selectedExperience.add(level);else selectedExperience.delete(level);
+      updateExperienceSummary(); page=1; draw();
+    };
+    label.append(checkbox,element('span',level));
+    return label;
+  }));
+  updateExperienceSummary();
   options(facets.work,['On-site','Hybrid','Remote','Unspecified'],'Any format',false);
   options(facets.employment,pool.map(job=>job.motorsport?.employment ?? 'Unspecified'),'Any employment');
   const skills = [...new Set(pool.flatMap(job=>job.skills_mentioned ?? extractSkills(job.title,job.tags)))].sort((a,b)=>a.localeCompare(b));
@@ -174,6 +189,9 @@ function updateFacets() {
 }
 function updateSkillSummary() {
   skillSummary.textContent = selectedSkills.size ? `${selectedSkills.size} skills selected` : 'Any skills';
+}
+function updateExperienceSummary() {
+  experienceSummary.textContent = selectedExperience.size ? `${selectedExperience.size} selected` : 'Any experience';
 }
 function updateCompanySummary() {
   companySummary.textContent = selectedCompanies.size ? `${selectedCompanies.size} selected` : 'All companies';
@@ -292,7 +310,7 @@ function draw() {
         selectedCompanies.size && !selectedCompanies.has(job.company) ||
         facets.category.value && !info.categories.includes(facets.category.value) ||
         facets.country.value && info.country !== facets.country.value ||
-        facets.experience.value && !jobLevels(job).includes(facets.experience.value) ||
+        selectedExperience.size && !jobLevels(job).some(level=>selectedExperience.has(level)) ||
         facets.work.value && info.work !== facets.work.value ||
         facets.employment.value && (info.employment ?? 'Unspecified') !== facets.employment.value ||
         facets.visa.value && (job.eligibility_review?.work_authorization ?? 'unknown') !== facets.visa.value ||
@@ -417,7 +435,9 @@ function switchCatalog(next:Catalog, updateUrl = true) {
   HTMLFormElement.prototype.reset.call(filters);
   selectedCompanies.clear();
   selectedSkills.clear();
+  selectedExperience.clear();
   updateCompanySummary();
+  updateExperienceSummary();
   if (updateUrl) {
     const url = new URL(document.URL);
     if (next === 'regional') url.searchParams.set('catalog','regional');
@@ -451,7 +471,7 @@ companySearch.oninput = () => {
     option.hidden = Boolean(term) && !option.dataset.company?.includes(term);
 };
 byId('reset').onclick = () => {
-  HTMLFormElement.prototype.reset.call(filters); selectedCompanies.clear(); selectedSkills.clear(); updateFacets(); page=1; draw();
+  HTMLFormElement.prototype.reset.call(filters); selectedCompanies.clear(); selectedSkills.clear(); selectedExperience.clear(); updateFacets(); page=1; draw();
 };
 byId('retry').onclick = load;
 byId('theme-toggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
