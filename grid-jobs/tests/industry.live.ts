@@ -2,33 +2,44 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fetchEmployer, employers } from '../resolver/employers.ts';
 import { atsRef } from '../resolver/ats.ts';
-import { verifiedJobURL } from '../types.ts';
+import { applicationURL, verifiedJobURL } from '../types.ts';
 
 const samples = [
   ['Mozilla','Greenhouse'],
   ['Sysdig','Lever'],
   ['Supabase','Ashby'],
   ['inDrive','Pinpoint'],
+  ['Canonical','Greenhouse'],
+  ['MEMX','Greenhouse'],
+  ['CoreWeave','Greenhouse'],
+  ['Dragos','Greenhouse'],
+  ['Planet Labs','Greenhouse'],
+  ['Epic Games','Greenhouse'],
+  ['Lucid Motors','Greenhouse'],
+  ['IonQ','Greenhouse'],
+  ['Tenstorrent','Greenhouse'],
 ] as const;
 
 test('live industry sources return current, direct employer or ATS job pages', {timeout:90_000}, async () => {
-  const results = await Promise.all(samples.map(async ([name,provider]) => {
+  for (const [name,provider] of samples) {
     const employer = employers.find(row=>row.name===name);
     assert(employer,`${name} is absent from the registry`);
     assert.equal(atsRef(employer.board!)?.provider,provider,name);
-    const feed = await fetchEmployer(employer);
-    return {name,provider,feed};
-  }));
-  for (const {name,provider,feed} of results) {
+    let feed;
+    try { feed=await fetchEmployer(employer); }
+    catch(error) { assert.fail(`${name} public source failed: ${error instanceof Error ? error.message : 'unknown error'}`); }
     assert.equal(feed.status,'live',`${name} public source did not load`);
     assert.ok(feed.jobs.length,`${name} has active public job listings`);
     for (const job of feed.jobs) {
       const direct = verifiedJobURL(job);
-      const ref = direct && atsRef(direct.href);
+      const listing = applicationURL('Employer',job.original_url ?? job.url);
+      const ref = listing && atsRef(listing.href);
       assert.equal(job.company,name);
       assert.equal(job.is_verified,true);
-      assert.equal(ref?.provider,provider);
-      assert.ok(ref?.id,`${name} must link to a specific requisition`);
+      assert.equal(job.ats_provider,provider,`${name} should identify the public source adapter`);
+      assert.ok(direct,`${name} should have an employer or ATS destination`);
+      assert.notEqual(direct.pathname,'/',`${name} must link to a specific vacancy, not a homepage`);
+      if (ref) assert.ok(ref.id,`${name} ATS URL must identify a specific requisition`);
     }
   }
 });

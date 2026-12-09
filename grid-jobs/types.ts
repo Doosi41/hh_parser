@@ -72,10 +72,34 @@ export interface Job extends Partial<JobResolution> {
   candidate_work_eligibility?: CandidateWorkEligibility;
   eligibility_review?: EligibilityReview;
   experience_requirement?: ExperienceRequirement;
+  skills_required?: string[];
+  skills_preferred?: string[];
+  skills_mentioned?: string[];
   catalog?: 'regional' | 'industry';
   motorsport?: {categories:string[]; country:string; employment?:string; work:'On-site'|'Hybrid'|'Remote'|'Unspecified'};
   alternate_ids?: string[];
   alternate_sources?: {source:JobSource; source_url:string}[];
+}
+
+// Evidence is extracted only from a vacancy's own title, tags, and description.
+// It is deliberately not inferred from the employer's industry or tech stack.
+export const technologySkills = [
+  'C++','Qt','QML','Python','Django','Linux','Networking','Cybersecurity','Java','JavaScript',
+  'TypeScript','C','C#','Rust','Go','Ruby','PHP','React','Angular','Vue','Node.js','SQL','PostgreSQL',
+  'MySQL','Redis','Kafka','Kubernetes','Docker','AWS','Azure','GCP','Terraform','Ansible','CI/CD',
+  'Git','Bash','PowerShell','Embedded Systems','Firmware','RTOS','FPGA','Verilog','VHDL','Computer Vision',
+  'Machine Learning','Data Science','HPC','OpenMP','MPI','CUDA','SCADA','ICS','OT Security','Networking',
+  'Compilers','Linux Kernel','Virtualization','Storage Systems','Distributed Systems','GIS','Satellite Communications',
+  'Unity','Unreal Engine','Swift','Kotlin','Android','iOS','QA Automation','Selenium','Playwright','CMake',
+] as const;
+
+export function extractSkills(title:string, tags:string[] = [], description = ''):string[] {
+  const evidence = [title,...tags,description].filter(Boolean).join(' ');
+  const escaped = (value:string) => value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return [...new Set(technologySkills.filter(skill => {
+    const pattern = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped(skill)}${skill === 'C' ? '(?!\\+)' : ''}(?:$|[^\\p{L}\\p{N}])`,'iu');
+    return pattern.test(evidence);
+  }))];
 }
 export function verifiedJobURL(job: Job): URL | null {
   if (job.resolution_status !== 'verified' || !job.is_verified || !job.verified_at) return null;

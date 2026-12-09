@@ -12,6 +12,18 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent
 API_URL = "https://api.hh.ru"
 TIMEOUT = 20
+HH_HOSTS = {
+    "hh.ru", "rabota.by", "hh1.az", "hh.uz", "hh.kz", "headhunter.ge", "headhunter.kg"
+}
+
+
+def configured_host():
+    host = os.getenv("HH_HOST", "hh.ru").strip().lower()
+    if host == "hh.kg":
+        host = "headhunter.kg"
+    if host not in HH_HOSTS:
+        raise ValueError(f"Неподдерживаемый HH_HOST: {host}")
+    return host
 
 
 def load_config():
@@ -33,20 +45,22 @@ def load_config():
     return queries, filters, limit
 
 
-def configure_session(session):
+def configure_session(session, use_saved_token=True):
     user_agent = os.getenv("HH_USER_AGENT", "").strip()
     if not user_agent or not user_agent.isascii() or "@example.com" in user_agent.lower():
         raise ValueError("Задай HH_USER_AGENT в .env с реальной контактной почтой латиницей.")
     session.headers["User-Agent"] = user_agent
-    token = os.getenv("HH_ACCESS_TOKEN", "").strip()
+    token = os.getenv("HH_ACCESS_TOKEN", "").strip() if use_saved_token else ""
     if not token:
         client_id = os.getenv("HH_CLIENT_ID", "").strip()
         client_secret = os.getenv("HH_CLIENT_SECRET", "").strip()
         if bool(client_id) != bool(client_secret):
             raise ValueError("Задай оба поля: HH_CLIENT_ID и HH_CLIENT_SECRET.")
         if client_id:
+            host = configured_host()
             response = session.post(
                 f"{API_URL}/token",
+                params={"host": host},
                 data={
                     "grant_type": "client_credentials",
                     "client_id": client_id,
@@ -60,10 +74,10 @@ def configure_session(session):
         session.headers["Authorization"] = f"Bearer {token}"
 
 
-def search(session, queries, filters, limit):
+def search(session, queries, filters, limit, host="hh.ru"):
     per_page = min(limit, 100)
     text = "NAME:(" + " OR ".join(queries) + ")"
-    params = {**filters, "text": text, "order_by": "publication_time", "per_page": per_page}
+    params = {**filters, "host": host, "text": text, "order_by": "publication_time", "per_page": per_page}
     vacancies = {}
     for page in range(2000 // per_page):
         response = session.get(
@@ -82,6 +96,21 @@ def search(session, queries, filters, limit):
         if not items or page + 1 >= result["pages"]:
             break
     return vacancies.values()
+
+
+def search_with_token_fallback(session, queries, filters, limit, host="hh.ru"):
+    try:
+        return search(session, queries, filters, limit, host)
+    except requests.HTTPError as error:
+        response = error.response
+        has_saved_token = bool(os.getenv("HH_ACCESS_TOKEN", "").strip())
+        has_credentials = all(os.getenv(key, "").strip() for key in ("HH_CLIENT_ID", "HH_CLIENT_SECRET"))
+        if not response or response.status_code not in (401, 403) or not has_saved_token or not has_credentials:
+            raise
+        print("[!] HeadHunter rejected HH_ACCESS_TOKEN; retrying once with application credentials.", file=sys.stderr)
+        session.headers.pop("Authorization", None)
+        configure_session(session, use_saved_token=False)
+        return search(session, queries, filters, limit, host)
 
 
 def format_salary(salary):
@@ -172,9 +201,11 @@ def report_http_error(response, source):
         if isinstance(description, str):
             if description:
                 message += f" — {description}"
+                if description == "invalid_client":
+                    message += ". Проверь, что Client ID и Client Secret скопированы из одной одобренной заявки HeadHunter и без пробелов."
     print(message, file=sys.stderr)
     if source == "HeadHunter" and response.status_code in (401, 403):
-        if response.request and response.request.url == f"{API_URL}/token":
+        if response.request and response.request.url.split("?", 1)[0] == f"{API_URL}/token":
             print("hh отклонил запрос токена. Проверь OAuth-данные приложения в .env.", file=sys.stderr)
         elif response.request and response.request.headers.get("Authorization"):
             print("Проверь срок действия токена и права приложения.", file=sys.stderr)
@@ -196,9 +227,10 @@ def main():
             print("[+] Searching vacancies on Remotive...")
             vacancies = search_remotive(queries, filters, limit)
         else:
+            host = configured_host()
             with requests.Session() as session:
                 configure_session(session)
-                vacancies = search(session, queries, filters, limit)
+                vacancies = search_with_token_fallback(session, queries, filters, limit, host)
         print_vacancies(vacancies)
     except requests.HTTPError as error:
         report_http_error(error.response, source)

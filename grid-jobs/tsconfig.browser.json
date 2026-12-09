@@ -6,5 +6,5 @@
     "outDir": "./dist",
     "types": []
   },
-  "include": ["browser.ts", "types.ts"]
+  "include": ["browser.ts", "customize.ts", "types.ts", "themes/**/*.ts", "customization/**/*.ts"]
 }

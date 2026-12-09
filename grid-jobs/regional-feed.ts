@@ -1,11 +1,11 @@
 import { motorsportCategories, racingEmployment, racingWork } from './motorsport.ts';
-import { collectEmployers, employers } from './resolver/employers.ts';
+import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
-import { jobCountries, type Feed, type Job } from './types.ts';
+import { isTechJob, jobCountries, listingURL, type Feed, type Job } from './types.ts';
+import { loadSource } from './sources.ts';
+import { requestPublic } from './resolver/http.ts';
 
 const region = ['Kyrgyzstan','Kazakhstan','Uzbekistan'];
-const sources = employers.filter(employer=>region.includes(employer.country ?? '') ||
-  employer.regions?.some(country=>region.includes(country)));
 
 function categories(job:Job) {
   const result = new Set(motorsportCategories(job.title,job.tags).filter(category=>!['Motorsport Engineering','Race Engineering'].includes(category)));
@@ -18,18 +18,30 @@ function categories(job:Job) {
   return result.size ? [...result] : ['Business & Support'];
 }
 
-export async function getRegionalFeed():Promise<Feed> {
-  const results = await collectEmployers(sources,true);
-  const jobs = deduplicate(results.flatMap(({jobs,employer})=>jobs.map((job):Job=>({
-    ...job,catalog:'regional',motorsport:{
-      categories:categories(job),
-      country:jobCountries(job.location).find(country=>region.includes(country)) ?? employer.country ?? '',
-      work:racingWork(job.location,''),
-      employment:racingEmployment(job.title,job.tags),
-    },
-  }))));
-  return {jobs,sources:results.map(({employer,status,collected,jobs:records})=>({
-    name:employer.name,careers:employer.careers,status,collected,verified:records.length,
-    published:jobs.filter(job=>job.company === employer.name).length,
-  }))};
+export async function getRegionalFeed(download?: (url:string,headers?:Record<string,string>)=>Promise<Response>):Promise<Feed> {
+  const controller=AbortSignal.timeout(12_000);
+  try {
+    const request=download ?? (async (value:string,headers:Record<string,string>={})=>{
+      const url=new URL(value);
+      if (url.origin!=='https://api.hh.ru') throw new Error('Unexpected HeadHunter API host');
+      const response=await requestPublic(url.href,controller,(from,to)=>from.hostname==='api.hh.ru'&&to.hostname==='api.hh.ru',undefined,headers);
+      if(response.status!==200) throw new Error(`HeadHunter API returned HTTP ${response.status}`);
+      return new Response(response.body,{status:200,headers:{'content-type':response.type ?? 'application/json'}});
+    });
+    const records=await loadSource('HeadHunter',request);
+    const jobs=deduplicate(records.flatMap(record=>{
+      const listing=listingURL('HeadHunter',record.url);
+      const job:Job={...record,source:'HeadHunter',catalog:'regional',url:listing?.href ?? record.url,
+        source_url:listing?.href ?? record.url,company_url:null,resolution_status:'source_only',
+        original_url:null,direct_apply_url:null,ats_provider:null,is_verified:false,verified_at:null,
+        motorsport:{categories:categories(record),country:jobCountries(record.location).find(country=>region.includes(country)) ?? '',
+          work:racingWork(record.location,''),employment:racingEmployment(record.title,record.tags)}};
+      return listing && /^\/vacancy\/\d+\/?$/.test(listing.pathname) && isTechJob(job) && !isBlacklistedEmployer(job.company) ? [job] : [];
+    }));
+    return {jobs,sources:[{name:'HeadHunter',careers:'https://headhunter.kg/',provider:'HeadHunter public API',status:'live',collected:records.length,verified:0,published:jobs.length,
+      reason:'Links are verified HeadHunter vacancy listings; employer-direct URLs are not inferred.'}]};
+  } catch(error) {
+    return {jobs:[],sources:[{name:'HeadHunter',careers:'https://headhunter.kg/',provider:'HeadHunter public API',status:'unavailable',collected:0,verified:0,published:0,
+      reason:error instanceof Error?error.message:'HeadHunter feed unavailable'}]};
+  }
 }

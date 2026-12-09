@@ -1,0 +1,39 @@
+name: Propose a vacancy source
+description: Submit an official employer or ATS source for review
+title: "Source: "
+body:
+  - type: input
+    id: employer
+    attributes:
+      label: Employer
+    validations:
+      required: true
+  - type: input
+    id: official-careers
+    attributes:
+      label: Official careers page
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: Public API/feed documentation
+      description: Link to official documentation or explain the permitted public feed.
+  - type: input
+    id: example
+    attributes:
+      label: Specific current vacancy URL
+  - type: textarea
+    id: permission
+    attributes:
+      label: Collection policy evidence
+      description: robots rules, terms, rate limits, and why this collection method is permitted.
+    validations:
+      required: true
+  - type: checkboxes
+    id: policy
+    attributes:
+      label: Policy
+      options:
+        - label: This employer is not in a prohibited sector and the role is IT work.
+          required: true

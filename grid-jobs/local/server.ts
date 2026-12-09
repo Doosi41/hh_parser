@@ -1,24 +1,21 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import jobs from '../jobs-handler.ts';
-import { getFeed } from '../job-feed.ts';
-import { getIndustryFeed } from '../industry-feed.ts';
-import { getRegionalFeed } from '../regional-feed.ts';
 import { racingTeamIcons } from '../types.ts';
-
-setInterval(() => {
-  void (async () => {
-    await getFeed();
-    await getIndustryFeed();
-    await getRegionalFeed();
-  })().catch(() => {});
-},15 * 60_000).unref();
 
 const files = new Map([
   ['/',['dist/index.html','text/html; charset=utf-8']],
+  ['/customize',['dist/customize.html','text/html; charset=utf-8']],
+  ['/customize.html',['dist/customize.html','text/html; charset=utf-8']],
   ['/style.css',['dist/style.css','text/css; charset=utf-8']],
   ['/types.js',['dist/types.js','text/javascript; charset=utf-8']],
   ['/browser.js',['dist/browser.js','text/javascript; charset=utf-8']],
+  ['/customize.js',['dist/customize.js','text/javascript; charset=utf-8']],
+  ['/themes/registry.js',['dist/themes/registry.js','text/javascript; charset=utf-8']],
+  ['/customization/defaults.js',['dist/customization/defaults.js','text/javascript; charset=utf-8']],
+  ['/customization/storage.js',['dist/customization/storage.js','text/javascript; charset=utf-8']],
+  ['/customization/validation.js',['dist/customization/validation.js','text/javascript; charset=utf-8']],
+  ['/customization/preview.js',['dist/customization/preview.js','text/javascript; charset=utf-8']],
   ['/hero.webp',['dist/hero.webp','image/webp']],
 ]);
 

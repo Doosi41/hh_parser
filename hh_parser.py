@@ -3,10 +3,20 @@ import csv
 import json
 import os
 import sys
+from pathlib import Path
 from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
+
+import requests
+from dotenv import load_dotenv
+
+from main import configure_session, configured_host, report_http_error
+
+ROOT = Path(__file__).resolve().parent
+API_URL = "https://api.hh.ru/vacancies"
+HH_HOSTS = {"hh.ru", "rabota.by", "hh1.az", "hh.uz", "hh.kz", "headhunter.ge", "headhunter.kg"}
 
 
 class SavedSearchParser(HTMLParser):
@@ -23,10 +33,9 @@ class SavedSearchParser(HTMLParser):
         self.vacancy_id = None
         self.title = []
         url = urlsplit(urljoin("https://hh.ru", dict(attrs).get("href") or ""))
+        hostname = (url.hostname or "").lower()
         if url.scheme != "https" or not (
-            url.hostname in ("hh.ru", "headhunter.kg")
-            or (url.hostname or "").endswith(".hh.ru")
-            or (url.hostname or "").endswith(".headhunter.kg")
+            hostname in HH_HOSTS or any(hostname.endswith("." + suffix) for suffix in HH_HOSTS)
         ):
             return
         prefix, _, vacancy_id = url.path.rstrip("/").rpartition("/")
@@ -66,13 +75,13 @@ def read_saved_searches(paths, limit):
     return vacancies.values()
 
 
-def search_vacancies(filters, limit, headers):
+def search_vacancies(filters, limit, headers, host="hh.ru"):
     per_page = min(limit, 100)
     seen = set()
     for page in range(2000 // per_page):
-        params = {**filters, "page": page, "per_page": per_page}
+        params = {**filters, "host": host, "page": page, "per_page": per_page}
         request = Request(
-            "https://api.hh.ru/vacancies?" + urlencode(params, doseq=True),
+            API_URL + "?" + urlencode(params, doseq=True),
             headers=headers,
         )
         with urlopen(request, timeout=20) as response:
@@ -157,6 +166,7 @@ def main():
     if not args.html and not (args.text or "").strip():
         parser.error("укажите поисковый запрос")
 
+    load_dotenv(ROOT / ".env")
     user_agent = os.environ.get("HH_USER_AGENT", "")
     if not args.html and not user_agent:
         parser.error("задайте HH_USER_AGENT с названием приложения и контактной почтой")
@@ -164,9 +174,19 @@ def main():
         parser.error("HH_USER_AGENT должен содержать только ASCII-символы; укажите контактную почту латиницей")
     if not args.html and "@example.com" in user_agent.lower():
         parser.error("замените адрес из примера в HH_USER_AGENT на свою контактную почту")
-    headers = {"HH-User-Agent": user_agent}
-    if token := os.environ.get("HH_ACCESS_TOKEN"):
-        headers["Authorization"] = f"Bearer {token}"
+    headers = {"User-Agent": user_agent}
+    host = "hh.ru"
+    if not args.html:
+        host = configured_host()
+        session = requests.Session()
+        try:
+            configure_session(session)
+        except requests.HTTPError as error:
+            report_http_error(error.response, "HeadHunter")
+            session.close()
+            return 1
+        headers = dict(session.headers)
+        session.close()
 
     areas = list(args.area or [])
     if args.bishkek:
@@ -189,7 +209,19 @@ def main():
         if args.html:
             vacancies = read_saved_searches(args.html, args.limit)
         else:
-            vacancies = search_vacancies(filters, args.limit, headers)
+            try:
+                vacancies = search_vacancies(filters, args.limit, headers, host)
+            except HTTPError as error:
+                if error.code not in (401, 403) or not os.environ.get("HH_ACCESS_TOKEN", "").strip() or not all(
+                    os.environ.get(key, "").strip() for key in ("HH_CLIENT_ID", "HH_CLIENT_SECRET")
+                ):
+                    raise
+                print("[!] HeadHunter rejected HH_ACCESS_TOKEN; retrying once with application credentials.", file=sys.stderr)
+                session = requests.Session()
+                configure_session(session, use_saved_token=False)
+                headers = dict(session.headers)
+                session.close()
+                vacancies = search_vacancies(filters, args.limit, headers, host)
         rows = [vacancy_row(item) for item in vacancies]
         with open(args.output, "w", encoding="utf-8-sig", newline="") as output:
             writer = csv.writer(output)
@@ -201,6 +233,15 @@ def main():
     except HTTPError as error:
         with error:
             report_http_error(error)
+        return 1
+    except requests.HTTPError as error:
+        if error.response is not None:
+            report_http_error(error.response, "HeadHunter")
+        else:
+            print("Не удалось получить токен HeadHunter.", file=sys.stderr)
+        return 1
+    except requests.RequestException as error:
+        print(f"Не удалось подключиться к HeadHunter: {type(error).__name__}", file=sys.stderr)
         return 1
     except (URLError, OSError, ValueError, KeyError) as error:
         print(f"Не удалось выгрузить вакансии: {error}", file=sys.stderr)

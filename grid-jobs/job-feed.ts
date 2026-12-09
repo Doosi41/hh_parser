@@ -1,4 +1,5 @@
-import type { Feed, Job } from './types.ts';
+import { isTechJob, type Feed, type Job } from './types.ts';
+import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
 import { readRacingSource } from './resolver/racing.ts';
 import { racingSources } from './resolver/racing-sources.ts';
@@ -32,11 +33,23 @@ async function collect(source:typeof racingSources[number]) {
 
 let pending:Promise<Feed> | undefined;
 export function getFeed():Promise<Feed> {
-  pending ??= Promise.all(racingSources.map(collect)).then(results=>{
-    const jobs = deduplicate(results.flatMap(source=>source.jobs));
+  pending ??= (async () => {
+    const results:Awaited<ReturnType<typeof collect>>[] = new Array(racingSources.length);
+    let cursor=0;
+    const worker=async () => {
+      while (true) {
+        const index=cursor++;
+        if (index>=racingSources.length) return;
+        results[index]=await collect(racingSources[index]!);
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(3,racingSources.length)},worker));
+    const jobs = deduplicate(results.flatMap(source=>source.jobs).filter(job =>
+      isTechJob(job) && !isBlacklistedEmployer(job.company) &&
+      job.kyrgyzstan_eligibility !== 'restricted' && job.candidate_work_eligibility !== 'restricted'));
     return {jobs,sources:results.map(({jobs:records,...source})=>({
       ...source,verified:records.length,published:jobs.filter(job=>job.company===source.name).length,
     }))};
-  }).finally(()=>{pending=undefined;});
+  })().finally(()=>{pending=undefined;});
   return pending;
 }

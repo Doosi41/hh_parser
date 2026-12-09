@@ -26,6 +26,28 @@ type Listing = {
 type Download = (url: string, headers?: Record<string,string>) => Promise<Response>;
 type Load = (download: Download) => Promise<Listing[]>;
 
+let hhTokenCache:{value:string;expires:number;host:string}|undefined;
+async function hhAccessToken(host:string,forceCredentials=false):Promise<string|undefined> {
+  const saved=forceCredentials ? '' : process.env.HH_ACCESS_TOKEN?.trim();
+  if (saved) return saved;
+  const clientId=process.env.HH_CLIENT_ID?.trim();
+  const clientSecret=process.env.HH_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) return undefined;
+  if (hhTokenCache && hhTokenCache.host===host && hhTokenCache.expires>Date.now()+30_000) return hhTokenCache.value;
+  const controller=AbortSignal.timeout(10_000);
+  const response=await fetch(`https://api.hh.ru/token?host=${encodeURIComponent(host)}`,{
+    method:'POST',redirect:'error',signal:controller,
+    headers:{'content-type':'application/x-www-form-urlencoded','HH-User-Agent':process.env.HH_USER_AGENT || 'GridJobs/0.3'},
+    body:new URLSearchParams({grant_type:'client_credentials',client_id:clientId,client_secret:clientSecret}),
+  });
+  if (!response.ok) throw new Error(`HeadHunter token endpoint returned HTTP ${response.status}`);
+  const payload=await response.json() as {access_token?:unknown;expires_in?:unknown};
+  if (typeof payload.access_token!=='string' || !payload.access_token) throw new Error('HeadHunter token response did not include an access token');
+  const lifetime=typeof payload.expires_in==='number' ? payload.expires_in*1000 : 60*60_000;
+  hhTokenCache={value:payload.access_token,expires:Date.now()+lifetime,host};
+  return payload.access_token;
+}
+
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const list = (value: unknown) => Array.isArray(value) ? value : value == null ? [] : [value];
 const labels = (value: unknown) => list(value).map(text).filter(Boolean);
@@ -103,22 +125,35 @@ function localLocation(city: unknown, country: unknown) {
 let hhOffset = 0;
 
 const hh: Load = async download => {
+  const configuredHost=(process.env.HH_HOST || '').trim().toLowerCase();
   const region = process.env.HH_REGION === 'ru' ? 'ru' : 'kg';
+  const host=configuredHost || (region === 'ru' ? 'hh.ru' : 'headhunter.kg');
   const query = new URLSearchParams({
-    host: region === 'ru' ? 'hh.ru' : 'headhunter.kg',
-    area: process.env.HH_AREA || (region === 'ru' ? '113' : '48'),
+    host,
     per_page:'100',
     order_by:'publication_time',
   });
+  if (process.env.HH_AREA?.trim()) query.set('area',process.env.HH_AREA.trim());
   for (const role of ['156','160','10','12','150','25','165','34','36','73','155','96','164','104','157','107','112','113','148','114','116','121','124','125','126']) {
     query.append('professional_role', role);
   }
   const headers: Record<string,string> = {
+    'User-Agent':process.env.HH_USER_AGENT || 'GridJobs/0.3',
     'HH-User-Agent':process.env.HH_USER_AGENT || 'GridJobs/0.3',
   };
-  const token = process.env.HH_ACCESS_TOKEN?.trim();
+  let token = await hhAccessToken(host);
   if (token) headers.Authorization = 'Bearer ' + token;
-  const data = await (await download('https://api.hh.ru/vacancies?'+query, headers)).json();
+  let response:Response;
+  try { response=await download('https://api.hh.ru/vacancies?'+query, headers); }
+  catch (error) {
+    const hasCredentials=Boolean(process.env.HH_CLIENT_ID?.trim() && process.env.HH_CLIENT_SECRET?.trim());
+    if (!hasCredentials || !token || !/HTTP (?:401|403)\b/.test(error instanceof Error ? error.message : '')) throw error;
+    token=await hhAccessToken(host,true);
+    if (!token) throw error;
+    headers.Authorization='Bearer '+token;
+    response=await download('https://api.hh.ru/vacancies?'+query,headers);
+  }
+  const data = await response.json();
   if (!Array.isArray(data.items)) throw new Error('Invalid HeadHunter jobs feed');
   const items=rows(data.items);
   const candidates=items.filter(row => isTechJob({title:text(row.name),tags:[]}));

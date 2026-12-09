@@ -1,10 +1,11 @@
-import { collectEmployers, employers, isBlacklistedEmployer, type Employer } from './resolver/employers.ts';
+import { collectEmployers, employers, isBlockedEmployer, isBlacklistedEmployer, type Employer } from './resolver/employers.ts';
 import { atsRef } from './resolver/ats.ts';
 import { deduplicate } from './resolver/dedupe.ts';
-import { jobCountries, type Feed, type Job } from './types.ts';
+import { isTechJob, jobCountries, type Feed, type Job } from './types.ts';
 import { racingEmployment, racingWork } from './motorsport.ts';
+import { getFeed as getMotorsportFeed } from './job-feed.ts';
 
-const industryEmployers = employers.filter((employer:Employer) => !isBlacklistedEmployer(employer.name));
+const industryEmployers = employers.filter((employer:Employer) => !isBlockedEmployer(employer));
 
 const extraIndustryPatterns: [string,RegExp][] = [
   ['HPC',/\b(?:hpc|high performance computing|supercomput|cluster|mpi|slurm)\b/i],
@@ -46,9 +47,10 @@ export function jobIndustries(job:Job, employer:Employer) {
 }
 
 export async function getIndustryFeed(): Promise<Feed> {
-  const results = await collectEmployers(industryEmployers,false);
-  const jobs = deduplicate(results.flatMap(({jobs,employer})=>jobs
-    .filter(job => !isBlacklistedEmployer(job.company))
+  const results = await collectEmployers(industryEmployers,false,3);
+  const motorsportFeed = await getMotorsportFeed();
+  const employerJobs = results.flatMap(({jobs,employer})=>jobs
+    .filter(job => !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted')
     .map((job):Job=>({
       ...job,catalog:'industry' as const,motorsport:{
         categories:jobIndustries(job,employer),
@@ -56,15 +58,29 @@ export async function getIndustryFeed(): Promise<Feed> {
         work:racingWork(job.location,''),
         employment:racingEmployment(job.title,job.tags),
       },
-    }))));
+    })));
+  const motorsportJobs = motorsportFeed.jobs
+    .filter(job=>isTechJob({title:job.title,tags:job.tags}) && !isBlacklistedEmployer(job.company) &&
+      job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted')
+    .map((job):Job=>({...job,catalog:'industry',motorsport:{
+      ...job.motorsport!,
+      categories:[...new Set([...(job.motorsport?.categories ?? []),'Motorsport','Sports Technology'])],
+    }}));
+  const jobs = deduplicate([...employerJobs,...motorsportJobs]);
   const industries: Record<string,number> = {};
   for (const job of jobs) for (const category of job.motorsport?.categories ?? []) {
     industries[category] = (industries[category] ?? 0) + 1;
   }
-  return {jobs,industries,sources:results.map(({employer,status,collected,jobs:records})=>({
+  const employerSources = results.map(({employer,status,collected,jobs:records,reason})=>({
     name:employer.name,careers:employer.careers,status,collected,verified:records.length,
     published:jobs.filter(job=>job.company === employer.name).length,
     industries:employer.industries?.length ? employer.industries : ['Technology'],
     provider:employer.board ? atsRef(employer.board)?.provider : 'Official careers page',
-  }))};
+    reason,
+  }));
+  const racingSources = motorsportFeed.sources.map(source=>({
+    ...source,industries:['Motorsport','Sports Technology'],
+    published:jobs.filter(job=>job.company===source.name).length,
+  }));
+  return {jobs,industries,sources:[...employerSources,...racingSources]};
 }

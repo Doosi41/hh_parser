@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { applicationURL, candidateWorkEligibility, experienceRequirement, kyrgyzstanEligibility, reviewEligibility, type Job } from '../types.ts';
+import { applicationURL, candidateWorkEligibility, experienceRequirement, extractSkills, kyrgyzstanEligibility, reviewEligibility, type Job } from '../types.ts';
 import { motorsportCategories, racingCountry, racingEmployment, racingWork } from '../motorsport.ts';
 import { atsCandidates, atsRef } from './ats.ts';
 import { list, pageLinks, postingData, record, text } from './html.ts';
@@ -169,6 +169,7 @@ function makeJob(source:RacingSource, listing:Listing): Job | undefined {
   const location = listing.location ?? '';
   const locationEligibility = kyrgyzstanEligibility(location,listing.description);
   const workEligibility = candidateWorkEligibility(listing.description);
+  if (locationEligibility === 'restricted' || workEligibility === 'restricted') return;
   const tags = listing.department ? [listing.department] : [];
   const date = Date.parse(listing.date ?? '');
   return {
@@ -178,6 +179,7 @@ function makeJob(source:RacingSource, listing:Listing): Job | undefined {
     candidate_work_eligibility:workEligibility === 'eligible' || locationEligibility === 'eligible' ? 'eligible' : 'unknown',
     eligibility_review:reviewEligibility(listing.description),
     experience_requirement:experienceRequirement({title,tags},listing.description),
+    skills_mentioned:extractSkills(title,tags,listing.description),
     url:original.href,source_url:original.href,original_url:original.href,direct_apply_url:null,company_url:source.careers,
     ats_provider:source.provider,resolution_status:'verified',is_verified:true,verified_at:new Date().toISOString(),
     motorsport:{categories:motorsportCategories(title,tags),country:racingCountry(location,source.country),employment:racingEmployment(title,listing.employment ?? []),work:racingWork(location,listing.work ?? '')},

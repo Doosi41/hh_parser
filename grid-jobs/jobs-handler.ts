@@ -1,20 +1,43 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { verifiedJobURL } from './types.ts';
+import { isTechJob, listingURL, verifiedJobURL } from './types.ts';
+import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { getRegionalFeed } from './regional-feed.ts';
 import { getIndustryFeed } from './industry-feed.ts';
 import { getFeed } from './job-feed.ts';
+import { readBundledCatalogSnapshot, readCatalogSnapshot, snapshotFeed, type CatalogName } from './catalog-snapshot.ts';
 
 export default async function jobs(req: IncomingMessage, res: ServerResponse) {
   try {
-    const catalog = new URL(req.url ?? '/', 'http://localhost').searchParams.get('catalog');
-    const feed = await (catalog === 'regional' ? getRegionalFeed() :
-      catalog === 'industry' ? getIndustryFeed() : getFeed());
-    const unavailable = feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
-    res.writeHead(unavailable ? 503 : 200, {'Content-Type': 'application/json; charset=utf-8'});
-    res.end(JSON.stringify({...feed,jobs:feed.jobs.filter(verifiedJobURL)}));
+    const requested = new URL(req.url ?? '/', 'http://localhost').searchParams.get('catalog');
+    const catalog:CatalogName = requested === 'regional' ? 'regional' : requested === 'industry' ? 'industry' : 'racing';
+    let feed;
+    let snapshotStatus:string|undefined;
+    let snapshotGeneratedAt:string|undefined;
+    if (process.env.VERCEL || process.env.GRIDJOBS_LIVE_LOCAL !== '1') {
+      const snapshot=process.env.VERCEL ? await readCatalogSnapshot() : await readBundledCatalogSnapshot();
+      feed=snapshotFeed(snapshot,catalog);
+      snapshotGeneratedAt=snapshot.generated_at;
+      const age=Date.now()-Date.parse(snapshot.generated_at);
+      snapshotStatus=Number.isFinite(age)&&age<=30*60*60_000?'fresh':'stale';
+    } else {
+      feed=await (catalog === 'regional' ? getRegionalFeed() : catalog === 'industry' ? getIndustryFeed() : getFeed());
+    }
+    if(catalog==='regional') feed={...feed,
+      jobs:feed.jobs.filter(job=>job.source==='HeadHunter'),
+      sources:feed.sources.filter(source=>source.name==='HeadHunter')};
+    const unavailable = !feed.jobs.length && feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
+    res.writeHead(unavailable ? 503 : 200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control':'public, max-age=0, s-maxage=300, stale-while-revalidate=900',
+    });
+    const hasAllowedListing=(job:import('./types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
+      job.resolution_status==='source_only' && job.is_verified===false && job.original_url===null && job.direct_apply_url===null &&
+      Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/));
+    res.end(JSON.stringify({...feed,...(snapshotStatus ? {snapshot_status:snapshotStatus,snapshot_generated_at:snapshotGeneratedAt} : {}),jobs:feed.jobs.filter(job=>(verifiedJobURL(job) || hasAllowedListing(job)) && isTechJob(job) &&
+      !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted')}));
   } catch (error) {
     console.error('Grid Jobs feed failed',error instanceof Error ? error.name : 'Unknown error');
-    res.writeHead(503, {'Content-Type': 'application/json; charset=utf-8'});
-    res.end(JSON.stringify({jobs:[],sources:[]}));
+    res.writeHead(503, {'Content-Type': 'application/json; charset=utf-8','Cache-Control':'no-store'});
+    res.end(JSON.stringify({jobs:[],sources:[],error:'Catalog is unavailable; the last saved snapshot could not be read.'}));
   }
 }

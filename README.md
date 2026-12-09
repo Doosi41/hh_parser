@@ -73,7 +73,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Перед первым запуском настройте `.env`: укажите контактную почту в `HH_USER_AGENT` и задайте `HH_ACCESS_TOKEN` либо `HH_CLIENT_ID` вместе с `HH_CLIENT_SECRET`. Значения из окружения имеют приоритет над `.env`. Данные приложения выдаёт [кабинет разработчика hh](https://dev.hh.ru/admin); документация — [API HeadHunter](https://api.hh.ru/openapi/redoc).
+Перед первым запуском настройте `.env`: укажите контактную почту в `HH_USER_AGENT`, домен каталога в `HH_HOST` (например, `hh.kz` или `headhunter.kg`) и задайте **токен приложения** в `HH_ACCESS_TOKEN` либо пару `HH_CLIENT_ID` и `HH_CLIENT_SECRET`. `HH_ACCESS_TOKEN` — это OAuth access token из кабинета приложения, не ID пользователя, не ID приложения и не Client ID. Если сохранённый токен будет отвергнут, парсер один раз попробует получить новый через Client ID/Secret. Значения из окружения имеют приоритет над `.env`. Данные приложения и токен находятся в [кабинете разработчика hh.kz](https://dev.hh.kz/admin); документация — [API HeadHunter](https://api.hh.ru/openapi/redoc).
 
 Для поиска без токена через публичный API Remotive:
 

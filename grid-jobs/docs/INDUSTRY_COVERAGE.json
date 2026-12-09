@@ -1,0 +1,2243 @@
+{
+  "generated_at": "2026-12-08T14:34:55.271Z",
+  "status": "live_verified_snapshot",
+  "catalogs": {
+    "industry": {
+      "vacancies": 483,
+      "sources": 126,
+      "statuses": {
+        "live": 97,
+        "unavailable": 26,
+        "unsupported": 3
+      }
+    },
+    "regional": {
+      "vacancies": 22,
+      "sources": 8,
+      "statuses": {
+        "live": 8
+      }
+    },
+    "racing": {
+      "vacancies": 9,
+      "sources": 17,
+      "statuses": {
+        "unavailable": 3,
+        "live": 11,
+        "unsupported": 3
+      }
+    }
+  },
+  "industry_matrix": [
+    {
+      "industry": "Accelerators",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "AI",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Airports",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Artificial Intelligence",
+      "investigated": 15,
+      "verified": 14,
+      "connected": 14,
+      "active_jobs": 94,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "Response too large": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Automotive",
+      "investigated": 7,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 16,
+      "blocked": 4,
+      "unavailable": 4,
+      "reason": {
+        "Robots policy disallows page": 4
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Autonomous Civil Transport",
+      "investigated": 2,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 3,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Autonomous Systems",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Autonomous Transport",
+      "investigated": 3,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 16,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Browsers",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 5,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "CDN",
+      "investigated": 2,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 1,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Civil Aviation",
+      "investigated": 3,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 3,
+      "unavailable": 3,
+      "reason": {
+        "Robots policy disallows page": 3
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Civil Space",
+      "investigated": 3,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 44,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Climate Technology",
+      "investigated": 2,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 28,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Cloud Computing",
+      "investigated": 29,
+      "verified": 25,
+      "connected": 25,
+      "active_jobs": 149,
+      "blocked": 3,
+      "unavailable": 4,
+      "reason": {
+        "Robots policy disallows page": 3,
+        "ATS is unavailable": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Commercial Vehicles",
+      "investigated": 2,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Compilers",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 15,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Computer Architecture",
+      "investigated": 7,
+      "verified": 6,
+      "connected": 6,
+      "active_jobs": 35,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Computer Graphics",
+      "investigated": 3,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 33,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Computer Hardware",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Computer Vision",
+      "investigated": 11,
+      "verified": 10,
+      "connected": 10,
+      "active_jobs": 71,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Containers",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 7,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Critical Infrastructure",
+      "investigated": 2,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 24,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Cybersecurity",
+      "investigated": 24,
+      "verified": 11,
+      "connected": 11,
+      "active_jobs": 44,
+      "blocked": 10,
+      "unavailable": 13,
+      "reason": {
+        "Robots policy disallows page": 10,
+        "ATS is unavailable": 2,
+        "Response too large": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Data & AI",
+      "investigated": 6,
+      "verified": 5,
+      "connected": 5,
+      "active_jobs": 17,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Data Centers",
+      "investigated": 8,
+      "verified": 7,
+      "connected": 7,
+      "active_jobs": 24,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Data Engineering",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Data Platforms",
+      "investigated": 15,
+      "verified": 11,
+      "connected": 11,
+      "active_jobs": 56,
+      "blocked": 3,
+      "unavailable": 4,
+      "reason": {
+        "ATS is unavailable": 1,
+        "Robots policy disallows page": 3
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Databases",
+      "investigated": 7,
+      "verified": 7,
+      "connected": 7,
+      "active_jobs": 11,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Design Technology",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 16,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Developer Infrastructure",
+      "investigated": 43,
+      "verified": 41,
+      "connected": 41,
+      "active_jobs": 207,
+      "blocked": 0,
+      "unavailable": 2,
+      "reason": {
+        "ATS is unavailable": 1,
+        "Response too large": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Digital Forensics",
+      "investigated": 2,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Digital Services",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Digital Twins",
+      "investigated": 4,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 4,
+      "unavailable": 4,
+      "reason": {
+        "Robots policy disallows page": 4
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Distributed Systems",
+      "investigated": 32,
+      "verified": 31,
+      "connected": 31,
+      "active_jobs": 153,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "DNS",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "E-commerce",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 6,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Edge Computing",
+      "investigated": 2,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 1,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Electrification",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Embedded Systems",
+      "investigated": 16,
+      "verified": 7,
+      "connected": 7,
+      "active_jobs": 83,
+      "blocked": 7,
+      "unavailable": 9,
+      "reason": {
+        "ATS is unavailable": 2,
+        "Robots policy disallows page": 7
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Energy",
+      "investigated": 6,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 42,
+      "blocked": 3,
+      "unavailable": 3,
+      "reason": {
+        "Robots policy disallows page": 3
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Gaming",
+      "investigated": 6,
+      "verified": 5,
+      "connected": 5,
+      "active_jobs": 71,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Geospatial",
+      "investigated": 4,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 20,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "GPU Computing",
+      "investigated": 4,
+      "verified": 4,
+      "connected": 4,
+      "active_jobs": 10,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Grid Systems",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Healthcare",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "HPC",
+      "investigated": 25,
+      "verified": 20,
+      "connected": 20,
+      "active_jobs": 135,
+      "blocked": 3,
+      "unavailable": 5,
+      "reason": {
+        "ATS is unavailable": 1,
+        "Robots policy disallows page": 3,
+        "Response too large": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Identity Infrastructure",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Industrial Automation",
+      "investigated": 8,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 10,
+      "blocked": 7,
+      "unavailable": 7,
+      "reason": {
+        "Robots policy disallows page": 7
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Industrial Cybersecurity",
+      "investigated": 2,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 24,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Internet Infrastructure",
+      "investigated": 16,
+      "verified": 15,
+      "connected": 15,
+      "active_jobs": 59,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "IoT",
+      "investigated": 10,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 8,
+      "blocked": 9,
+      "unavailable": 9,
+      "reason": {
+        "Robots policy disallows page": 9
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "IT Consulting",
+      "investigated": 2,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Linux",
+      "investigated": 2,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 2,
+      "reason": {
+        "ATS is unavailable": 1,
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Linux Kernel",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 16,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Logistics",
+      "investigated": 3,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 6,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Manufacturing",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Maritime Technology",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Mobility Technology",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 8,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Motorsport",
+      "investigated": 17,
+      "verified": 11,
+      "connected": 11,
+      "active_jobs": 9,
+      "blocked": 2,
+      "unavailable": 6,
+      "reason": {
+        "Employer posting pages unavailable": 1,
+        "Robots policy disallows page": 2,
+        "The official site did not expose a verified public venue for the current Enstone vacancies.": 1,
+        "The public career search did not expose a verifiable, motorsport-only feed.": 1,
+        "The careers page links to an industry job board. No employer-only feed was confirmed.": 1
+      },
+      "next_action": "Research an official documented feed or record that no compliant adapter is available."
+    },
+    {
+      "industry": "Networking",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Observability",
+      "investigated": 3,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 15,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Open Source",
+      "investigated": 27,
+      "verified": 24,
+      "connected": 24,
+      "active_jobs": 91,
+      "blocked": 1,
+      "unavailable": 3,
+      "reason": {
+        "ATS is unavailable": 2,
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Operating Systems",
+      "investigated": 3,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 16,
+      "blocked": 1,
+      "unavailable": 2,
+      "reason": {
+        "ATS is unavailable": 1,
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "OT / ICS Security",
+      "investigated": 6,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 24,
+      "blocked": 4,
+      "unavailable": 4,
+      "reason": {
+        "Robots policy disallows page": 4
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Particle Physics",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Privacy & Security",
+      "investigated": 3,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 7,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Quantum Computing",
+      "investigated": 3,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 2,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Rail",
+      "investigated": 3,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 3,
+      "unavailable": 3,
+      "reason": {
+        "Robots policy disallows page": 3
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Robotics",
+      "investigated": 7,
+      "verified": 5,
+      "connected": 5,
+      "active_jobs": 29,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "SaaS",
+      "investigated": 1,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 2,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Satellite Communications",
+      "investigated": 4,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 44,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Satellite Systems",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Scientific Computing",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Scientific Software",
+      "investigated": 3,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 2,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Search",
+      "investigated": 2,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 15,
+      "blocked": 0,
+      "unavailable": 1,
+      "reason": {
+        "ATS is unavailable": 1
+      },
+      "next_action": "Recheck the official careers page and ATS mapping; retain the prior snapshot during transient failures."
+    },
+    {
+      "industry": "Semiconductors",
+      "investigated": 7,
+      "verified": 4,
+      "connected": 4,
+      "active_jobs": 33,
+      "blocked": 2,
+      "unavailable": 3,
+      "reason": {
+        "ATS is unavailable": 1,
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Sensors",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Shipping",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Software Engineering",
+      "investigated": 3,
+      "verified": 3,
+      "connected": 3,
+      "active_jobs": 2,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Space",
+      "investigated": 2,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Sports Technology",
+      "investigated": 17,
+      "verified": 11,
+      "connected": 11,
+      "active_jobs": 9,
+      "blocked": 2,
+      "unavailable": 6,
+      "reason": {
+        "Employer posting pages unavailable": 1,
+        "Robots policy disallows page": 2,
+        "The official site did not expose a verified public venue for the current Enstone vacancies.": 1,
+        "The public career search did not expose a verifiable, motorsport-only feed.": 1,
+        "The careers page links to an industry job board. No employer-only feed was confirmed.": 1
+      },
+      "next_action": "Research an official documented feed or record that no compliant adapter is available."
+    },
+    {
+      "industry": "Storage Systems",
+      "investigated": 5,
+      "verified": 5,
+      "connected": 5,
+      "active_jobs": 7,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    },
+    {
+      "industry": "Supply Chain",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Telecommunications",
+      "investigated": 6,
+      "verified": 4,
+      "connected": 4,
+      "active_jobs": 8,
+      "blocked": 2,
+      "unavailable": 2,
+      "reason": {
+        "Robots policy disallows page": 2
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Test & Measurement",
+      "investigated": 1,
+      "verified": 0,
+      "connected": 0,
+      "active_jobs": 0,
+      "blocked": 1,
+      "unavailable": 1,
+      "reason": {
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "Virtualization",
+      "investigated": 3,
+      "verified": 1,
+      "connected": 1,
+      "active_jobs": 16,
+      "blocked": 1,
+      "unavailable": 2,
+      "reason": {
+        "ATS is unavailable": 1,
+        "Robots policy disallows page": 1
+      },
+      "next_action": "Wait for a permitted feed/API or employer-provided access; do not bypass the restriction."
+    },
+    {
+      "industry": "VPN",
+      "investigated": 2,
+      "verified": 2,
+      "connected": 2,
+      "active_jobs": 0,
+      "blocked": 0,
+      "unavailable": 0,
+      "reason": {},
+      "next_action": "Maintain feed and recheck on the daily schedule."
+    }
+  ],
+  "source_details": [
+    {
+      "name": "ABB",
+      "careers": "https://global.abb/group/en/careers",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Airbus",
+      "careers": "https://www.airbus.com/en/careers",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Airbyte",
+      "careers": "https://jobs.ashbyhq.com/airbyte",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Alpine F1",
+      "careers": "https://www.alpine-cars.co.uk/careers/alpine-f1-careers.html",
+      "provider": "Renault Group careers",
+      "status": "unsupported",
+      "active_jobs": 0,
+      "reason": "The official site did not expose a verified public venue for the current Enstone vacancies."
+    },
+    {
+      "name": "AMD",
+      "careers": "https://careers.amd.com/",
+      "provider": "Greenhouse",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "ATS is unavailable"
+    },
+    {
+      "name": "Anthropic",
+      "careers": "https://job-boards.greenhouse.io/anthropic",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 14,
+      "reason": null
+    },
+    {
+      "name": "Aston Martin F1",
+      "careers": "https://www.astonmartinf1.com/en-GB/careers",
+      "provider": "Pinpoint",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Audi F1",
+      "careers": "https://www.audif1.com/en/careers",
+      "provider": "Personio",
+      "status": "live",
+      "active_jobs": 3,
+      "reason": null
+    },
+    {
+      "name": "Baseten",
+      "careers": "https://jobs.ashbyhq.com/baseten",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Beeline",
+      "careers": "https://beeline.kg/ru/jobs",
+      "provider": "Official careers page",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "Bosch",
+      "careers": "https://www.bosch-career.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Brave",
+      "careers": "https://job-boards.greenhouse.io/brave",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 5,
+      "reason": null
+    },
+    {
+      "name": "Buildkite",
+      "careers": "https://job-boards.greenhouse.io/buildkite",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "Cadillac F1",
+      "careers": "https://careers.cadillacf1team.com/positions/",
+      "provider": "Workable/Voyse",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "Canonical",
+      "careers": "https://canonical.com/careers",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Cartesia",
+      "careers": "https://jobs.ashbyhq.com/cartesia",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 4,
+      "reason": null
+    },
+    {
+      "name": "Cerebras Systems",
+      "careers": "https://jobs.ashbyhq.com/cerebras",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 12,
+      "reason": null
+    },
+    {
+      "name": "CERN",
+      "careers": "https://careers.cern/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "CircleCI",
+      "careers": "https://job-boards.greenhouse.io/circleci",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Clerk",
+      "careers": "https://jobs.ashbyhq.com/clerk",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "ClickHouse",
+      "careers": "https://jobs.ashbyhq.com/clickhouse",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 8,
+      "reason": null
+    },
+    {
+      "name": "Cloudflare",
+      "careers": "https://www.cloudflare.com/careers/",
+      "provider": "Lever",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "ATS is unavailable"
+    },
+    {
+      "name": "Cockroach Labs",
+      "careers": "https://job-boards.greenhouse.io/cockroachlabs",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Cognizant",
+      "careers": "https://careers.cognizant.com/",
+      "provider": null,
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Cohere",
+      "careers": "https://jobs.ashbyhq.com/cohere",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 4,
+      "reason": null
+    },
+    {
+      "name": "CoreWeave",
+      "careers": "https://job-boards.greenhouse.io/coreweave",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Crusoe",
+      "careers": "https://jobs.ashbyhq.com/crusoe",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Databricks",
+      "careers": "https://job-boards.greenhouse.io/databricks",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Datadog",
+      "careers": "https://careers.datadoghq.com/",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 13,
+      "reason": null
+    },
+    {
+      "name": "Deepgram",
+      "careers": "https://jobs.ashbyhq.com/deepgram",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "Deutsche Bahn",
+      "careers": "https://karriere.deutschebahn.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Devoteam",
+      "careers": "https://www.devoteam.com/careers/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Discord",
+      "careers": "https://job-boards.greenhouse.io/discord",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 9,
+      "reason": null
+    },
+    {
+      "name": "Dragos",
+      "careers": "https://job-boards.greenhouse.io/dragos",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Elastic",
+      "careers": "https://www.elastic.co/about/careers",
+      "provider": "Lever",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "ATS is unavailable"
+    },
+    {
+      "name": "ElevenLabs",
+      "careers": "https://jobs.ashbyhq.com/elevenlabs",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 8,
+      "reason": null
+    },
+    {
+      "name": "EPAM Systems",
+      "careers": "https://careers.epam.com/en/jobs/kyrgyzstan",
+      "provider": "Official careers page",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "Epic Games",
+      "careers": "https://job-boards.greenhouse.io/epicgames",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Fastly",
+      "careers": "https://job-boards.greenhouse.io/fastly",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "FIA",
+      "careers": "https://www.fia.com/careers",
+      "provider": "FIA eRecruiting",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Figma",
+      "careers": "https://job-boards.greenhouse.io/figma",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Fireworks AI",
+      "careers": "https://jobs.ashbyhq.com/fireworks",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 8,
+      "reason": null
+    },
+    {
+      "name": "Formula 1",
+      "careers": "https://corp.formula1.com/careers-at-formula-1/all-jobs/",
+      "provider": "Workday",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Employer posting pages unavailable"
+    },
+    {
+      "name": "Formula E",
+      "careers": "https://careers.fiaformulae.com/jobs",
+      "provider": "Teamtailor",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "GitLab",
+      "careers": "https://about.gitlab.com/jobs/",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "Grafana Labs",
+      "careers": "https://job-boards.greenhouse.io/grafanalabs",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Haas F1",
+      "careers": "https://www.haasf1team.com/work-with-us",
+      "provider": "BambooHR",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "inDrive",
+      "careers": "https://careers.indrive.com/vacancies/",
+      "provider": "Pinpoint",
+      "status": "live",
+      "active_jobs": 8,
+      "reason": null
+    },
+    {
+      "name": "Inngest",
+      "careers": "https://jobs.ashbyhq.com/inngest",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "IonQ",
+      "careers": "https://job-boards.greenhouse.io/ionq",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Kuehne+Nagel",
+      "careers": "https://careers.kuehne-nagel.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Lambda",
+      "careers": "https://jobs.ashbyhq.com/lambda",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 4,
+      "reason": null
+    },
+    {
+      "name": "LaunchDarkly",
+      "careers": "https://job-boards.greenhouse.io/launchdarkly",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Linear",
+      "careers": "https://linear.app/careers",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "Lucid Motors",
+      "careers": "https://job-boards.greenhouse.io/lucidmotors",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Mad Devs",
+      "careers": "https://maddevs.io/careers/",
+      "provider": "Official careers page",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Maersk",
+      "careers": "https://www.maersk.com/careers",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "McLaren Racing",
+      "careers": "https://racingcareers.mclaren.com/jobs",
+      "provider": "SmartRecruiters Attrax",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "MDigital",
+      "careers": "https://mdigital.kg/career",
+      "provider": "Official careers page",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "MEMX",
+      "careers": "https://memx.com/careers/",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 5,
+      "reason": null
+    },
+    {
+      "name": "Mercedes-AMG F1",
+      "careers": "https://www.mercedesamgf1.com/careers/vacancies",
+      "provider": "SAP SuccessFactors",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Mercedes-Benz",
+      "careers": "https://jobs.mercedes-benz.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Modal",
+      "careers": "https://jobs.ashbyhq.com/modal",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 10,
+      "reason": null
+    },
+    {
+      "name": "MongoDB",
+      "careers": "https://job-boards.greenhouse.io/mongodb",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "MotherDuck",
+      "careers": "https://jobs.ashbyhq.com/motherduck",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Motorsport Network",
+      "careers": "https://www.motorsportnetwork.com/careers",
+      "provider": "Official careers",
+      "status": "unsupported",
+      "active_jobs": 0,
+      "reason": "The careers page links to an industry job board. No employer-only feed was confirmed."
+    },
+    {
+      "name": "Mozilla",
+      "careers": "https://job-boards.greenhouse.io/mozilla",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "National Instruments",
+      "careers": "https://www.ni.com/en/about-ni/careers.html",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Neon",
+      "careers": "https://jobs.ashbyhq.com/neon",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Netlify",
+      "careers": "https://job-boards.greenhouse.io/netlify",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Nozomi Networks",
+      "careers": "https://job-boards.greenhouse.io/nozominetworks",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 8,
+      "reason": null
+    },
+    {
+      "name": "NVIDIA",
+      "careers": "https://www.nvidia.com/en-us/about-nvidia/careers/",
+      "provider": null,
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "O! (Nur Telecom)",
+      "careers": "https://o.kg/ru/o-kompanii/job/professional/",
+      "provider": "Official careers page",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "OpenAI",
+      "careers": "https://jobs.ashbyhq.com/openai",
+      "provider": "Ashby",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Response too large"
+    },
+    {
+      "name": "Perplexity",
+      "careers": "https://jobs.ashbyhq.com/perplexity",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 15,
+      "reason": null
+    },
+    {
+      "name": "Pinecone",
+      "careers": "https://jobs.ashbyhq.com/pinecone",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Pinterest",
+      "careers": "https://job-boards.greenhouse.io/pinterest",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Planet Labs",
+      "careers": "https://job-boards.greenhouse.io/planetlabs",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 12,
+      "reason": null
+    },
+    {
+      "name": "Porsche Motorsport",
+      "careers": "https://jobs.porsche.com/",
+      "provider": "Porsche Jobs",
+      "status": "unsupported",
+      "active_jobs": 0,
+      "reason": "The public career search did not expose a verifiable, motorsport-only feed."
+    },
+    {
+      "name": "Prodrive Motorsport",
+      "careers": "https://careers.prodrive.com/vacancies/filter/motorsport",
+      "provider": "Official careers",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Proton",
+      "careers": "https://job-boards.greenhouse.io/proton",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "PsiQuantum",
+      "careers": "https://job-boards.greenhouse.io/psiquantum",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Pure Storage",
+      "careers": "https://job-boards.greenhouse.io/purestorage",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "QinetiQ",
+      "careers": "https://careers.qinetiq.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Racing Bulls",
+      "careers": "https://www.visacashapprb.com/int-en/careers",
+      "provider": "Red Bull Jobs",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Railway",
+      "careers": "https://jobs.ashbyhq.com/railway",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 3,
+      "reason": null
+    },
+    {
+      "name": "Red Bull Racing",
+      "careers": "https://careers.redbullracing.com/",
+      "provider": "Oracle Recruiting",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Red Hat",
+      "careers": "https://www.redhat.com/en/jobs",
+      "provider": "Greenhouse",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "ATS is unavailable"
+    },
+    {
+      "name": "Reddit",
+      "careers": "https://job-boards.greenhouse.io/reddit",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Redwood Materials",
+      "careers": "https://job-boards.greenhouse.io/redwoodmaterials",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 10,
+      "reason": null
+    },
+    {
+      "name": "Render",
+      "careers": "https://jobs.ashbyhq.com/render",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Replit",
+      "careers": "https://jobs.ashbyhq.com/replit",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 15,
+      "reason": null
+    },
+    {
+      "name": "Resend",
+      "careers": "https://jobs.ashbyhq.com/resend",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Reviro",
+      "careers": "https://www.reviro.io/careers",
+      "provider": "Official careers page",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Riot Games",
+      "careers": "https://job-boards.greenhouse.io/riotgames",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Roblox",
+      "careers": "https://job-boards.greenhouse.io/roblox",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Rocket Lab",
+      "careers": "https://job-boards.greenhouse.io/rocketlab",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Runpod",
+      "careers": "https://jobs.ashbyhq.com/runpod",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Runway",
+      "careers": "https://jobs.ashbyhq.com/runway",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Scale AI",
+      "careers": "https://job-boards.greenhouse.io/scaleai",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Scania",
+      "careers": "https://www.scania.com/group/en/home/careers.html",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Schneider Electric",
+      "careers": "https://jobs.se.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Scuderia Ferrari",
+      "careers": "https://jobs.ferrari.com/search/?q=Scuderia",
+      "provider": "SAP SuccessFactors",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Sentry",
+      "careers": "https://jobs.ashbyhq.com/sentry",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Siemens",
+      "careers": "https://jobs.siemens.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "SITA",
+      "careers": "https://www.sita.aero/careers/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Skydio",
+      "careers": "https://jobs.ashbyhq.com/skydio",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 2,
+      "reason": null
+    },
+    {
+      "name": "SpaceX",
+      "careers": "https://job-boards.greenhouse.io/spacex",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Supabase",
+      "careers": "https://supabase.com/careers",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "SUSE",
+      "careers": "https://jobs.suse.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Sysdig",
+      "careers": "https://sysdig.com/careers/",
+      "provider": "Lever",
+      "status": "live",
+      "active_jobs": 7,
+      "reason": null
+    },
+    {
+      "name": "Tailscale",
+      "careers": "https://job-boards.greenhouse.io/tailscale",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Temporal Technologies",
+      "careers": "https://jobs.ashbyhq.com/temporal",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Tenstorrent",
+      "careers": "https://job-boards.greenhouse.io/tenstorrent",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 16,
+      "reason": null
+    },
+    {
+      "name": "Thales",
+      "careers": "https://www.thalesgroup.com/en/careers",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Trigger.dev",
+      "careers": "https://jobs.ashbyhq.com/triggerdev",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Twilio",
+      "careers": "https://job-boards.greenhouse.io/twilio",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 4,
+      "reason": null
+    },
+    {
+      "name": "Twitch",
+      "careers": "https://job-boards.greenhouse.io/twitch",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 14,
+      "reason": null
+    },
+    {
+      "name": "Uzum",
+      "careers": "https://people.uzum.com/career/ru/vacancies",
+      "provider": "Official careers page",
+      "status": "live",
+      "active_jobs": 6,
+      "reason": null
+    },
+    {
+      "name": "Vast.ai",
+      "careers": "https://jobs.ashbyhq.com/vastai",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 5,
+      "reason": null
+    },
+    {
+      "name": "Vercel",
+      "careers": "https://job-boards.greenhouse.io/vercel",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 13,
+      "reason": null
+    },
+    {
+      "name": "Volvo Group",
+      "careers": "https://jobs.volvogroup.com/",
+      "provider": "SmartRecruiters",
+      "status": "unavailable",
+      "active_jobs": 0,
+      "reason": "Robots policy disallows page"
+    },
+    {
+      "name": "Waymo",
+      "careers": "https://job-boards.greenhouse.io/waymo",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    },
+    {
+      "name": "Weaviate",
+      "careers": "https://jobs.ashbyhq.com/weaviate",
+      "provider": "Ashby",
+      "status": "live",
+      "active_jobs": 0,
+      "reason": null
+    },
+    {
+      "name": "Wikimedia Foundation",
+      "careers": "https://wikimediafoundation.org/about/jobs/",
+      "provider": "Greenhouse",
+      "status": "live",
+      "active_jobs": 5,
+      "reason": null
+    },
+    {
+      "name": "Williams Racing",
+      "careers": "https://careers.williamsf1.com/jobs",
+      "provider": "SmartRecruiters Attrax",
+      "status": "live",
+      "active_jobs": 1,
+      "reason": null
+    }
+  ],
+  "unique_vacancies_across_catalogs": 483,
+  "countries": {
+    "United States": 93,
+    "Unknown / no country stated": 299,
+    "United Kingdom": 22,
+    "Australia": 2,
+    "Sweden": 4,
+    "India": 4,
+    "Germany": 2,
+    "Switzerland": 4,
+    "Canada": 15,
+    "Italy": 5,
+    "Kyrgyzstan": 8,
+    "Poland": 3,
+    "Ireland": 4,
+    "France": 7,
+    "Netherlands": 2,
+    "Brazil": 2,
+    "Spain": 1,
+    "Singapore": 5,
+    "Japan": 1,
+    "Uzbekistan": 7,
+    "Kazakhstan": 8
+  },
+  "experience_levels": {
+    "Internship": 44,
+    "Junior": 8,
+    "Middle": 5,
+    "Senior": 98,
+    "Lead": 87,
+    "Unspecified": 252
+  },
+  "kyrgyzstan_eligibility": {
+    "eligible": 27,
+    "restricted": 0,
+    "unknown": 456
+  },
+  "technology_evidence_title_and_tags_only": {
+    "C++": 3,
+    "Python": 3,
+    "Linux": 6,
+    "Networking": 1,
+    "Cybersecurity": 6,
+    "Java": 2,
+    "C": 2,
+    "Rust": 1,
+    "Go": 4,
+    "AWS": 1,
+    "Computer Vision": 2,
+    "Machine Learning": 28,
+    "Data Science": 3,
+    "HPC": 4,
+    "ICS": 5,
+    "Linux Kernel": 1,
+    "Distributed Systems": 4,
+    "Android": 1
+  },
+  "notes": [
+    "Connected and verified count only sources that reported live or cached data during this refresh.",
+    "Job counts are unique by job ID across catalogs for the overall count; an industry row sums source publication counts and can overlap across employer industries.",
+    "Blocked sources remain listed and are not bypassed.",
+    "Snapshot entries include 514 rows before cross-catalog ID deduplication; global total is 483.",
+    "Technology evidence currently uses only vacancy titles and tags in the saved snapshot; descriptions are not persisted.",
+    "Eligibility unknown means evidence was insufficient; it is not a claim of eligibility.",
+    "Port 4189 was already occupied by a Grid Jobs server. Its API still returned a different 682-job/109-source response, so it was not stopped; the updated build was smoke-tested on 4190 and that temporary process was stopped."
+  ],
+  "catalog_rows_total": 514,
+  "integration_checks": {
+    "unit_tests": {
+      "passed": 33,
+      "failed": 0
+    },
+    "industry_live": {
+      "passed": 2,
+      "failed": 0
+    },
+    "motorsport_live": {
+      "passed": 1,
+      "failed": 0,
+      "elapsed_seconds": 44.1
+    },
+    "local_http_smoke": {
+      "port": 4190,
+      "home_http": 200,
+      "industry_api_http": 200,
+      "industry_jobs": 483,
+      "snapshot_status": "fresh"
+    },
+    "requested_port_4189": {
+      "occupied": true,
+      "existing_home_http": 200,
+      "existing_api_http": 200,
+      "existing_api_jobs": 682,
+      "existing_api_sources": 109,
+      "updated_build_loaded": false
+    },
+    "snapshot_api": {
+      "vercel_snapshot_test": "passed",
+      "local_bundled_snapshot_test": "passed",
+      "bounded_streaming_limit_bytes": 8000000
+    }
+  }
+}

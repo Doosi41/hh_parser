@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { verifiedJobURL, type Job } from '../types.ts';
+import { extractSkills, verifiedJobURL, type Job } from '../types.ts';
 import { atsCandidates, atsRef, type Candidate } from '../resolver/ats.ts';
 import { deduplicate } from '../resolver/dedupe.ts';
 import { loadHHHints } from '../resolver/headhunter.ts';
@@ -42,6 +42,25 @@ test('strictly excludes prohibited employers and industries', () => {
   for (const name of ['Cloudflare','CERN','Siemens','Airbus','Mercedes-Benz','Epic Games','SpaceX']) {
     assert.equal(isBlacklistedEmployer(name),false,name);
   }
+});
+
+test('global request limiter never exceeds three concurrent HTTP hops', async () => {
+  let active=0;
+  let maximum=0;
+  const transport=async(url:URL) => {
+    active++;
+    maximum=Math.max(maximum,active);
+    await new Promise(resolve=>setTimeout(resolve,12));
+    active--;
+    return {url,status:200,body:'ok'};
+  };
+  await Promise.all(Array.from({length:9},(_,index)=>requestPublic(`https://host${index}.cloudflare.com/jobs`,AbortSignal.timeout(1000),undefined,transport)));
+  assert.equal(maximum,3);
+});
+
+test('technology skills are extracted only from explicit vacancy text', () => {
+  assert.deepEqual(extractSkills('Junior C++ Qt Developer',['Linux'], 'Build tools with QML and Python.'),['C++','Qt','QML','Python','Linux']);
+  assert.deepEqual(extractSkills('IT Engineer',[], 'Work at an aerospace company.'),[]);
 });
 
 test('candidate profile records explicit nationality requirements and leaves missing visa data unknown', () => {

@@ -1,4 +1,8 @@
-import { experienceLevels, experienceRequirement, jobExperience, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
+import type {CustomizationSettings} from './themes/registry.js';
+
+let appearance:CustomizationSettings=loadSettings();
 
 function byId<T extends HTMLElement = HTMLElement>(id:string) {
   return document.getElementById(id) as T;
@@ -16,12 +20,17 @@ const companySearch = byId<HTMLInputElement>('company-search');
 const companyOptions = byId<HTMLDivElement>('company-options');
 const companySummary = byId<HTMLElement>('companies-summary');
 const selectedCompanies = new Set<string>();
+const selectedSkills = new Set<string>();
+const skillOptions = byId<HTMLDivElement>('skill-options');
+const skillSummary = byId<HTMLElement>('skills-summary');
 const facets = {
   category:byId<HTMLSelectElement>('category'),
   country:byId<HTMLSelectElement>('country'),
   experience:byId<HTMLSelectElement>('experience'),
   work:byId<HTMLSelectElement>('work'),
   employment:byId<HTMLSelectElement>('employment'),
+  visa:byId<HTMLSelectElement>('visa'),
+  relocation:byId<HTMLSelectElement>('relocation'),
 };
 const saved = new Map<string,Job>();
 try {
@@ -37,13 +46,27 @@ const teamIdentity:Record<string,{accent:string;soft:string;surface:string}> = {
   'Formula E':{accent:'#80ddff',soft:'#16506b',surface:'#075b7e'},'FIA':{accent:'#9bb9ff',soft:'#263f70',surface:'#203f78'},
   'Porsche Motorsport':{accent:'#ff8997',soft:'#5b202b',surface:'#821728'},'Prodrive Motorsport':{accent:'#ff8588',soft:'#572225',surface:'#761c23'},
   'Verstappen.com Racing':{accent:'#ff8588',soft:'#572225',surface:'#741b20'},
+  'IonQ':{accent:'#b9a4ff',soft:'#402c76',surface:'#453276'},'Modal':{accent:'#ff9bc8',soft:'#703354',surface:'#783252'},
+  'Datadog':{accent:'#c2a6ff',soft:'#472d70',surface:'#50317a'},'Waymo':{accent:'#91bdff',soft:'#244a82',surface:'#28558f'},
+  'MongoDB':{accent:'#86e5a2',soft:'#1d633a',surface:'#216c3d'},'CoreWeave':{accent:'#85c4ff',soft:'#174e7c',surface:'#1b588b'},
+  'Pinterest':{accent:'#ff9da7',soft:'#782a36',surface:'#852b38'},'Lambda':{accent:'#ffbd86',soft:'#70401e',surface:'#794521'},
+  'Crusoe':{accent:'#8de6c1',soft:'#1d614b',surface:'#206b52'},'Rocket Lab':{accent:'#ffb388',soft:'#6e351f',surface:'#793c23'},
+  'OpenAI':{accent:'#a1e8d4',soft:'#205c50',surface:'#226858'},'Anthropic':{accent:'#f0c49a',soft:'#68472e',surface:'#765132'},
+  'Google':{accent:'#9ec5ff',soft:'#244f87',surface:'#295b9a'},'Microsoft':{accent:'#8bcaff',soft:'#20547a',surface:'#24618c'},
+  'NVIDIA':{accent:'#a5ed79',soft:'#35601e',surface:'#3d7021'},'Amazon':{accent:'#ffc27e',soft:'#704416',surface:'#80501a'},
+  'Apple':{accent:'#e0e4ef',soft:'#454d60',surface:'#4c5364'},'Meta':{accent:'#91c5ff',soft:'#244f80',surface:'#295b91'},
+  'Cloudflare':{accent:'#ffb16f',soft:'#713d17',surface:'#81471a'},'GitLab':{accent:'#ffb27c',soft:'#713916',surface:'#81421c'},
+  'Canonical':{accent:'#ff9ca3',soft:'#6d2931',surface:'#7c2e38'},'Red Hat':{accent:'#ff9c9c',soft:'#702727',surface:'#812d2d'},
+  'EPAM Systems':{accent:'#8ec5ff',soft:'#234b76',surface:'#285787'},'Beeline':{accent:'#ffe584',soft:'#705d1c',surface:'#79651d'},
+  'O! (Nur Telecom)':{accent:'#f2a4ff',soft:'#58316a',surface:'#623477'},'inDrive':{accent:'#c6ef7b',soft:'#4e651c',surface:'#596f20'},
+  'Uzum':{accent:'#d7a6ff',soft:'#50316e',surface:'#59377b'},'Wikimedia Foundation':{accent:'#d5e4ff',soft:'#394c70',surface:'#3f5680'},
 };
 
 let jobs:Job[] = [];
 let showingSaved = false;
 type Catalog = 'racing' | 'regional' | 'industry';
 const catalogParam = new URL(document.URL).searchParams.get('catalog');
-let catalog: Catalog = catalogParam === 'regional' ? 'regional' : catalogParam === 'industry' ? 'industry' : 'racing';
+let catalog: Catalog = catalogParam === 'regional' ? 'regional' : catalogParam === 'racing' ? 'racing' : 'industry';
 const feeds = new Map<Catalog,{data:Feed; at:number}>();
 const requests = new Map<Catalog,Promise<Feed>>();
 
@@ -81,7 +104,14 @@ function options(select:HTMLSelectElement, values:string[], label:string, sort =
   select.value = choices.includes(value) ? value : '';
 }
 function activeSaved() {
-  return [...saved.values()].filter(job => job.motorsport && verifiedJobURL(job) && matchesCatalog(job));
+  return [...saved.values()].filter(job => job.motorsport && jobURL(job) && matchesCatalog(job));
+}
+function jobURL(job:Job):URL|null {
+  if (catalog==='regional' && job.source==='HeadHunter' && job.resolution_status==='source_only' && !job.is_verified) {
+    const url=listingURL('HeadHunter',job.source_url ?? job.url);
+    return url && /^\/vacancy\/\d+\/?$/.test(url.pathname) ? url : null;
+  }
+  return verifiedJobURL(job);
 }
 function updateFacets() {
   const pool = [...jobs,...activeSaved()];
@@ -102,10 +132,25 @@ function updateFacets() {
   }));
   updateCompanySummary();
   options(facets.category,pool.flatMap(job=>job.motorsport?.categories ?? []),'All categories');
+  byId('category-label').textContent = catalog === 'industry' ? 'Industry' : 'Category';
   options(facets.country,pool.map(job=>job.motorsport?.country ?? ''),'All countries');
   options(facets.experience,[...experienceLevels,'Graduate','Unspecified'],'Any experience',false);
   options(facets.work,['On-site','Hybrid','Remote','Unspecified'],'Any format',false);
   options(facets.employment,pool.map(job=>job.motorsport?.employment ?? 'Unspecified'),'Any employment');
+  const skills = [...new Set(pool.flatMap(job=>job.skills_mentioned ?? extractSkills(job.title,job.tags)))].sort((a,b)=>a.localeCompare(b));
+  for (const selected of selectedSkills) if (!skills.includes(selected)) selectedSkills.delete(selected);
+  skillOptions.replaceChildren(...skills.map(skill=>{
+    const label = element('label','','skill-option');
+    const checkbox = document.createElement('input');
+    checkbox.type='checkbox'; checkbox.value=skill; checkbox.checked=selectedSkills.has(skill);
+    checkbox.onchange=()=>{
+      if (checkbox.checked) selectedSkills.add(skill); else selectedSkills.delete(skill);
+      updateSkillSummary(); page=1; draw();
+    };
+    label.append(checkbox,element('span',skill));
+    return label;
+  }));
+  updateSkillSummary();
   const shortcuts = catalog === 'industry' ? [['Software','Software Engineering'],['Cloud','Cloud & DevOps'],
     ['Data & AI','Data & AI'],['Cybersecurity','Cybersecurity'],['Embedded','Embedded Systems'],['HPC','HPC']] :
     catalog === 'regional' ? [['Software','Software Engineering'],['Data','Data Science & Analytics'],
@@ -127,6 +172,9 @@ function updateFacets() {
   }));
   byId('disciplines').hidden = !byId('disciplines').childElementCount;
 }
+function updateSkillSummary() {
+  skillSummary.textContent = selectedSkills.size ? `${selectedSkills.size} skills selected` : 'Any skills';
+}
 function updateCompanySummary() {
   companySummary.textContent = selectedCompanies.size ? `${selectedCompanies.size} selected` : 'All companies';
 }
@@ -138,35 +186,46 @@ function jobLevels(job:Job) {
 }
 function card(job:Job, url:URL) {
   const article = element('article','','card');
+  article.dataset.cardStyle=appearance.preset;
+  const brandColors:Record<string,string> = {
+    'Scuderia Ferrari':'#e4002b','Ferrari':'#e4002b','Canonical':'#f04e23','The Qt Group':'#41cd52','Qt Group':'#41cd52',
+    'Red Bull Racing':'#3674b8','Racing Bulls':'#3674b8','Williams Racing':'#00a0e4','Mercedes-AMG F1':'#00a19b',
+    'McLaren Racing':'#ff8000','Aston Martin F1':'#00665e','Audi F1':'#e4002b','Haas F1':'#e10600','Alpine F1':'#0090ff',
+    'Formula 1':'#e10600','FIA':'#17479e','Porsche Motorsport':'#d5001c','Prodrive Motorsport':'#c8102e',
+    'Red Hat':'#ee0000','MongoDB':'#13aa52','CoreWeave':'#1676c9','Pinterest':'#bd081c','Datadog':'#632ca6',
+    'Waymo':'#4285f4','IonQ':'#4d3bbf','OpenAI':'#10a37f','Cloudflare':'#f38020','NVIDIA':'#76b900',
+    'Microsoft':'#0078d4','Google':'#4285f4','Amazon':'#ff9900','Apple':'#707070','Meta':'#0866ff',
+  };
   const identity = teamIdentity[job.company];
-  article.style.setProperty('--team',identity?.accent ?? '#8c929c');
-  article.style.setProperty('--team-soft',identity?.soft ?? '#30333a');
-  article.style.setProperty('--team-surface',identity?.surface ?? '#3b3e47');
+  const brand = brandColors[job.company] ?? identity?.surface ?? '#e10600';
+  article.style.setProperty('--team',brand);
   const top = element('div','','card-top');
   const employer = element('span','','team');
-  const mark = element('i');
-  mark.setAttribute('aria-hidden','true');
   const icon = Object.hasOwn(racingTeamIcons,job.company) ? racingTeamIcons[job.company] : undefined;
-  if (icon) {
+  let logoURL = icon ? '/team-icons/'+icon : '';
+  if (!logoURL && job.company_url) {
+    try { logoURL = new URL('/favicon.ico',job.company_url).href; } catch { /* no valid official URL */ }
+  }
+  if (logoURL && appearance.logos) {
     const logo = element('img','','team-icon');
+    if (icon) logo.classList.add('is-local');
     logo.alt = '';
-    logo.width = 28;
-    logo.height = 28;
+    logo.width = 66;
+    logo.height = 66;
     logo.loading = 'lazy';
     logo.decoding = 'async';
-    logo.addEventListener('error',() => logo.replaceWith(mark),{once:true});
-    logo.src = '/team-icons/'+icon;
+    logo.addEventListener('error',() => logo.remove(),{once:true});
+    logo.src = logoURL;
     employer.append(logo);
-  } else {
-    mark.classList.add('team-monogram');
-    mark.textContent = job.company.trim().split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase();
-    mark.setAttribute('aria-hidden','true');
-    employer.append(mark);
   }
-  employer.append(document.createTextNode(job.company));
+  const employerCopy=element('span','','team-copy');
+  employerCopy.append(element('span',job.company,'team-name'));
+  const subtitle = job.motorsport?.categories?.[0];
+  if (subtitle) employerCopy.append(element('span',subtitle,'team-category'));
+  employer.append(employerCopy);
   const bookmark = element('button','','bookmark');
   bookmark.type = 'button';
-  bookmark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>';
+  bookmark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4.4-6.5 4.4v-14a1 1 0 0 1 1-1Z"/></svg>';
   function updateBookmark() {
     const selected = saved.has(job.id);
     bookmark.setAttribute('aria-pressed',String(selected));
@@ -186,36 +245,25 @@ function card(job:Job, url:URL) {
     }
   };
   top.append(employer,bookmark);
-  const roleLine = element('div','','role-line');
-  roleLine.append(element('span',(job.motorsport!.categories[0] ?? 'Motorsport').toUpperCase(),'role-category'));
-  const flag = element('span','','verified-flag');
-  flag.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.1 3.1L13 4.5"/></svg> Verified';
-  roleLine.append(flag);
   const details = element('div','','card-details');
   const location = element('div','','detail');
   location.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.2c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8" r="2"/></svg>';
   location.append(element('span',job.location || 'Location not stated'));
   details.append(location);
-  const experience = job.experience_requirement ?? experienceRequirement(job);
-  const explicitLevels = jobExperience(job);
-  const level:string = explicitLevels[0] ?? (experience.min_years !== undefined ? `${experience.min_years}+ yrs` :
-    experience.status === 'not_required' ? 'Entry level' : 'Experience not stated');
-  const meta = element('div','','meta-pills');
-  meta.append(element('span',job.motorsport!.work === 'Unspecified' ? 'Work format not stated' : job.motorsport!.work,'meta-pill'));
-  meta.append(element('span',level,'meta-pill'+(level === 'Experience not stated' ? ' is-neutral' : '')));
-  if (job.motorsport!.employment && job.motorsport!.employment !== 'Unspecified')
-    meta.append(element('span',job.motorsport!.employment,'meta-pill is-subtle'));
-  const eligibility = job.kyrgyzstan_eligibility;
-  if (eligibility === 'eligible') meta.append(element('span','Kyrgyzstan eligible','meta-pill is-positive'));
-  if (eligibility === 'restricted') meta.append(element('span','Location restricted','meta-pill is-caution'));
-  const footer = element('div','','card-foot');
-  const date = element('time');
-  if (job.date && Number.isFinite(Date.parse(job.date))) {
-    date.dateTime = job.date;
-    date.textContent = new Date(job.date).toLocaleDateString('en-GB',{month:'short',day:'numeric'});
+  const extra=element('div','','card-extra');
+  if(appearance.skills){
+    const skills=job.skills_mentioned ?? extractSkills(job.title,job.tags);
+    for(const skill of skills.slice(0,3))extra.append(element('span',skill,'meta-pill'));
   }
-  const link = element('a',job.direct_apply_url ? 'Apply on employer site' : 'View vacancy');
-  link.append(document.createTextNode(' '));
+  if(appearance.salary||appearance.date){
+    const stats=element('div','','card-stats');
+    if(appearance.salary&&job.salary)stats.append(element('span',job.salary,'card-salary'));
+    if(appearance.date&&job.date)stats.append(element('time',job.date,'card-date'));
+    extra.append(stats);
+  }
+  if(extra.childElementCount)article.append(extra);
+  const footer = element('div','','card-foot');
+  const link = element('a','VIEW VACANCY');
   const arrow = document.createElementNS('http://www.w3.org/2000/svg','svg');
   arrow.setAttribute('viewBox','0 0 16 16'); arrow.setAttribute('aria-hidden','true');
   arrow.innerHTML = '<path d="M4 12 12 4M5 4h7v7"/>';
@@ -224,9 +272,9 @@ function card(job:Job, url:URL) {
   link.target = '_blank';
   link.rel = 'noopener';
   link.setAttribute('aria-label',`View ${job.title} at ${job.company}`);
-  footer.append(date,link);
+  footer.append(link);
   const title = element('h3',job.title);
-  article.append(top,roleLine,title,details,meta,footer);
+  article.append(top,title,details,footer);
   return article;
 }
 function matchesCatalog(job:Job) {
@@ -237,7 +285,7 @@ function draw() {
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const list = (showingSaved ? activeSaved() : jobs).flatMap(job => {
     const info = job.motorsport;
-    const url = verifiedJobURL(job);
+    const url = jobURL(job);
     if (!url || !info) return [];
     const haystack = [job.title,job.company,job.location,...info.categories].join(' ').toLowerCase();
     if (!terms.every(term=>haystack.includes(term)) ||
@@ -246,7 +294,12 @@ function draw() {
         facets.country.value && info.country !== facets.country.value ||
         facets.experience.value && !jobLevels(job).includes(facets.experience.value) ||
         facets.work.value && info.work !== facets.work.value ||
-        facets.employment.value && (info.employment ?? 'Unspecified') !== facets.employment.value) return [];
+        facets.employment.value && (info.employment ?? 'Unspecified') !== facets.employment.value ||
+        facets.visa.value && (job.eligibility_review?.work_authorization ?? 'unknown') !== facets.visa.value ||
+        facets.relocation.value && (job.eligibility_review?.relocation ?? 'unknown') !== facets.relocation.value) return [];
+    const mentioned = new Set(job.skills_mentioned ?? extractSkills(job.title,job.tags));
+    const matchingSkills = [...selectedSkills].filter(skill=>mentioned.has(skill)).length;
+    if (selectedSkills.size && (byId<HTMLSelectElement>('skill-mode').value === 'all' ? matchingSkills !== selectedSkills.size : matchingSkills === 0)) return [];
     return [{job,url}];
   });
   for (const button of byId('disciplines').querySelectorAll('button')) {
@@ -269,14 +322,14 @@ function draw() {
     results.replaceChildren(...list.slice(start,start+pageSize).map(({job,url})=>card(job,url)));
   }
   byId('board-title').textContent = showingSaved ? 'Saved vacancies' :
-    catalog === 'regional' ? 'Central Asia jobs' : catalog === 'industry' ? 'Technology industry jobs' : 'The job grid';
+    catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' : 'The job grid';
   byId('saved-count').textContent = String(activeSaved().length);
   byId('count').textContent = loading && !showingSaved ? '' : list.length ?
     `Showing ${start+1}–${Math.min(start+pageSize,list.length)} of ${list.length}` : '0 vacancies';
   const empty = byId('empty');
   empty.hidden = list.length > 0 || (loading && !showingSaved);
   empty.textContent = showingSaved ? (activeSaved().length ? 'No saved vacancies match these filters.' : 'Saved vacancies will appear here.') :
-    loading ? 'Loading vacancies from employers…' : failed ? 'Employer feeds are temporarily unavailable.' :
+    loading ? (catalog==='regional'?'Loading HeadHunter vacancies…':'Loading vacancies from employers…') : failed ? (catalog==='regional'?'HeadHunter is temporarily unavailable.':'Employer feeds are temporarily unavailable.') :
     jobs.length ? 'No vacancies match these filters.' : 'There are no verified vacancies available right now.';
   const pager = byId('pages');
   pager.hidden = pages < 2;
@@ -304,7 +357,7 @@ function tab(savedOnly:boolean) {
 async function load() {
   const version = ++loadVersion;
   loading = true;
-  byId('feed-status').textContent = 'Checking employer feeds';
+  byId('feed-status').textContent = catalog==='regional'?'Checking HeadHunter':'Checking employer feeds';
   failed = false;
   byId('retry').hidden = true;
   draw();
@@ -315,12 +368,12 @@ async function load() {
     for (const job of jobs) if (saved.has(job.id)) saved.set(job.id,job);
     updateFacets();
     const active = feed.sources.filter(source=>source.status === 'live' || source.status === 'cached').length;
-    byId('feed-status').textContent = `${jobs.length} vacancies · ${active} employer feeds`;
+    byId('feed-status').textContent = catalog==='regional' ? `${jobs.length} vacancies · HeadHunter` : `${jobs.length} vacancies · ${active} employer feeds`;
   } catch {
     if (version !== loadVersion) return;
     failed = true;
     byId('retry').hidden = false;
-    byId('feed-status').textContent = 'Employer feeds unavailable';
+    byId('feed-status').textContent = catalog==='regional'?'HeadHunter unavailable':'Employer feeds unavailable';
   } finally {
     if (version === loadVersion) { loading = false; draw(); }
   }
@@ -329,24 +382,25 @@ function updateCatalogHeading() {
   const regional = catalog === 'regional';
   const industry = catalog === 'industry';
   byId('catalog-hero').classList.toggle('hero-regional',regional);
-  byId('catalog-eyebrow').textContent = regional ? 'Careers in Central Asia' :
+  byId('catalog-eyebrow').textContent = regional ? 'HeadHunter vacancies' :
     industry ? 'Global technology industries' : 'Formula 1 & motorsport careers';
   byId('headline-prefix').textContent = 'WORK IN';
-  byId('headline-region').textContent = regional ? 'CENTRAL ASIA.' : industry ? 'TECH INDUSTRIES.' : 'MOTORSPORT.';
+  byId('headline-region').textContent = regional ? 'HEADHUNTER.' : industry ? 'TECH INDUSTRIES.' : 'MOTORSPORT.';
   byId('catalog-description').textContent = regional
-    ? 'Find direct openings at employers in Kyrgyzstan, Kazakhstan and Uzbekistan.'
+    ? 'Browse IT vacancies published on HeadHunter. Listings open directly on hh.kg or hh.ru.'
     : industry
     ? 'Explore IT careers across aerospace, infrastructure, manufacturing, science, space and emerging technology.'
     : 'Find open roles across racing teams, championships and the companies behind them.';
-  document.title = regional ? 'GRIDJOBS — Central Asia careers' :
-    industry ? 'GRIDJOBS — Technology industries' : 'GRIDJOBS — Motorsport careers';
+  document.title = regional ? 'GRIDJOBS — HeadHunter vacancies' :
+    industry ? 'GRIDJOBS — Global IT careers' : 'GRIDJOBS — Motorsport careers';
   byId('catalog-racing').setAttribute('aria-pressed',String(!regional && !industry));
   byId('catalog-regional').setAttribute('aria-pressed',String(regional));
   byId('catalog-industry').setAttribute('aria-pressed',String(industry));
 }
 
 function setTheme(theme:'light'|'dark') {
-  document.documentElement.dataset.theme = theme;
+  appearance={...appearance,theme};
+  saveSettings(appearance);
   const light = theme === 'light';
   byId('theme-toggle').setAttribute('aria-label',light ? 'Switch to dark theme' : 'Switch to light theme');
   byId('theme-toggle').title = light ? 'Switch to dark theme' : 'Switch to light theme';
@@ -354,21 +408,20 @@ function setTheme(theme:'light'|'dark') {
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 8.6 8.6 0 1 0 20.5 15.4Z"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
   byId<HTMLMetaElement>('theme-color').content = light ? '#f2f1ed' : '#101114';
-  try { localStorage.setItem('grid-theme',theme); } catch {}
 }
 
 function switchCatalog(next:Catalog, updateUrl = true) {
   if (catalog === next) return;
   catalog = next;
   jobs = feeds.get(next)?.data.jobs ?? [];
-  filters.reset();
+  HTMLFormElement.prototype.reset.call(filters);
   selectedCompanies.clear();
+  selectedSkills.clear();
   updateCompanySummary();
   if (updateUrl) {
     const url = new URL(document.URL);
     if (next === 'regional') url.searchParams.set('catalog','regional');
-    else if (next === 'industry') url.searchParams.set('catalog','industry');
-    else url.searchParams.delete('catalog');
+    else url.searchParams.set('catalog',next);
     document.defaultView?.history.pushState(null,'',url);
   }
   updateCatalogHeading();
@@ -386,7 +439,7 @@ for (const [id,scope] of [['catalog-racing','racing'],['catalog-regional','regio
 }
 document.defaultView?.addEventListener('popstate',()=>{
   const param = new URL(document.URL).searchParams.get('catalog');
-  switchCatalog(param === 'regional' ? 'regional' : param === 'industry' ? 'industry' : 'racing',false);
+  switchCatalog(param === 'regional' ? 'regional' : param === 'racing' ? 'racing' : 'industry',false);
 });
 filters.onsubmit = event => event.preventDefault();
 filters.oninput = () => { page=1; draw(); };
@@ -398,13 +451,15 @@ companySearch.oninput = () => {
     option.hidden = Boolean(term) && !option.dataset.company?.includes(term);
 };
 byId('reset').onclick = () => {
-  filters.reset(); selectedCompanies.clear(); updateFacets(); page=1; draw();
+  HTMLFormElement.prototype.reset.call(filters); selectedCompanies.clear(); selectedSkills.clear(); updateFacets(); page=1; draw();
 };
 byId('retry').onclick = load;
 byId('theme-toggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-let savedTheme:'light'|'dark' = 'dark';
-try { const stored = localStorage.getItem('grid-theme'); if (stored === 'light' || stored === 'dark') savedTheme = stored; } catch {}
-setTheme(savedTheme);
+applySettings(appearance);
+window.addEventListener('gridjobs:appearance',event=>{
+  const next=(event as CustomEvent<CustomizationSettings>).detail;
+  if(next){appearance=next;applySettings(appearance);draw();}
+});
 updateCatalogHeading();
 updateFacets();
 void load();

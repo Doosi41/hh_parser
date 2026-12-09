@@ -1,0 +1,54 @@
+name: Refresh GRIDJOBS catalog snapshot
+
+on:
+  schedule:
+    - cron: '25 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gridjobs-snapshot-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: grid-jobs/package-lock.json
+      - run: npm ci
+        working-directory: grid-jobs
+      - run: npm run refresh:snapshot
+        working-directory: grid-jobs
+      - name: Publish the verified snapshot to the data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp grid-jobs/data/catalog.snapshot.json "$RUNNER_TEMP/catalog.snapshot.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin gridjobs-data >/dev/null 2>&1; then
+            git fetch origin gridjobs-data
+            git checkout -B gridjobs-data origin/gridjobs-data
+          else
+            git checkout --orphan gridjobs-data
+            git rm -rf .
+          fi
+          mkdir -p grid-jobs/data
+          cp "$RUNNER_TEMP/catalog.snapshot.json" grid-jobs/data/catalog.snapshot.json
+          git add grid-jobs/data/catalog.snapshot.json
+          if git diff --cached --quiet; then
+            echo 'Snapshot is unchanged.'
+            exit 0
+          fi
+          git commit -m 'Update GRIDJOBS catalog snapshot'
+          git push origin gridjobs-data

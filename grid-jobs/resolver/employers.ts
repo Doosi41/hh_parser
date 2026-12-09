@@ -1,4 +1,4 @@
-import { applicationURL, candidateWorkEligibility, experienceRequirement, isTechJob, jobExperience, kyrgyzstanEligibility, reviewEligibility, type Job, type Feed } from '../types.ts';
+import { applicationURL, candidateWorkEligibility, experienceRequirement, extractSkills, isTechJob, jobExperience, kyrgyzstanEligibility, reviewEligibility, type Job, type Feed } from '../types.ts';
 import { atsCandidates, atsRef, type Candidate } from './ats.ts';
 import { headPublic } from './http.ts';
 import { parsedJobs, readAllowed, readATS } from './index.ts';
@@ -129,7 +129,7 @@ export const employers: Employer[] = [
 ];
 
 const bannedEmployers = [
-  'bakai bank','mbank','kaspi','kolesa kz','krisha kz','коммерческий банк',
+  'bakai bank','mbank','kaspi','kolesa','krisha','коммерческий банк',
   'банк компаньон','demirbank','banking','bank','banco','banque','banca','credit union','credit institution','microfinance',
   'mortgage','payday loan','lending','loan company','music','music streaming','record label','recording label','recording company','cinema','film studio','movie studio',
   'spotify','soundcloud','deezer','tidal','universal music','sony music','warner music','apple music',
@@ -143,16 +143,22 @@ export function isBlacklistedEmployer(value:string): boolean {
   return bannedEmployers.some(term => term.includes(' ') ? normalizedName.includes(term) : words.has(term));
 }
 
+export function isBlockedEmployer(employer:Employer):boolean {
+  let domain='';
+  try { domain=new URL(employer.careers).hostname; } catch {}
+  return [employer.name,...employer.aliases ?? [],domain].some(isBlacklistedEmployer);
+}
+
 const sameOrigin = (a:URL,b:URL) => a.origin === b.origin;
 const ttl = 15 * 60_000;
 const staleLimit = 60 * 60_000;
 const cache = new Map<string,{jobs:Job[]; collected:number; freshUntil:number; staleUntil:number}>();
 const retries = new Map<string,number>();
 const pending = new Map<string,Promise<EmployerFeed>>();
-type EmployerFeed = {jobs:Job[]; status:Feed['sources'][number]['status']; collected:number};
+type EmployerFeed = {jobs:Job[]; status:Feed['sources'][number]['status']; collected:number; reason?:string};
 
 async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal): Promise<Job | undefined> {
-  if (isBlacklistedEmployer(employer.name) || isBlacklistedEmployer(candidate.company) ||
+  if (isBlockedEmployer(employer) || isBlacklistedEmployer(candidate.company) ||
       /\b(?:casino|gambling|igaming|sportsbook|betting|bookmaker|record label|music streaming|film studio)\b/i.test(candidate.title)) return;
   const url = applicationURL('Employer',candidate.original);
   if (!url || url.pathname === '/') return;
@@ -198,13 +204,14 @@ async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal
   const locationEligibility = kyrgyzstanEligibility(location,candidate.description);
   const workEligibility = candidateWorkEligibility(candidate.description) === 'restricted' ? 'restricted' :
     locationEligibility === 'eligible' || candidateWorkEligibility(candidate.description) === 'eligible' ? 'eligible' : 'unknown';
-  if (workEligibility === 'restricted') return;
+  if (workEligibility === 'restricted' || locationEligibility === 'restricted') return;
   const date = Date.parse(candidate.date ?? '');
   return {
     id:`employer:${companyKey(employer.name)}:${ref?.id ?? url.pathname.replace(/\/$/,'')}`,
     source:'Employer', kyrgyzstan_eligibility:locationEligibility,candidate_work_eligibility:workEligibility,
     eligibility_review:reviewEligibility(candidate.description),
     experience_requirement:experienceRequirement({title:candidate.title,tags:candidate.tags ?? []},candidate.description),
+    skills_mentioned:extractSkills(candidate.title,candidate.tags ?? [],candidate.description),
     title:candidate.title, company:employer.name, location, tags:candidate.tags ?? [],
     salary:'', date:Number.isFinite(date) ? new Date(date).toISOString() : '', url:url.href, source_url:url.href,
     company_url:employer.careers, original_url:url.href, direct_apply_url:directApply,
@@ -226,9 +233,10 @@ export async function fetchEmployer(employer:Employer, includeAll = false): Prom
   const relevant = candidates.filter(row => (!employer.regions || employer.regions.some(country => row.location.includes(country))) &&
     (includeAll || isTechJob({title:row.title,tags:row.tags ?? []}))).sort((a,b) => priority(b)-priority(a));
   const jobs: Job[] = [];
-  for (let offset = 0; offset < Math.min(16,relevant.length) && !signal.aborted; offset+=4) {
-    const batch = await Promise.all(relevant.slice(offset,offset+4).map(row => verify(employer,row,signal)));
-    jobs.push(...batch.filter(job => job !== undefined));
+  for (const candidate of relevant.slice(0,16)) {
+    if (signal.aborted) break;
+    const job = await verify(employer,candidate,signal);
+    if (job) jobs.push(job);
   }
   if (!board && relevant.length && !jobs.length) throw new Error('Employer URLs could not be verified');
   return {jobs,status:'live',collected:candidates.length};
@@ -247,15 +255,17 @@ function collectEmployer(employer:Employer, includeAll:boolean): Promise<Employe
   const request = fetchEmployer(employer,includeAll).then(feed => {
     cache.set(key,{jobs:feed.jobs,collected:feed.collected,freshUntil:Date.now()+ttl,staleUntil:Date.now()+staleLimit});
     return feed;
-  }).catch(() => {
+  }).catch(error => {
     retries.set(key,Date.now()+60_000);
-    return fallback();
+    const stale = fallback();
+    const reason = error instanceof Error ? error.message.slice(0,180) : 'Source request failed';
+    return {...stale,reason};
   }).finally(() => pending.delete(key));
   pending.set(key,request);
   return request;
 }
 
-export async function collectEmployers(selected = employers, includeAll = false, concurrency = 8) {
+export async function collectEmployers(selected = employers, includeAll = false, concurrency = 3) {
   const output: Awaited<ReturnType<typeof collectEmployer>>[] = new Array(selected.length);
   let cursor = 0;
   const worker = async () => {

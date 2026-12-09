@@ -5,15 +5,17 @@
   "type": "module",
   "engines": {"node": ">=24"},
   "scripts": {
-    "build": "tsc --project tsconfig.json && tsc --project tsconfig.browser.json && cp index.html style.css public/hero.webp dist/ && cp -R public/team-icons dist/",
-    "start": "node --env-file-if-exists=.env local/server.ts",
-    "vercel-build": "esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs",
+    "build": "tsc --project tsconfig.json && tsc --project tsconfig.browser.json && cp index.html customize.html style.css public/hero.webp dist/ && cp -R public/team-icons dist/ && esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
+    "start": "node --env-file-if-exists=../.env --env-file-if-exists=.env local/server.ts",
+    "vercel-build": "esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
     "backfill": "node --env-file-if-exists=.env tools/backfill.ts",
-    "test": "node --test tests/*.test.ts",
+    "test": "tsc --project tsconfig.browser.json && node --test tests/*.test.ts",
     "test:live": "node --test tests/motorsport.live.ts",
     "test:industry": "node --test tests/industry.live.ts",
     "discover": "node tools/discover.ts",
-    "report": "node tools/catalog-report.ts"
+    "report": "node tools/catalog-report.ts",
+    "refresh:snapshot": "node tools/refresh-snapshot.ts",
+    "themes:check": "node tools/validate-themes.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

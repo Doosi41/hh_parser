@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Find verified IT vacancies across motorsport and civil technology industries worldwide.">
+<meta name="description" content="Find verified IT vacancies across global technology and civil technology industries worldwide.">
 <meta name="theme-color" content="#101015" id="theme-color">
-<title>GRIDJOBS — Motorsport & technology careers</title>
+<title>GRIDJOBS — Global IT careers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,16 +16,16 @@
 <header class="topbar">
   <div class="shell topbar-inner">
     <a class="brand" href="/" aria-label="GridJobs home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>GRID<span>JOBS</span></a>
-    <nav aria-label="Main navigation"><button id="all" type="button" aria-pressed="true">Vacancies</button><button id="saved" type="button" aria-pressed="false">Saved <span id="saved-count">0</span></button><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg></button></nav>
+    <nav aria-label="Main navigation"><button id="all" type="button" aria-pressed="true">Vacancies</button><button id="saved" type="button" aria-pressed="false">Saved <span id="saved-count">0</span></button><a class="nav-link" href="/customize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg><span>Customize</span></a><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg></button></nav>
   </div>
 </header>
 <main>
   <section class="hero" id="catalog-hero" aria-labelledby="headline">
     <div class="shell hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow" id="catalog-eyebrow">Formula 1 &amp; motorsport careers</p>
-        <h1 id="headline"><span id="headline-prefix">WORK IN</span><br><em id="headline-region">MOTORSPORT.</em></h1>
-        <p id="catalog-description">Find open roles across racing teams, championships and the companies behind them.</p>
+        <p class="eyebrow" id="catalog-eyebrow">Global technology careers</p>
+        <h1 id="headline"><span id="headline-prefix">WORK IN</span><br><em id="headline-region">TECH INDUSTRIES.</em></h1>
+        <p id="catalog-description">Explore verified IT openings across technology, science, infrastructure, transport and motorsport.</p>
         <a href="#vacancies" class="hero-action">Explore vacancies <span aria-hidden="true">↘</span></a>
       </div>
       <div class="hero-status" aria-live="polite"><span class="status-dot"></span><span id="feed-status">Checking employer feeds</span></div>
@@ -33,9 +33,9 @@
   </section>
   <section class="shell board" id="vacancies" aria-labelledby="board-title">
     <div class="catalog-tabs" role="group" aria-label="Job catalog">
-      <button id="catalog-racing" type="button" aria-pressed="true">Motorsport</button>
-      <button id="catalog-regional" type="button" aria-pressed="false">Central Asia</button>
-      <button id="catalog-industry" type="button" aria-pressed="false">Industries</button>
+      <button id="catalog-industry" type="button" aria-pressed="true">All industries</button>
+      <button id="catalog-racing" type="button" aria-pressed="false">Motorsport</button>
+      <button id="catalog-regional" type="button" aria-pressed="false">HH</button>
     </div>
     <div class="board-head">
       <h2 id="board-title" tabindex="-1">The job grid</h2>
@@ -57,11 +57,14 @@
             </div>
           </details>
         </div>
-        <label for="category"><span>Category</span><select id="category"></select></label>
+        <label for="category"><span id="category-label">Category</span><select id="category"></select></label>
         <label for="country"><span>Country</span><select id="country"></select></label>
         <label for="experience"><span>Experience</span><select id="experience"></select></label>
         <label for="work"><span>Work format</span><select id="work"></select></label>
         <label for="employment"><span>Employment type</span><select id="employment"></select></label>
+        <label for="visa"><span>Visa sponsorship</span><select id="visa"><option value="">Any visa status</option><option value="sponsorship_available">Available</option><option value="existing_authorization_required">Existing authorization required</option><option value="unknown">Unknown</option></select></label>
+        <label for="relocation"><span>Relocation</span><select id="relocation"><option value="">Any relocation status</option><option value="support_available">Support available</option><option value="unknown">Unknown</option></select></label>
+        <div class="skills-filter"><span class="field-label">Technology skills</span><details id="skills-filter"><summary id="skills-summary">Any skills</summary><div class="skills-popover"><label for="skill-mode">Match</label><select id="skill-mode"><option value="any">Any selected skill (OR)</option><option value="all">All selected skills (AND)</option></select><div id="skill-options" class="skill-options" role="group" aria-label="Technology skills"></div></div></details></div>
       </div>
       <div id="disciplines" class="disciplines" role="group" aria-label="Quick discipline filters"></div>
     </form>
@@ -73,7 +76,7 @@
 </main>
 <footer class="shell footer">
   <a class="footer-brand" href="/">GRIDJOBS</a>
-  <span>Independent motorsport & technology careers directory</span>
+  <span>Independent global IT careers directory</span>
   <a href="https://github.com/Doosi41/hh_parser" rel="noopener" target="_blank">GitHub ↗</a>
 </footer>
 <script type="module" src="/browser.js"></script>

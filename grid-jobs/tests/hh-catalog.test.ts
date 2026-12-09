@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { getRegionalFeed } from '../regional-feed.ts';
+
+test('HH tab publishes only real technical HH vacancy records and labels them source-only',async()=>{
+  let requested='';
+  const feed=await getRegionalFeed(async url=>{
+    requested=url;
+    return Response.json({items:[
+      {id:'12345',name:'Junior Software Developer',employer:{name:'Example Systems'},area:{name:'Bishkek'},alternate_url:'https://headhunter.kg/vacancy/12345',published_at:'2026-12-08T08:00:00+0600',employment:{id:'full',name:'Полная занятость'}},
+      {id:'23456',name:'Account Manager',employer:{name:'Example Systems'},area:{name:'Bishkek'},alternate_url:'https://headhunter.kg/vacancy/23456',published_at:'2026-12-08T08:00:00+0600'},
+      {id:'34567',name:'Backend Engineer',employer:{name:'Example Systems'},area:{name:'Bishkek'},alternate_url:'https://headhunter.kg/employer/42',published_at:'2026-12-08T08:00:00+0600'},
+    ]});
+  });
+  assert.match(requested,/^https:\/\/api\.hh\.ru\/vacancies\?/);
+  assert.equal(feed.jobs.length,1);
+  const [job]=feed.jobs;
+  assert.equal(job?.source,'HeadHunter');
+  assert.equal(job?.source_url,'https://headhunter.kg/vacancy/12345');
+  assert.equal(job?.resolution_status,'source_only');
+  assert.equal(job?.is_verified,false);
+  assert.equal(job?.original_url,null);
+  assert.equal(job?.direct_apply_url,null);
+  assert.equal(feed.sources.length,1);
+  assert.equal(feed.sources[0]?.name,'HeadHunter');
+});
+
+test('HH API errors yield an unavailable HH feed without falling back to other regional employers',async()=>{
+  const feed=await getRegionalFeed(async()=>new Response('{}',{status:403}));
+  assert.deepEqual(feed.jobs,[]);
+  assert.equal(feed.sources.length,1);
+  assert.equal(feed.sources[0]?.name,'HeadHunter');
+  assert.equal(feed.sources[0]?.status,'unavailable');
+});

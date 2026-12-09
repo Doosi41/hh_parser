@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101015" id="theme-color">
+<title>Customize GRIDJOBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="customize-page">
+<header class="topbar"><div class="shell topbar-inner">
+  <a class="brand" href="/" aria-label="GridJobs home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>GRID<span>JOBS</span></a>
+  <nav aria-label="Main navigation"><a class="nav-link" href="/">Vacancies</a><a class="nav-link active" href="/customize" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg>Customization</a></nav>
+</div></header>
+<main class="shell studio">
+  <div class="studio-heading"><div><p class="eyebrow">GRIDJOBS APPEARANCE</p><h1>MAKE IT <em>YOURS.</em></h1><p>Choose a visual system for your vacancy board. Changes preview instantly and stay on this device.</p></div><a class="back-link" href="/">← Back to vacancies</a></div>
+  <div class="studio-layout">
+    <section class="studio-controls" aria-labelledby="styles-title">
+      <div class="studio-section"><div class="section-title"><div><p class="eyebrow">01 / CARD SYSTEM</p><h2 id="styles-title">Card design</h2></div></div><div id="preset-list" class="preset-list" role="radiogroup" aria-label="Card design preset"></div></div>
+      <div class="studio-section"><p class="eyebrow">02 / APPEARANCE</p><h2>Interface settings</h2>
+        <div class="studio-fields">
+          <label>Theme<select id="theme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+          <label>Cards per row<select id="columns"><option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option></select></label>
+          <label>Card size <output id="card-scale-value"></output><input id="cardScale" type="range" min="0.85" max="1.15" step="0.05"></label>
+          <label>Text size <output id="text-scale-value"></output><input id="textScale" type="range" min="0.85" max="1.2" step="0.05"></label>
+          <label>Corner radius <output id="radius-value"></output><input id="radius" type="range" min="0" max="32" step="2"></label>
+          <label>Density<select id="density"><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="spacious">Spacious</option></select></label>
+        </div>
+      </div>
+      <div class="studio-section"><p class="eyebrow">03 / CARD CONTENT</p><h2>Display options</h2><div class="toggle-grid">
+        <label><input id="brandColors" type="checkbox"> Employer brand colors</label><label><input id="animations" type="checkbox"> Animations</label>
+        <label><input id="logos" type="checkbox"> Employer logos</label><label><input id="skills" type="checkbox"> Technology stack</label>
+        <label><input id="salary" type="checkbox"> Salary</label><label><input id="date" type="checkbox"> Publication date</label>
+      </div></div>
+      <div class="studio-actions"><button id="reset-settings" type="button" class="secondary">Reset to defaults</button><button id="export-settings" type="button" class="hero-action">Export settings ↓</button><label class="import-button secondary" for="import-settings">Import settings ↑</label><input id="import-settings" type="file" accept="application/json,.json" hidden></div>
+      <p id="studio-message" class="studio-message" role="status" aria-live="polite"></p>
+    </section>
+    <section class="preview-panel" aria-labelledby="preview-title"><div class="preview-header"><div><p class="eyebrow">LIVE PREVIEW</p><h2 id="preview-title">Your job grid</h2></div><span id="preview-preset-name" class="preview-preset-name"></span></div><div id="live-preview" class="results preview-grid" aria-live="polite"></div><p class="preview-note">Preview examples illustrate layout only. Real vacancies continue to load from the existing catalogue.</p></section>
+  </div>
+</main>
+<footer class="shell footer"><a class="footer-brand" href="/">GRIDJOBS</a><span>Independent global IT careers directory</span><a href="https://github.com/Doosi41/hh_parser" rel="noopener" target="_blank">GitHub ↗</a></footer>
+<script type="module" src="/customize.js"></script>
+</body></html>

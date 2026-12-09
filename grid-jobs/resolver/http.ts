@@ -4,10 +4,54 @@ import { isIP } from 'node:net';
 import { addAbortListener } from 'node:events';
 import ipaddr from 'ipaddr.js';
 
-const MAX_BYTES = 2_500_000;
+// Large public ATS boards can legitimately exceed 2.5 MB. Keep a finite cap while
+// allowing the complete JSON feed for employers with many open postings.
+const MAX_BYTES = 5_000_000;
 const agent = 'GridJobsResolver/1.0';
 const nextRequest = new Map<string,number>();
 const blockedUntil = new Map<string,number>();
+const MAX_CONCURRENT_REQUESTS = 3;
+let activeRequests = 0;
+const requestQueue: {resolve:(release:()=>void)=>void; reject:(reason:unknown)=>void; signal:AbortSignal; abort:()=>void}[] = [];
+
+function releaseRequest() {
+  activeRequests--;
+  while (requestQueue.length) {
+    const next = requestQueue.shift()!;
+    next.signal.removeEventListener('abort',next.abort);
+    if (next.signal.aborted) continue;
+    activeRequests++;
+    let released = false;
+    next.resolve(() => {
+      if (released) return;
+      released = true;
+      releaseRequest();
+    });
+    break;
+  }
+}
+
+async function acquireRequest(signal:AbortSignal):Promise<()=>void> {
+  signal.throwIfAborted();
+  if (activeRequests < MAX_CONCURRENT_REQUESTS) {
+    activeRequests++;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      releaseRequest();
+    };
+  }
+  return new Promise((resolve,reject) => {
+    const entry = {resolve,reject,signal,abort:() => {
+      const index = requestQueue.indexOf(entry);
+      if (index >= 0) requestQueue.splice(index,1);
+      reject(signal.reason);
+    }};
+    requestQueue.push(entry);
+    signal.addEventListener('abort',entry.abort,{once:true});
+  });
+}
 
 export function publicAddress(address: string): boolean {
   try {
@@ -39,7 +83,7 @@ export async function resolvePublicHost(hostname: string, dns = lookup) {
 }
 
 type Hop = { status: number; location?: string; type?: string; body: string };
-type Transport = (url: URL, signal: AbortSignal) => Promise<Hop>;
+type Transport = (url: URL, signal: AbortSignal, headers?:Record<string,string>) => Promise<Hop>;
 
 async function rateLimit(host: string, signal: AbortSignal) {
   const now = Date.now();
@@ -58,7 +102,7 @@ async function rateLimit(host: string, signal: AbortSignal) {
   signal.throwIfAborted();
 }
 
-async function fetchHop(url:URL,signal:AbortSignal,method = 'GET'): Promise<Hop> {
+async function fetchHop(url:URL,signal:AbortSignal,method = 'GET',headers:Record<string,string> = {}): Promise<Hop> {
   await rateLimit(url.hostname,signal);
   let subscription: ReturnType<typeof addAbortListener> | undefined;
   const abort = new Promise<never>((_resolve,reject) => {
@@ -71,7 +115,7 @@ async function fetchHop(url:URL,signal:AbortSignal,method = 'GET'): Promise<Hop>
     const req = request(url,{
       signal, agent:false, family:pinned.family, method,
       lookup: (_host,_opts,done) => done(null,pinned.address,pinned.family),
-      headers:{'User-Agent':agent, Accept:'text/html, application/json, application/xml, text/plain', 'Accept-Encoding':'identity'},
+      headers:{'User-Agent':agent, Accept:'text/html, application/json, application/xml, text/plain', 'Accept-Encoding':'identity',...headers},
     }, res => {
       const status = res.statusCode ?? 500;
       const { location, 'content-type':type, 'retry-after':retry } = res.headers;
@@ -100,14 +144,18 @@ async function fetchHop(url:URL,signal:AbortSignal,method = 'GET'): Promise<Hop>
 };
 
 export async function requestPublic(value: string, signal: AbortSignal,
-    redirectAllowed: (from:URL,to:URL) => boolean = () => true, transport: Transport = fetchHop) {
+    redirectAllowed: (from:URL,to:URL) => boolean = () => true, transport?: Transport,
+    headers:Record<string,string> = {}) {
   let url = publicURL(value);
   const visited = new Set<string>();
   for (let hop = 0; hop <= 4; hop++) {
     signal.throwIfAborted();
     if (visited.has(url.href)) throw new Error('Redirect loop');
     visited.add(url.href);
-    const result = await transport(url,signal);
+    const release = await acquireRequest(signal);
+    let result:Hop;
+    try { result = await (transport ?? ((target,abort,requestHeaders)=>fetchHop(target,abort,'GET',requestHeaders)))(url,signal,headers); }
+    finally { release(); }
     if ([301,302,303,307,308].includes(result.status) && result.location) {
       const next = publicURL(new URL(result.location,url).href);
       if (!redirectAllowed(url,next)) throw new Error('Redirect leaves the allowed site');
