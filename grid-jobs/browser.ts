@@ -400,6 +400,7 @@ function updateCatalogHeading() {
   const regional = catalog === 'regional';
   const industry = catalog === 'industry';
   byId('catalog-hero').classList.toggle('hero-regional',regional);
+  byId('catalog-hero').classList.toggle('hero-racing',!regional && !industry);
   byId('catalog-eyebrow').textContent = regional ? 'HeadHunter vacancies' :
     industry ? 'Global technology industries' : 'Formula 1 & motorsport careers';
   byId('headline-prefix').textContent = 'WORK IN';

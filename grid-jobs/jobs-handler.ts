@@ -13,7 +13,14 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
     let feed;
     let snapshotStatus:string|undefined;
     let snapshotGeneratedAt:string|undefined;
-    if (process.env.VERCEL || process.env.GRIDJOBS_LIVE_LOCAL !== '1') {
+    if (!process.env.VERCEL && catalog === 'regional' && (process.env.HH_ACCESS_TOKEN || (process.env.HH_CLIENT_ID && process.env.HH_CLIENT_SECRET))) {
+      feed=await getRegionalFeed();
+      if (!feed.jobs.length && feed.sources.every(source=>source.status==='unavailable')) {
+        const snapshot=await readBundledCatalogSnapshot();
+        const saved=snapshotFeed(snapshot,catalog);
+        if (saved.jobs.length) feed=saved;
+      }
+    } else if (process.env.VERCEL || process.env.GRIDJOBS_LIVE_LOCAL !== '1') {
       const snapshot=process.env.VERCEL ? await readCatalogSnapshot() : await readBundledCatalogSnapshot();
       feed=snapshotFeed(snapshot,catalog);
       snapshotGeneratedAt=snapshot.generated_at;

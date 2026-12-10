@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getRegionalFeed } from '../regional-feed.ts';
+import { listingURL } from '../types.ts';
+
+test('HeadHunter Kazakhstan vacancy links are accepted',()=>{
+  assert.equal(listingURL('HeadHunter','https://hh.kz/vacancy/12345')?.hostname,'hh.kz');
+});
 
 test('HH tab publishes only real technical HH vacancy records and labels them source-only',async()=>{
   let requested='';

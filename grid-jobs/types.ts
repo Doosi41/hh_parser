@@ -22,7 +22,7 @@ export function listingURL(source: JobSource, value: string): URL | null {
   try {
     const url = new URL(value, home);
     const host = (input: URL) => input.hostname.replace(/^www\./, '');
-    const allowed = source === 'HeadHunter' ? ['hh.ru','headhunter.kg','hh.kg'].includes(host(url)) : host(url) === host(home);
+    const allowed = source === 'HeadHunter' ? ['hh.ru','hh.kz','headhunter.kg','hh.kg'].includes(host(url)) : host(url) === host(home);
     return url.protocol === 'https:' && !url.username && !url.password && allowed
       ? url : null;
   } catch {
