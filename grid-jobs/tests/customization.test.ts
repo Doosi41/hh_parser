@@ -8,18 +8,26 @@ import {defaultSettings} from '../dist/customization/defaults.js';
 // @ts-expect-error generated browser module has no declaration file
 import {parseSettings,validateSettings} from '../dist/customization/validation.js';
 
-test('registers ten unique card presets',()=>{
-  assert.equal(themePresets.length,10);
-  assert.equal(new Set(themePresets.map((item: {id: string})=>item.id)).size,10);
+test('registers eleven unique card presets',()=>{
+  assert.equal(themePresets.length,11);
+  assert.equal(new Set(themePresets.map((item: {id: string})=>item.id)).size,11);
 });
 
 test('accepts and clamps a valid versioned appearance configuration',()=>{
   const result=validateSettings({...defaultSettings,columns:4,radius:80,cardScale:2,textScale:.5});
   assert.ok(result);
   assert.equal(result.columns,4);
+  assert.equal(result.pageSize,12);
   assert.equal(result.radius,32);
   assert.equal(result.cardScale,1.15);
   assert.equal(result.textScale,.85);
+});
+
+test('supports persisted page-size choices and defaults older settings to twelve',()=>{
+  assert.equal(validateSettings({...defaultSettings,pageSize:24})?.pageSize,24);
+  const {pageSize:_oldPageSize,...oldSettings}=defaultSettings;
+  assert.equal(validateSettings(oldSettings)?.pageSize,12);
+  assert.equal(validateSettings({...defaultSettings,pageSize:13}),null);
 });
 
 test('rejects unknown versions, presets, and executable fields',()=>{

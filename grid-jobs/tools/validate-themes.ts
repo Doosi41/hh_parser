@@ -11,6 +11,6 @@ for(const preset of themePresets){
   if(!preset.name.trim()||!preset.description.trim())errors.push(`Missing name or description: ${preset.id}`);
   if(preset.id!=='f1-broadcast'&&!css.includes(`data-card-style="${preset.id}"`))errors.push(`Missing card style CSS: ${preset.id}`);
 }
-if(themePresets.length!==10)errors.push(`Expected 10 built-in presets, found ${themePresets.length}`);
+if(themePresets.length!==11)errors.push(`Expected 11 built-in presets, found ${themePresets.length}`);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}
 else console.log(`Validated ${themePresets.length} GRIDJOBS card presets.`);

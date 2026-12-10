@@ -93,7 +93,7 @@ let loadVersion = 0;
 let failed = false;
 let loading = false;
 let page = 1;
-const pageSize = 12;
+let pageSize = appearance.pageSize;
 
 function persist() {
   try { localStorage.setItem('grid-saved',JSON.stringify([...saved.values()])); } catch {}
@@ -478,7 +478,7 @@ byId('theme-toggle').onclick = () => setTheme(document.documentElement.dataset.t
 applySettings(appearance);
 window.addEventListener('gridjobs:appearance',event=>{
   const next=(event as CustomEvent<CustomizationSettings>).detail;
-  if(next){appearance=next;applySettings(appearance);draw();}
+  if(next){appearance=next;pageSize=next.pageSize;page=1;applySettings(appearance);draw();}
 });
 updateCatalogHeading();
 updateFacets();

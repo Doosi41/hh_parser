@@ -21,7 +21,7 @@ function makePresetButtons(){
   }));
 }
 function reflectControls(){
-  for(const key of ['theme','columns','radius','cardScale','textScale','density'] as const){const input=document.querySelector<HTMLInputElement|HTMLSelectElement>(`#${key}`)!;input.value=String(settings[key]);}
+  for(const key of ['theme','columns','pageSize','radius','cardScale','textScale','density'] as const){const input=document.querySelector<HTMLInputElement|HTMLSelectElement>(`#${key}`)!;input.value=String(settings[key]);}
   for(const key of ['brandColors','animations','logos','skills','salary','date'] as const)document.querySelector<HTMLInputElement>(`#${key}`)!.checked=settings[key];
   document.querySelector<HTMLOutputElement>('#radius-value')!.textContent=`${settings.radius}px`;
   document.querySelector<HTMLOutputElement>('#card-scale-value')!.textContent=`${Math.round(settings.cardScale*100)}%`;
@@ -34,9 +34,9 @@ function render(){
 }
 function update(next:CustomizationSettings){settings=next;saveSettings(settings);render();message.textContent='Appearance saved on this device.';}
 makePresetButtons();render();
-for(const key of ['theme','columns','radius','cardScale','textScale','density'] as const){document.querySelector<HTMLInputElement|HTMLSelectElement>(`#${key}`)!.addEventListener('input',event=>{
+for(const key of ['theme','columns','pageSize','radius','cardScale','textScale','density'] as const){document.querySelector<HTMLInputElement|HTMLSelectElement>(`#${key}`)!.addEventListener('input',event=>{
   const value=(event.currentTarget as HTMLInputElement|HTMLSelectElement).value;
-  update({...settings,[key]:key==='columns'?Number(value):key==='radius'||key==='cardScale'||key==='textScale'?Number(value):value} as CustomizationSettings);
+  update({...settings,[key]:key==='columns'||key==='pageSize'||key==='radius'||key==='cardScale'||key==='textScale'?Number(value):value} as CustomizationSettings);
 });}
 for(const key of ['brandColors','animations','logos','skills','salary','date'] as const)document.querySelector<HTMLInputElement>(`#${key}`)!.onchange=event=>update({...settings,[key]:(event.currentTarget as HTMLInputElement).checked});
 document.querySelector<HTMLButtonElement>('#reset-settings')!.onclick=()=>{message.textContent='Default appearance restored.';update({...defaultSettings});};

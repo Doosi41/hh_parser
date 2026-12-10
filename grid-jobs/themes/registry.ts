@@ -9,13 +9,14 @@ export const themePresets = [
   {id:'engineering-terminal',name:'Engineering Terminal',description:'Monospaced technical labels and terminal framing.'},
   {id:'titanium',name:'Titanium',description:'Cool industrial surfaces and precise typography.'},
   {id:'grand-prix',name:'Grand Prix',description:'Sporting geometry and clipped color blocks.'},
+  {id:'global-grid',name:'Global Grid',description:'Warm off-white board, graphite cards, and a solid team-color action bar.'},
 ] as const;
 
 export type CardPreset = typeof themePresets[number]['id'];
 export type ThemeMode = 'light'|'dark'|'system';
 export type Density = 'compact'|'comfortable'|'spacious';
 export interface CustomizationSettings {
-  version:1; theme:ThemeMode; preset:CardPreset; columns:1|2|3|4; radius:number;
+  version:1; theme:ThemeMode; preset:CardPreset; columns:1|2|3|4; pageSize:6|9|12|18|24|36; radius:number;
   cardScale:number; textScale:number; density:Density; brandColors:boolean; animations:boolean;
   logos:boolean; skills:boolean; salary:boolean; date:boolean;
 }
