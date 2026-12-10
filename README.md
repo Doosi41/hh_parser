@@ -56,21 +56,19 @@ Live-проверки зависят от доступности внешних 
 
 ```text
 .
-├── main.py, hh_parser.py   # Python CLI-парсер HeadHunter и Remotive
-├── config.json             # запросы и фильтры Python-парсера
-├── requirements.txt
+├── main.js                 # JavaScript CLI для HeadHunter и Remotive
+├── hh_parser.py            # прежний самостоятельный Python-парсер
+├── config.json             # запросы и фильтры CLI
+├── requirements.txt        # зависимости прежнего Python-парсера
 └── grid-jobs/               # веб-каталог GRIDJOBS: frontend, API и сборщики
 ```
 
-## Python CLI-парсер HeadHunter
+## JavaScript CLI-парсер HeadHunter
 
 В корне также сохранён самостоятельный CLI-парсер вакансий. Он получает вакансии через API HeadHunter и умеет искать удалённые вакансии через Remotive.
 
 ```sh
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python main.py
+node main.js
 ```
 
 Перед первым запуском настройте `.env`: укажите контактную почту в `HH_USER_AGENT`, домен каталога в `HH_HOST` (например, `hh.kz` или `headhunter.kg`) и задайте **токен приложения** в `HH_ACCESS_TOKEN` либо пару `HH_CLIENT_ID` и `HH_CLIENT_SECRET`. `HH_ACCESS_TOKEN` — это OAuth access token из кабинета приложения, не ID пользователя, не ID приложения и не Client ID. Если сохранённый токен будет отвергнут, парсер один раз попробует получить новый через Client ID/Secret. Значения из окружения имеют приоритет над `.env`. Данные приложения и токен находятся в [кабинете разработчика hh.kz](https://dev.hh.kz/admin); документация — [API HeadHunter](https://api.hh.ru/openapi/redoc).
@@ -78,7 +76,7 @@ python main.py
 Для поиска без токена через публичный API Remotive:
 
 ```sh
-python main.py --source remotive
+node main.js --source remotive
 ```
 
 Параметры поисковых запросов и лимит вывода настраиваются в `config.json`. Для HeadHunter можно указать формат `REMOTE` или региональный код, например Бишкек — `"area": "2760"`. Ограничения доступности для удалённых вакансий Remotive отображаются самим источником.
@@ -87,7 +85,7 @@ python main.py --source remotive
 
 Мы не принимаем фиктивные вакансии и ссылки, обход ограничений источника или подмену ссылки на вакансию ссылкой на сайт компании. Для GRIDJOBS действуют ограничения по источникам и содержанию: см. [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Изменения GRIDJOBS вносятся в `grid-jobs/`; README веб-каталога находится в [grid-jobs/README.md](grid-jobs/README.md). Python-парсер остаётся отдельной частью репозитория.
+Изменения GRIDJOBS вносятся в `grid-jobs/`; README веб-каталога находится в [grid-jobs/README.md](grid-jobs/README.md). Для CLI нужен Node.js 24 или новее. Старый `hh_parser.py` остаётся отдельной частью репозитория.
 
 ## Лицензия
 
