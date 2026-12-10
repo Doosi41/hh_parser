@@ -1,4 +1,4 @@
-import { isTechJob, type Feed, type Job } from './types.ts';
+import { type Feed, type Job } from './types.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
 import { readRacingSource } from './resolver/racing.ts';
@@ -45,7 +45,7 @@ export function getFeed():Promise<Feed> {
     };
     await Promise.all(Array.from({length:Math.min(3,racingSources.length)},worker));
     const jobs = deduplicate(results.flatMap(source=>source.jobs).filter(job =>
-      isTechJob(job) && !isBlacklistedEmployer(job.company) &&
+      !isBlacklistedEmployer(job.company) &&
       job.kyrgyzstan_eligibility !== 'restricted' && job.candidate_work_eligibility !== 'restricted'));
     return {jobs,sources:results.map(({jobs:records,...source})=>({
       ...source,verified:records.length,published:jobs.filter(job=>job.company===source.name).length,

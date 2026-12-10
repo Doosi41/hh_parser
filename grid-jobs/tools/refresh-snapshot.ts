@@ -7,15 +7,15 @@ import { verifiedJobURL, listingURL, isTechJob, type Feed, type Job } from '../t
 import { isBlacklistedEmployer } from '../resolver/employers.ts';
 
 const output=resolve('data/catalog.snapshot.json');
-const isPublishable=(job:Job) => (verifiedJobURL(job) !== null ||
+const isPublishable=(job:Job, racing:boolean) => (verifiedJobURL(job) !== null ||
   job.catalog==='regional' && job.source==='HeadHunter' && job.resolution_status==='source_only' && job.is_verified===false &&
-  Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/))) && isTechJob(job) &&
+  Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/))) && (racing || isTechJob(job)) &&
   !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' &&
   job.candidate_work_eligibility!=='restricted';
-const compact=(feed:Feed):Feed=>({...feed,jobs:feed.jobs.filter(isPublishable)});
+const compact=(feed:Feed,racing=false):Feed=>({...feed,jobs:feed.jobs.filter(job=>isPublishable(job,racing))});
 
 // Sequential catalog collection shares process cache and the global three-request limiter.
-const catalogs={industry:compact(await getIndustryFeed()),regional:compact(await getRegionalFeed()),racing:compact(await getFeed())};
+const catalogs={industry:compact(await getIndustryFeed()),regional:compact(await getRegionalFeed()),racing:compact(await getFeed(),true)};
 const connected=Object.values(catalogs).flatMap(feed=>feed.sources).filter(source=>source.status==='live'||source.status==='cached').length;
 const totalJobs=Object.values(catalogs).reduce((sum,feed)=>sum+feed.jobs.length,0);
 if (!connected || !totalJobs) throw new Error('Refresh did not produce a connected source and real publishable jobs; previous snapshot retained.');

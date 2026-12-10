@@ -33,7 +33,7 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
     const hasAllowedListing=(job:import('./types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
       job.resolution_status==='source_only' && job.is_verified===false && job.original_url===null && job.direct_apply_url===null &&
       Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/));
-    res.end(JSON.stringify({...feed,...(snapshotStatus ? {snapshot_status:snapshotStatus,snapshot_generated_at:snapshotGeneratedAt} : {}),jobs:feed.jobs.filter(job=>(verifiedJobURL(job) || hasAllowedListing(job)) && isTechJob(job) &&
+    res.end(JSON.stringify({...feed,...(snapshotStatus ? {snapshot_status:snapshotStatus,snapshot_generated_at:snapshotGeneratedAt} : {}),jobs:feed.jobs.filter(job=>(verifiedJobURL(job) || hasAllowedListing(job)) && (catalog==='racing' || isTechJob(job)) &&
       !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted')}));
   } catch (error) {
     console.error('Grid Jobs feed failed',error instanceof Error ? error.name : 'Unknown error');
