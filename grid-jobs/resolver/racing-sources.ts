@@ -6,6 +6,7 @@ export interface RacingSource {
   board?:string;
   seedPostings?:string[];
   oracle?:string;
+  redBullIT?:boolean;
   personio?:string[];
   hosts?:string[];
   posting?:RegExp;
@@ -13,6 +14,11 @@ export interface RacingSource {
   scope?:RegExp;
   reason?:string;
 }
+
+export const redBullITSource:RacingSource = {
+  name:'Red Bull', careers:'https://jobs.redbull.com/en/results?locations=&functions=4', provider:'Red Bull Jobs',
+  redBullIT:true, hosts:['jobs.redbull.com'], posting:/^\/en\/[a-z0-9-]+-ref[a-z0-9]+\/?$/i,
+};
 
 export const racingSources:RacingSource[] = [
   {name:'Formula 1',careers:'https://corp.formula1.com/careers-at-formula-1/all-jobs/',provider:'Workday',

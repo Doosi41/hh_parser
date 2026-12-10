@@ -4,6 +4,8 @@ import { deduplicate } from './resolver/dedupe.ts';
 import { isTechJob, jobCountries, type Feed, type Job } from './types.ts';
 import { racingEmployment, racingWork } from './motorsport.ts';
 import { getFeed as getMotorsportFeed } from './job-feed.ts';
+import { readRacingSource } from './resolver/racing.ts';
+import { redBullITSource } from './resolver/racing-sources.ts';
 
 const industryEmployers = employers.filter((employer:Employer) => !isBlockedEmployer(employer));
 
@@ -48,6 +50,8 @@ export function jobIndustries(job:Job, employer:Employer) {
 
 export async function getIndustryFeed(): Promise<Feed> {
   const results = await collectEmployers(industryEmployers,false,3);
+  let redBull:Awaited<ReturnType<typeof readRacingSource>>|undefined;
+  try { redBull = await readRacingSource(redBullITSource,AbortSignal.timeout(17_000)); } catch { /* source unavailable */ }
   const motorsportFeed = await getMotorsportFeed();
   const employerJobs = results.flatMap(({jobs,employer})=>jobs
     .filter(job => !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted')
@@ -66,7 +70,9 @@ export async function getIndustryFeed(): Promise<Feed> {
       ...job.motorsport!,
       categories:[...new Set([...(job.motorsport?.categories ?? []),'Motorsport','Sports Technology'])],
     }}));
-  const jobs = deduplicate([...employerJobs,...motorsportJobs]);
+  const redBullJobs = (redBull?.jobs ?? []).filter(job=>isTechJob(job) && !isBlacklistedEmployer(job.company))
+    .map((job):Job=>({...job,catalog:'industry',motorsport:{...job.motorsport!,categories:['Technology',...job.motorsport!.categories]}}));
+  const jobs = deduplicate([...employerJobs,...motorsportJobs,...redBullJobs]);
   const industries: Record<string,number> = {};
   for (const job of jobs) for (const category of job.motorsport?.categories ?? []) {
     industries[category] = (industries[category] ?? 0) + 1;
@@ -82,5 +88,5 @@ export async function getIndustryFeed(): Promise<Feed> {
     ...source,industries:['Motorsport','Sports Technology'],
     published:jobs.filter(job=>job.company===source.name).length,
   }));
-  return {jobs,industries,sources:[...employerSources,...racingSources]};
+  return {jobs,industries,sources:[...employerSources,...racingSources,{name:redBullITSource.name,careers:redBullITSource.careers,provider:redBullITSource.provider,status:redBull?'live':'unavailable',collected:redBull?.collected ?? 0,verified:redBull?.jobs.length ?? 0,published:redBullJobs.length,industries:['Technology']}]};
 }

@@ -212,6 +212,18 @@ export async function readRacingSource(source:RacingSource, signal:AbortSignal) 
   let candidates:Listing[];
   if (source.personio) candidates = await parsePersonio(source,signal);
   else if (source.oracle) candidates = await parseOracle(source,signal);
+  else if (source.redBullIT) {
+    const endpoint = 'https://jobs.redbull.com/api/search?functions=4&pageSize=100&locale=en&country=US';
+    const response = record(JSON.parse((await readAllowed(endpoint,signal)).body));
+    if (!Array.isArray(response.jobs)) throw new Error('Invalid Red Bull Jobs response');
+    candidates = response.jobs.flatMap(item => {
+      const row = record(item), slug = text(row.slug), location = record(row.location);
+      if (!/^[a-z0-9-]+-ref[a-z0-9]+$/i.test(slug) || !text(row.title)) return [];
+      return [{url:new URL('/en/'+slug,source.careers).href,title:text(row.title),
+        location:[text(location.city),text(location.state),text(location.country)].filter(Boolean).join(', '),
+        department:text(record(row.function).name),employment:[text(row.employmentType)]}];
+    });
+  }
   else {
     const indexes = await Promise.allSettled((source.indexes ?? [source.careers]).map(async value => {
       const response = await readAllowed(value,signal);
