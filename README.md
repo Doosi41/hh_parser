@@ -6,6 +6,16 @@ GRIDJOBS собирает реальные вакансии гоночных к�
 
 [Открыть GRIDJOBS](https://workparser.vercel.app/) · [Как внести вклад](CONTRIBUTING.md) · [Лицензия MIT](LICENSE)
 
+## Команды Motorsport
+
+| Red Bull Racing | Scuderia Ferrari |
+| --- | --- |
+| ![Болид Red Bull Racing на трассе](grid-jobs/public/team-photos/red-bull.jpg) | ![Красный болид Ferrari](grid-jobs/public/team-photos/ferrari.jpg) |
+| **Mercedes-AMG F1** | **Aston Martin F1** |
+| ![Кузов болида Mercedes-AMG](grid-jobs/public/team-photos/mercedes.jpg) | ![Колесо и кузов болида Aston Martin](grid-jobs/public/team-photos/aston-martin.jpg) |
+
+[Вакансии команд](https://workparser.vercel.app/?catalog=racing#vacancies) · [Авторы фотографий](grid-jobs/public/team-photos/CREDITS.md)
+
 <img src="docs/readme/overview.svg" alt="The grid — возможности" width="100%">
 
 ## Возможности
