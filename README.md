@@ -1,19 +1,25 @@
-# GRIDJOBS
+<a href="https://workparser.vercel.app/"><img src="docs/readme/hero.svg" alt="GRIDJOBS — Motorsport, Technology and HeadHunter careers" width="100%"></a>
 
 **Открытый каталог вакансий в автоспорте и гражданских технологических отраслях.**
 
-GRIDJOBS собирает реальные вакансии гоночных команд, работодателей Центральной Азии и международных технологических компаний. Карточки ведут на страницу конкретной вакансии у работодателя или в его систему найма.
+GRIDJOBS собирает реальные вакансии гоночных команд, работодателей Центральной Азии и международных технологических компаний. Вакансии работодателей ведут на их карьерные страницы или в системы найма; вакансии вкладки HH открываются на HeadHunter.
 
 [Открыть GRIDJOBS](https://workparser.vercel.app/) · [Как внести вклад](CONTRIBUTING.md) · [Лицензия MIT](LICENSE)
 
+<img src="docs/readme/overview.svg" alt="The grid — возможности" width="100%">
+
 ## Возможности
 
-- Каталоги Motorsport, Central Asia и Industries.
+- Каталоги Motorsport, HH и All industries.
 - Поиск и фильтры по работодателю, категории, стране, опыту и формату работы.
 - Избранные вакансии сохраняются в браузере.
 - Источники включают публичные ATS API и официальные карьерные страницы.
 - Ссылки на главную страницу компании не выдаются за прямые ссылки на вакансию.
 - Неизвестные требования к гражданству, разрешению на работу, визе или релокации обозначаются как `Unknown`.
+
+<br>
+
+<img src="docs/readme/start.svg" alt="Get started — запуск и API" width="100%">
 
 ## GRIDJOBS: локальный запуск
 
@@ -35,8 +41,8 @@ PORT=4189 npm start
 | Каталог | Endpoint |
 | --- | --- |
 | Motorsport | `/api/jobs` |
-| Central Asia | `/api/jobs?catalog=regional` |
-| Industries | `/api/jobs?catalog=industry` |
+| HH | `/api/jobs?catalog=regional` |
+| All industries | `/api/jobs?catalog=industry` |
 
 ### Команды разработки
 
@@ -63,6 +69,10 @@ Live-проверки зависят от доступности внешних 
 └── grid-jobs/               # веб-каталог GRIDJOBS: frontend, API и сборщики
 ```
 
+<br>
+
+<img src="docs/readme/cli.svg" alt="Command line — HeadHunter и Remotive" width="100%">
+
 ## JavaScript CLI-парсер HeadHunter
 
 В корне также сохранён самостоятельный CLI-парсер вакансий. Он получает вакансии через API HeadHunter и умеет искать удалённые вакансии через Remotive.
@@ -80,6 +90,10 @@ node main.js --source remotive
 ```
 
 Для HeadHunter CLI получает роли из категории «Информационные технологии» в справочнике HH и ищет вакансии по каждой роли без ограничения по опыту и ключевым словам. Регион выбирается через `HH_HOST`; чтобы ограничить поиск конкретным регионом, задайте `HH_AREA` в `.env` (например, `2760` для Бишкека). API HH возвращает не более 2000 результатов на один запрос по роли; если результатов больше, CLI сообщит об этом. `title_queries`, `filters.period` и `limit` в `config.json` используются для Remotive. Географические ограничения удалённых вакансий указывает источник.
+
+<br>
+
+<img src="docs/readme/contribute.svg" alt="Open source — вклад в проект" width="100%">
 
 ## Источники и вклад в проект
 
