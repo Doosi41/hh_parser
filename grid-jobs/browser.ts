@@ -205,6 +205,20 @@ function jobLevels(job:Job) {
 function card(job:Job, url:URL) {
   const article = element('article','','card');
   article.dataset.cardStyle=appearance.preset;
+  const teamPhotos:Record<string,string> = {
+    'Red Bull Racing':'red-bull.jpg', 'Scuderia Ferrari':'ferrari.jpg',
+    'Mercedes-AMG F1':'mercedes.jpg', 'Aston Martin F1':'aston-martin.jpg',
+  };
+  const teamPhoto = teamPhotos[job.company];
+  if (catalog === 'racing' && teamPhoto) {
+    const photo = element('img','','team-photo');
+    photo.src = '/team-photos/'+teamPhoto;
+    photo.alt = '';
+    photo.loading = 'lazy';
+    photo.decoding = 'async';
+    photo.addEventListener('error',()=>photo.remove(),{once:true});
+    article.append(photo);
+  }
   const brandColors:Record<string,string> = {
     'Scuderia Ferrari':'#e4002b','Ferrari':'#e4002b','Canonical':'#f04e23','The Qt Group':'#41cd52','Qt Group':'#41cd52',
     'Red Bull Racing':'#3674b8','Racing Bulls':'#3674b8','Williams Racing':'#00a0e4','Mercedes-AMG F1':'#00a19b',

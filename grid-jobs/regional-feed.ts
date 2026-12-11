@@ -19,7 +19,7 @@ function categories(job:Job) {
 }
 
 export async function getRegionalFeed(download?: (url:string,headers?:Record<string,string>)=>Promise<Response>):Promise<Feed> {
-  const controller=AbortSignal.timeout(12_000);
+  const controller=AbortSignal.timeout(30_000);
   try {
     const request=download ?? (async (value:string,headers:Record<string,string>={})=>{
       const url=new URL(value);

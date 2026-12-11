@@ -143,19 +143,30 @@ const hh: Load = async download => {
   };
   let token = await hhAccessToken(host);
   if (token) headers.Authorization = 'Bearer ' + token;
+  const fetchPage = async (page:number) => {
+    query.set('page',String(page));
+    return download('https://api.hh.ru/vacancies?'+query, headers);
+  };
   let response:Response;
-  try { response=await download('https://api.hh.ru/vacancies?'+query, headers); }
+  try { response=await fetchPage(0); }
   catch (error) {
     const hasCredentials=Boolean(process.env.HH_CLIENT_ID?.trim() && process.env.HH_CLIENT_SECRET?.trim());
     if (!hasCredentials || !token || !/HTTP (?:401|403)\b/.test(error instanceof Error ? error.message : '')) throw error;
     token=await hhAccessToken(host,true);
     if (!token) throw error;
     headers.Authorization='Bearer '+token;
-    response=await download('https://api.hh.ru/vacancies?'+query,headers);
+    response=await fetchPage(0);
   }
   const data = await response.json();
   if (!Array.isArray(data.items)) throw new Error('Invalid HeadHunter jobs feed');
   const items=rows(data.items);
+  const pages=Math.min(typeof data.pages==='number'?data.pages:1,20);
+  for(let page=1;page<pages;page++) {
+    const next=await (await fetchPage(page)).json();
+    if(!Array.isArray(next.items)) throw new Error('Invalid HeadHunter jobs feed');
+    items.push(...rows(next.items));
+    if(!next.items.length) break;
+  }
   const candidates=items.filter(row => isTechJob({title:text(row.name),tags:[]}));
   const preferred=candidates.slice(hhOffset,hhOffset+4);
   hhOffset = hhOffset+4 >= candidates.length ? 0 : hhOffset+4;
@@ -175,7 +186,7 @@ const hh: Load = async download => {
     const employment = rows(row.employment_form)[0] ?? rows(row.employment)[0];
     return {
       ...(details.get(text(row.id)) ?? cachedHHHints(text(row.id),text(rows(row.employer)[0]?.id))), id:row.id, title:row.name, company:rows(row.employer)[0]?.name, date:row.published_at,
-      url:row.alternate_url, location:localLocation(city,region === 'ru' ? 'Russia' : 'Kyrgyzstan'),
+      url:row.alternate_url, location:localLocation(city,host === 'headhunter.kg' || host === 'hh.kg' ? 'Kyrgyzstan' : ''),
       salary:salary(pay?.from,pay?.to,pay?.currency),
       tags:employment?.id === 'probation' ? ['Internship'] : [],
     };

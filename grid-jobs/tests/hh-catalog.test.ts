@@ -37,3 +37,14 @@ test('HH API errors yield an unavailable HH feed without falling back to other r
   assert.equal(feed.sources[0]?.name,'HeadHunter');
   assert.equal(feed.sources[0]?.status,'unavailable');
 });
+
+test('HH feed reads subsequent pages',async()=>{
+  const pages:number[]=[];
+  const feed=await getRegionalFeed(async url=>{
+    const page=Number(new URL(url).searchParams.get('page'));
+    pages.push(page);
+    return Response.json({pages:2,items:[{id:page?'222':'111',name:'Software Developer',employer:{name:'Example Systems'},area:{name:'Almaty'},alternate_url:`https://hh.kz/vacancy/${page?'222':'111'}`} ]});
+  });
+  assert.deepEqual(pages,[0,1]);
+  assert.equal(feed.jobs.length,2);
+});

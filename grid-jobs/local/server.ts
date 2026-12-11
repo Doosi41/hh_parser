@@ -23,6 +23,10 @@ for (const icon of Object.values(racingTeamIcons)) {
   files.set('/team-icons/'+icon,['dist/team-icons/'+icon,icon.endsWith('.png') ? 'image/png' : 'image/x-icon']);
 }
 
+for (const photo of ['red-bull.jpg','ferrari.jpg','mercedes.jpg','aston-martin.jpg']) {
+  files.set('/team-photos/'+photo,['dist/team-photos/'+photo,'image/jpeg']);
+}
+
 createServer(async (req,res) => {
   const path = (req.url ?? '/').split('?')[0];
   if (path === '/api/jobs') {
