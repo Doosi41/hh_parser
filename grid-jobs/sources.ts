@@ -24,7 +24,8 @@ type Listing = {
   salary?: string;
 };
 type Download = (url: string, headers?: Record<string,string>) => Promise<Response>;
-type Load = (download: Download) => Promise<Listing[]>;
+type HHOptions = { onPartial: (loaded: number, total: number) => void };
+type Load = (download: Download, regional?: HHOptions) => Promise<Listing[]>;
 
 let hhTokenCache:{value:string;expires:number;host:string}|undefined;
 async function hhAccessToken(host:string,forceCredentials=false):Promise<string|undefined> {
@@ -124,7 +125,7 @@ function localLocation(city: unknown, country: unknown) {
 
 let hhOffset = 0;
 
-const hh: Load = async download => {
+const hh: Load = async (download, regional) => {
   const configuredHost=(process.env.HH_HOST || '').trim().toLowerCase();
   const region = process.env.HH_REGION === 'ru' ? 'ru' : 'kg';
   const host=configuredHost || (region === 'ru' ? 'hh.ru' : 'headhunter.kg');
@@ -145,7 +146,9 @@ const hh: Load = async download => {
   if (token) headers.Authorization = 'Bearer ' + token;
   const fetchPage = async (page:number) => {
     query.set('page',String(page));
-    return download('https://api.hh.ru/vacancies?'+query, headers);
+    const result = await download('https://api.hh.ru/vacancies?'+query, headers);
+    if (!result.ok) throw new Error(`HeadHunter API returned HTTP ${result.status}`);
+    return result;
   };
   let response:Response;
   try { response=await fetchPage(0); }
@@ -162,16 +165,22 @@ const hh: Load = async download => {
   const items=rows(data.items);
   const pages=Math.min(typeof data.pages==='number'?data.pages:1,20);
   for(let page=1;page<pages;page++) {
-    const next=await (await fetchPage(page)).json();
-    if(!Array.isArray(next.items)) throw new Error('Invalid HeadHunter jobs feed');
-    items.push(...rows(next.items));
-    if(!next.items.length) break;
+    try {
+      const next=await (await fetchPage(page)).json();
+      if(!Array.isArray(next.items)) throw new Error('Invalid HeadHunter jobs feed');
+      items.push(...rows(next.items));
+      if(!next.items.length) break;
+    } catch (error) {
+      if (!regional || !items.length) throw error;
+      regional.onPartial(page, pages);
+      break;
+    }
   }
   const candidates=items.filter(row => isTechJob({title:text(row.name),tags:[]}));
   const preferred=candidates.slice(hhOffset,hhOffset+4);
   hhOffset = hhOffset+4 >= candidates.length ? 0 : hhOffset+4;
   const details = new Map<string,HHHints>();
-  if (token) {
+  if (token && !regional) {
     // Reuse the same authenticated client and nine-second budget as the list request.
     for (const row of preferred) {
       const id=text(row.id);
@@ -283,9 +292,9 @@ const adapters: Record<Exclude<Source,ResearchSource>,Load> = {
   },
 };
 
-export async function loadSource(source: Source, download: Download): Promise<ResolverInput[]> {
+export async function loadSource(source: Source, download: Download, regional?: HHOptions): Promise<ResolverInput[]> {
   if (isResearchSource(source)) return [];
-  const listings = await adapters[source](download);
+  const listings = await adapters[source](download, regional);
   return listings.flatMap(listing => {
     const title = text(listing.title);
     const url = listingURL(source,text(listing.url));

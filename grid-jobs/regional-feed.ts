@@ -19,7 +19,7 @@ function categories(job:Job) {
 }
 
 export async function getRegionalFeed(download?: (url:string,headers?:Record<string,string>)=>Promise<Response>):Promise<Feed> {
-  const controller=AbortSignal.timeout(30_000);
+  const controller=AbortSignal.timeout(20_000);
   try {
     const request=download ?? (async (value:string,headers:Record<string,string>={})=>{
       const url=new URL(value);
@@ -28,7 +28,10 @@ export async function getRegionalFeed(download?: (url:string,headers?:Record<str
       if(response.status!==200) throw new Error(`HeadHunter API returned HTTP ${response.status}`);
       return new Response(response.body,{status:200,headers:{'content-type':response.type ?? 'application/json'}});
     });
-    const records=await loadSource('HeadHunter',request);
+    let reason = 'HeadHunter vacancy listings';
+    const records=await loadSource('HeadHunter',request,{
+      onPartial(loaded,total) { reason = `Loaded ${loaded} of ${total} HeadHunter result pages`; },
+    });
     const jobs=deduplicate(records.flatMap(record=>{
       const listing=listingURL('HeadHunter',record.url);
       const job:Job={...record,source:'HeadHunter',catalog:'regional',url:listing?.href ?? record.url,
@@ -39,7 +42,7 @@ export async function getRegionalFeed(download?: (url:string,headers?:Record<str
       return listing && /^\/vacancy\/\d+\/?$/.test(listing.pathname) && isTechJob(job) && !isBlacklistedEmployer(job.company) ? [job] : [];
     }));
     return {jobs,sources:[{name:'HeadHunter',careers:'https://headhunter.kg/',provider:'HeadHunter public API',status:'live',collected:records.length,verified:0,published:jobs.length,
-      reason:'Links are verified HeadHunter vacancy listings; employer-direct URLs are not inferred.'}]};
+      reason}]};
   } catch(error) {
     return {jobs:[],sources:[{name:'HeadHunter',careers:'https://headhunter.kg/',provider:'HeadHunter public API',status:'unavailable',collected:0,verified:0,published:0,
       reason:error instanceof Error?error.message:'HeadHunter feed unavailable'}]};

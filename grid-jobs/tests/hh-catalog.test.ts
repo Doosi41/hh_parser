@@ -48,3 +48,12 @@ test('HH feed reads subsequent pages',async()=>{
   assert.deepEqual(pages,[0,1]);
   assert.equal(feed.jobs.length,2);
 });
+
+test('HH keeps published jobs when a later page is rate limited',async()=>{
+  const feed=await getRegionalFeed(async url=>{
+    if(new URL(url).searchParams.get('page')==='1') return new Response(null,{status:429});
+    return Response.json({pages:2,items:[{id:'111',name:'Software Developer',employer:{name:'Example Systems'},alternate_url:'https://hh.kz/vacancy/111'}]});
+  });
+  assert.equal(feed.jobs.length,1);
+  assert.equal(feed.sources[0]?.reason,'Loaded 1 of 2 HeadHunter result pages');
+});

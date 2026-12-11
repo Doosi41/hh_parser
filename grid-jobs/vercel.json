@@ -6,6 +6,6 @@
   "outputDirectory": "dist",
   "rewrites": [{ "source": "/customize", "destination": "/customize.html" }],
   "functions": {
-    "api/jobs.mjs": { "maxDuration": 10 }
+    "api/jobs.mjs": { "maxDuration": 60 }
   }
 }

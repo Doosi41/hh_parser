@@ -79,7 +79,7 @@ function requestFeed(scope:Catalog):Promise<Feed> {
   if (pending) return pending;
   const catalogURL = scope === 'regional' ? '/api/jobs?catalog=regional' :
     scope === 'industry' ? '/api/jobs?catalog=industry' : '/api/jobs';
-  const request = fetch(catalogURL,{signal:AbortSignal.timeout(28_000)})
+  const request = fetch(catalogURL,{signal:AbortSignal.timeout(scope === 'regional' ? 50_000 : 28_000)})
     .then(async response=>{
       if (!response.ok) throw new Error('Feed unavailable');
       const data = await response.json() as Feed;

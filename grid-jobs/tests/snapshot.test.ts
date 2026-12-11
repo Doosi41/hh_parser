@@ -52,11 +52,36 @@ test('local API serves the bundled HH catalog without falling back to other regi
     assert.equal(result.status,503);
     assert.deepEqual(result.body.jobs,[]);
     assert.equal((result.body.sources as {name:string}[])[0]?.name,'HeadHunter');
-    assert.equal(result.body.snapshot_status,'fresh');
+    const age=Date.now()-Date.parse(String(result.body.snapshot_generated_at));
+    assert.equal(result.body.snapshot_status,age<=30*60*60_000?'fresh':'stale');
     assert.equal(requests,0);
   } finally {
     globalThis.fetch=oldFetch;
     if(oldVercel===undefined) delete process.env.VERCEL; else process.env.VERCEL=oldVercel;
     if(oldLive===undefined) delete process.env.GRIDJOBS_LIVE_LOCAL; else process.env.GRIDJOBS_LIVE_LOCAL=oldLive;
   }
+});
+
+test('authenticated Vercel HH route attempts OAuth and reports the upstream error when the snapshot has no backup',async t=>{
+  const previous={...process.env};
+  process.env.VERCEL='1';
+  delete process.env.HH_ACCESS_TOKEN;
+  process.env.HH_CLIENT_ID='test-client';
+  process.env.HH_CLIENT_SECRET='test-secret';
+  t.after(()=>{process.env=previous;});
+  let oauthRequests=0;
+  t.mock.method(globalThis,'fetch',async (input:string)=>{
+    if(new URL(input).origin==='https://api.hh.ru') {
+      oauthRequests++;
+      return new Response(null,{status:401});
+    }
+    return new Response(null,{status:404});
+  });
+  let status=0;
+  let payload='';
+  const res={writeHead(code:number){status=code;},end(body:string){payload=body;}} as unknown as ServerResponse;
+  await jobsHandler({url:'/api/jobs?catalog=regional'} as IncomingMessage,res);
+  assert.equal(oauthRequests,1);
+  assert.equal(status,503);
+  assert.match(JSON.parse(payload).sources[0].reason,/token endpoint returned HTTP 401/);
 });

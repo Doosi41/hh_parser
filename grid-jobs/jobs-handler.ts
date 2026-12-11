@@ -13,21 +13,26 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
     let feed;
     let snapshotStatus:string|undefined;
     let snapshotGeneratedAt:string|undefined;
-    if (!process.env.VERCEL && catalog === 'regional' && (process.env.HH_ACCESS_TOKEN || (process.env.HH_CLIENT_ID && process.env.HH_CLIENT_SECRET))) {
-      feed=await getRegionalFeed();
-      if (!feed.jobs.length && feed.sources.every(source=>source.status==='unavailable')) {
-        const snapshot=await readBundledCatalogSnapshot();
-        const saved=snapshotFeed(snapshot,catalog);
-        if (saved.jobs.length) feed=saved;
+    const hasHHCredentials = Boolean(process.env.HH_ACCESS_TOKEN?.trim() ||
+      (process.env.HH_CLIENT_ID?.trim() && process.env.HH_CLIENT_SECRET?.trim()));
+    const authenticatedHH = catalog === 'regional' && hasHHCredentials;
+    const snapshotMode = process.env.VERCEL || process.env.GRIDJOBS_LIVE_LOCAL !== '1';
+    if (authenticatedHH || !snapshotMode) {
+      feed = await (catalog === 'regional' ? getRegionalFeed() : catalog === 'industry' ? getIndustryFeed() : getFeed());
+    }
+    if (!feed || (authenticatedHH && feed.sources.every(source => source.status === 'unavailable'))) {
+      try {
+        const snapshot = process.env.VERCEL ? await readCatalogSnapshot() : await readBundledCatalogSnapshot();
+        const saved = snapshotFeed(snapshot, catalog);
+        if (!feed || saved.jobs.some(job => job.source === 'HeadHunter')) {
+          feed = saved;
+          snapshotGeneratedAt = snapshot.generated_at;
+          const age = Date.now() - Date.parse(snapshot.generated_at);
+          snapshotStatus = Number.isFinite(age) && age <= 30*60*60_000 ? 'fresh' : 'stale';
+        }
+      } catch (error) {
+        if (!feed) throw error;
       }
-    } else if (process.env.VERCEL || process.env.GRIDJOBS_LIVE_LOCAL !== '1') {
-      const snapshot=process.env.VERCEL ? await readCatalogSnapshot() : await readBundledCatalogSnapshot();
-      feed=snapshotFeed(snapshot,catalog);
-      snapshotGeneratedAt=snapshot.generated_at;
-      const age=Date.now()-Date.parse(snapshot.generated_at);
-      snapshotStatus=Number.isFinite(age)&&age<=30*60*60_000?'fresh':'stale';
-    } else {
-      feed=await (catalog === 'regional' ? getRegionalFeed() : catalog === 'industry' ? getIndustryFeed() : getFeed());
     }
     if(catalog==='regional') feed={...feed,
       jobs:feed.jobs.filter(job=>job.source==='HeadHunter'),
@@ -35,7 +40,7 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
     const unavailable = !feed.jobs.length && feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
     res.writeHead(unavailable ? 503 : 200, {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control':'public, max-age=0, s-maxage=300, stale-while-revalidate=900',
+      'Cache-Control':unavailable ? 'no-store' : 'public, max-age=0, s-maxage=300, stale-while-revalidate=900',
     });
     const hasAllowedListing=(job:import('./types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
       job.resolution_status==='source_only' && job.is_verified===false && job.original_url===null && job.direct_apply_url===null &&
