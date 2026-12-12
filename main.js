@@ -224,28 +224,31 @@ async function main() {
     console.log('[+] Searching vacancies on Remotive...');
     jobs = await searchRemotive(settings);
   } else {
-    const host = getHeadHunterHost(),
-      headers = await createHeadHunterHeaders(host);
-    try {
-      jobs = await searchHeadHunter(settings, host, headers);
-    } catch (error) {
-      if (
-        !(error instanceof HttpError) ||
-        ![401, 403].includes(error.response.status) ||
-        !process.env.HH_ACCESS_TOKEN?.trim() ||
-        !process.env.HH_CLIENT_ID?.trim() ||
-        !process.env.HH_CLIENT_SECRET?.trim()
-      )
-        throw error;
-      console.error(
-        '[!] HeadHunter rejected HH_ACCESS_TOKEN; retrying once with application credentials.',
-      );
-      jobs = await searchHeadHunter(settings, host, await createHeadHunterHeaders(host, false));
-    }
+    jobs = await withHeadHunter((host, headers) => searchHeadHunter(settings, host, headers));
   }
   printVacancies(jobs);
 }
-main().catch((error) => {
+async function withHeadHunter(search) {
+  const host = getHeadHunterHost(),
+    headers = await createHeadHunterHeaders(host);
+  try {
+    return await search(host, headers);
+  } catch (error) {
+    if (
+      !(error instanceof HttpError) ||
+      ![401, 403].includes(error.response.status) ||
+      !process.env.HH_ACCESS_TOKEN?.trim() ||
+      !process.env.HH_CLIENT_ID?.trim() ||
+      !process.env.HH_CLIENT_SECRET?.trim()
+    )
+      throw error;
+    console.error(
+      '[!] HeadHunter rejected HH_ACCESS_TOKEN; retrying once with application credentials.',
+    );
+    return await search(host, await createHeadHunterHeaders(host, false));
+  }
+}
+function reportError(error) {
   if (error instanceof HttpError) {
     const detail =
       error.data?.error ||
@@ -262,4 +265,7 @@ main().catch((error) => {
       console.error('Проверь Client ID и Client Secret в .env.');
   } else console.error('Не удалось получить вакансии:', error.message);
   process.exitCode = 1;
-});
+}
+
+module.exports = { allowedHeadHunterHosts, requestJson, withHeadHunter, reportError };
+if (require.main === module) main().catch(reportError);
