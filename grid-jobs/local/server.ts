@@ -16,7 +16,7 @@ const files = new Map([
   ['/customization/storage.js',['dist/customization/storage.js','text/javascript; charset=utf-8']],
   ['/customization/validation.js',['dist/customization/validation.js','text/javascript; charset=utf-8']],
   ['/customization/preview.js',['dist/customization/preview.js','text/javascript; charset=utf-8']],
-  ['/motorsport-start.jpg',['dist/motorsport-start.jpg','image/jpeg']],
+  ['/motorsport-start.png',['dist/motorsport-start.png','image/png']],
   ['/hero.webp',['dist/hero.webp','image/webp']],
 ]);
 
