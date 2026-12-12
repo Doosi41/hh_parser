@@ -238,8 +238,8 @@ function card(job:Job, url:URL) {
     'Microsoft':'#0078d4','Google':'#4285f4','Amazon':'#ff9900','Apple':'#707070','Meta':'#0866ff',
   };
   const identity = teamIdentity[job.company];
-  const brand = brandColors[job.company] ?? identity?.surface ?? '#e10600';
-  article.style.setProperty('--team',brand);
+  const brand = brandColors[job.company] ?? identity?.surface;
+  if (brand && catalog !== 'kz') article.style.setProperty('--team',brand);
   const top = element('div','','card-top');
   const employer = element('span','','team');
   const icon = Object.hasOwn(racingTeamIcons,job.company) ? racingTeamIcons[job.company] : undefined;
@@ -427,8 +427,10 @@ function regionalTitle() {
 function updateCatalogHeading() {
   const regional = isHH(catalog);
   const industry = catalog === 'industry';
-  byId('catalog-hero').classList.toggle('hero-regional',regional);
-  byId('catalog-hero').classList.toggle('hero-racing',!regional && !industry);
+  const hero = byId('catalog-hero');
+  document.documentElement.dataset.catalog = catalog;
+  hero.classList.toggle('hero-regional',regional);
+  hero.classList.toggle('hero-racing',!regional && !industry);
   byId('catalog-eyebrow').textContent = regional ? regionalTitle() :
     industry ? 'Global technology industries' : 'Formula 1 & motorsport careers';
   byId('headline-prefix').textContent = 'WORK IN';
