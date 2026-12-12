@@ -1,0 +1,6 @@
+{
+  "name": "hh-parser",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "dependencies": { "htmlparser2": "^10.1.0" }
+}
