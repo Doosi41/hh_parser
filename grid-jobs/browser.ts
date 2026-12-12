@@ -31,7 +31,6 @@ const facets = {
   country:byId<HTMLSelectElement>('country'),
   work:byId<HTMLSelectElement>('work'),
   employment:byId<HTMLSelectElement>('employment'),
-  visa:byId<HTMLSelectElement>('visa'),
   relocation:byId<HTMLSelectElement>('relocation'),
 };
 const saved = new Map<string,Job>();
@@ -327,7 +326,6 @@ function draw() {
         selectedExperience.size && !jobLevels(job).some(level=>selectedExperience.has(level)) ||
         facets.work.value && info.work !== facets.work.value ||
         facets.employment.value && (info.employment ?? 'Unspecified') !== facets.employment.value ||
-        facets.visa.value && (job.eligibility_review?.work_authorization ?? 'unknown') !== facets.visa.value ||
         facets.relocation.value && (job.eligibility_review?.relocation ?? 'unknown') !== facets.relocation.value) return [];
     const mentioned = new Set(job.skills_mentioned ?? extractSkills(job.title,job.tags));
     const matchingSkills = [...selectedSkills].filter(skill=>mentioned.has(skill)).length;
