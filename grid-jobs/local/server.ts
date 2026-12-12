@@ -16,6 +16,8 @@ const files = new Map([
   ['/customization/storage.js',['dist/customization/storage.js','text/javascript; charset=utf-8']],
   ['/customization/validation.js',['dist/customization/validation.js','text/javascript; charset=utf-8']],
   ['/customization/preview.js',['dist/customization/preview.js','text/javascript; charset=utf-8']],
+  ['/flag-kz.svg',['dist/flag-kz.svg','image/svg+xml']],
+  ['/flag-kg.svg',['dist/flag-kg.svg','image/svg+xml']],
   ['/hh-skyline.png',['dist/hh-skyline.png','image/png']],
   ['/motorsport-start.png',['dist/motorsport-start.png','image/png']],
   ['/hero.webp',['dist/hero.webp','image/webp']],
