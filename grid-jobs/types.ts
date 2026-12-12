@@ -241,6 +241,12 @@ export function availableFromKyrgyzstan(job: Pick<Job,'location'|'kyrgyzstan_eli
   return (job.kyrgyzstan_eligibility ?? kyrgyzstanEligibility(job.location)) === 'eligible';
 }
 
+export const hhCountries = {
+  kz: { name: 'Kazakhstan', host: 'hh.kz', area: '40' },
+  kg: { name: 'Kyrgyzstan', host: 'headhunter.kg', area: '48' },
+} as const;
+export type HHCountry = typeof hhCountries[keyof typeof hhCountries];
+
 const reportCountries: readonly [string,RegExp][] = [
   ['Kyrgyzstan',kyrgyzstanLocation], ['Kazakhstan',/\b(?:kazakhstan|almaty|astana)\b|казахстан|алматы|астана/i],
   ['Uzbekistan',/\b(?:uzbekistan|tashkent)\b|узбекистан|ташкент/i],

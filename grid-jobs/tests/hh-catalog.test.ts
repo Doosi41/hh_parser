@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getRegionalFeed } from '../regional-feed.ts';
-import { listingURL } from '../types.ts';
+import { hhCountries, listingURL } from '../types.ts';
 
 test('HeadHunter Kazakhstan vacancy links are accepted',()=>{
   assert.equal(listingURL('HeadHunter','https://hh.kz/vacancy/12345')?.hostname,'hh.kz');
@@ -56,4 +56,20 @@ test('HH keeps published jobs when a later page is rate limited',async()=>{
   });
   assert.equal(feed.jobs.length,1);
   assert.equal(feed.sources[0]?.reason,'Loaded 1 of 2 HeadHunter result pages');
+});
+
+test('country tabs request the selected HH area and label cities outside the capitals',async()=>{
+  for (const [country,city] of [[hhCountries.kz,'Караганда'],[hhCountries.kg,'Каракол']] as const) {
+    const feed=await getRegionalFeed(async url=>{
+      const params=new URL(url).searchParams;
+      assert.equal(params.get('host'),country.host);
+      assert.deepEqual(params.getAll('area'),[country.area]);
+      return Response.json({items:[{
+        id:'123',name:'Backend Engineer',employer:{name:'Example Systems'},
+        area:{name:city},alternate_url:`https://${country.host}/vacancy/123`,
+      }]});
+    },country);
+    assert.equal(feed.jobs[0]?.motorsport?.country,country.name);
+    assert.equal(feed.jobs[0]?.location,`${city}, ${country.name}`);
+  }
 });

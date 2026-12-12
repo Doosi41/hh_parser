@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { applicationURL, isTechJob, listingURL, type Source } from './types.ts';
+import { applicationURL, isTechJob, listingURL, type Source, type HHCountry } from './types.ts';
 import { cachedHHHints, loadHHHints, type HHHints } from './resolver/headhunter.ts';
 import { pageLinks } from './resolver/html.ts';
 import { atsRef } from './resolver/ats.ts';
@@ -24,7 +24,7 @@ type Listing = {
   salary?: string;
 };
 type Download = (url: string, headers?: Record<string,string>) => Promise<Response>;
-type HHOptions = { onPartial: (loaded: number, total: number) => void };
+type HHOptions = { country?: HHCountry; onPartial: (loaded: number, total: number) => void };
 type Load = (download: Download, regional?: HHOptions) => Promise<Listing[]>;
 
 let hhTokenCache:{value:string;expires:number;host:string}|undefined;
@@ -116,7 +116,8 @@ const remote = /\b(?:fully remote|100% remote|remote (?:only|position|role|work)
 function localLocation(city: unknown, country: unknown) {
   const locality = text(city);
   const countryName = text(country);
-  if (!/^(?:kg|kyrgyzstan|кыргызстан|киргизия|кыргызская республика)$/i.test(countryName) && countryName) {
+  if (!countryName) return locality;
+  if (countryName !== 'Kyrgyzstan') {
     return [locality,countryName].filter(Boolean).join(', ');
   }
   const formatted = /^(?:бишкек|bishkek)$/i.test(locality) ? 'Bishkek (Бишкек)' : locality;
@@ -128,13 +129,17 @@ let hhOffset = 0;
 const hh: Load = async (download, regional) => {
   const configuredHost=(process.env.HH_HOST || '').trim().toLowerCase();
   const region = process.env.HH_REGION === 'ru' ? 'ru' : 'kg';
-  const host=configuredHost || (region === 'ru' ? 'hh.ru' : 'headhunter.kg');
+  const country = regional?.country;
+  const host=country?.host || configuredHost || (region === 'ru' ? 'hh.ru' : 'headhunter.kg');
+  const countryName = country?.name ?? (host === 'hh.kz' ? 'Kazakhstan' :
+    host === 'headhunter.kg' || host === 'hh.kg' ? 'Kyrgyzstan' : '');
   const query = new URLSearchParams({
     host,
     per_page:'100',
     order_by:'publication_time',
   });
-  if (process.env.HH_AREA?.trim()) query.set('area',process.env.HH_AREA.trim());
+  const area = country?.area || process.env.HH_AREA?.trim();
+  if (area) query.set('area',area);
   for (const role of ['156','160','10','12','150','25','165','34','36','73','155','96','164','104','157','107','112','113','148','114','116','121','124','125','126']) {
     query.append('professional_role', role);
   }
@@ -195,7 +200,7 @@ const hh: Load = async (download, regional) => {
     const employment = rows(row.employment_form)[0] ?? rows(row.employment)[0];
     return {
       ...(details.get(text(row.id)) ?? cachedHHHints(text(row.id),text(rows(row.employer)[0]?.id))), id:row.id, title:row.name, company:rows(row.employer)[0]?.name, date:row.published_at,
-      url:row.alternate_url, location:localLocation(city,host === 'headhunter.kg' || host === 'hh.kg' ? 'Kyrgyzstan' : ''),
+      url:row.alternate_url, location:localLocation(city,countryName),
       salary:salary(pay?.from,pay?.to,pay?.currency),
       tags:employment?.id === 'probation' ? ['Internship'] : [],
     };

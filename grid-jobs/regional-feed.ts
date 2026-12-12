@@ -1,7 +1,7 @@
 import { motorsportCategories, racingEmployment, racingWork } from './motorsport.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
-import { isTechJob, jobCountries, listingURL, type Feed, type Job } from './types.ts';
+import { isTechJob, jobCountries, listingURL, type Feed, type HHCountry, type Job } from './types.ts';
 import { loadSource } from './sources.ts';
 import { requestPublic } from './resolver/http.ts';
 
@@ -18,7 +18,7 @@ function categories(job:Job) {
   return result.size ? [...result] : ['Business & Support'];
 }
 
-export async function getRegionalFeed(download?: (url:string,headers?:Record<string,string>)=>Promise<Response>):Promise<Feed> {
+export async function getRegionalFeed(download?: (url:string,headers?:Record<string,string>)=>Promise<Response>, country?: HHCountry):Promise<Feed> {
   const controller=AbortSignal.timeout(20_000);
   try {
     const request=download ?? (async (value:string,headers:Record<string,string>={})=>{
@@ -30,6 +30,7 @@ export async function getRegionalFeed(download?: (url:string,headers?:Record<str
     });
     let reason = 'HeadHunter vacancy listings';
     const records=await loadSource('HeadHunter',request,{
+      country,
       onPartial(loaded,total) { reason = `Loaded ${loaded} of ${total} HeadHunter result pages`; },
     });
     const jobs=deduplicate(records.flatMap(record=>{
@@ -37,7 +38,7 @@ export async function getRegionalFeed(download?: (url:string,headers?:Record<str
       const job:Job={...record,source:'HeadHunter',catalog:'regional',url:listing?.href ?? record.url,
         source_url:listing?.href ?? record.url,company_url:null,resolution_status:'source_only',
         original_url:null,direct_apply_url:null,ats_provider:null,is_verified:false,verified_at:null,
-        motorsport:{categories:categories(record),country:jobCountries(record.location).find(country=>region.includes(country)) ?? '',
+        motorsport:{categories:categories(record),country:country?.name ?? jobCountries(record.location).find(country=>region.includes(country)) ?? '',
           work:racingWork(record.location,''),employment:racingEmployment(record.title,record.tags)}};
       return listing && /^\/vacancy\/\d+\/?$/.test(listing.pathname) && isTechJob(job) && !isBlacklistedEmployer(job.company) ? [job] : [];
     }));

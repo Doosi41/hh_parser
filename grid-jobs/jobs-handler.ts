@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isTechJob, listingURL, verifiedJobURL } from './types.ts';
+import { hhCountries, isTechJob, listingURL, verifiedJobURL } from './types.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { getRegionalFeed } from './regional-feed.ts';
 import { getIndustryFeed } from './industry-feed.ts';
@@ -9,7 +9,8 @@ import { readBundledCatalogSnapshot, readCatalogSnapshot, snapshotFeed, type Cat
 export default async function jobs(req: IncomingMessage, res: ServerResponse) {
   try {
     const requested = new URL(req.url ?? '/', 'http://localhost').searchParams.get('catalog');
-    const catalog:CatalogName = requested === 'regional' ? 'regional' : requested === 'industry' ? 'industry' : 'racing';
+    const country = requested === 'kg' || requested === 'kz' ? hhCountries[requested] : undefined;
+    const catalog:CatalogName = country || requested === 'regional' ? 'regional' : requested === 'industry' ? 'industry' : 'racing';
     let feed;
     let snapshotStatus:string|undefined;
     let snapshotGeneratedAt:string|undefined;
@@ -17,14 +18,14 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
       (process.env.HH_CLIENT_ID?.trim() && process.env.HH_CLIENT_SECRET?.trim()));
     const authenticatedHH = catalog === 'regional' && hasHHCredentials;
     const snapshotMode = process.env.VERCEL || process.env.GRIDJOBS_LIVE_LOCAL !== '1';
-    if (authenticatedHH || !snapshotMode) {
-      feed = await (catalog === 'regional' ? getRegionalFeed() : catalog === 'industry' ? getIndustryFeed() : getFeed());
+    if (country || authenticatedHH || !snapshotMode) {
+      feed = await (catalog === 'regional' ? getRegionalFeed(undefined,country) : catalog === 'industry' ? getIndustryFeed() : getFeed());
     }
-    if (!feed || (authenticatedHH && feed.sources.every(source => source.status === 'unavailable'))) {
+    if (!feed || ((authenticatedHH || country) && feed.sources.every(source => source.status === 'unavailable'))) {
       try {
         const snapshot = process.env.VERCEL ? await readCatalogSnapshot() : await readBundledCatalogSnapshot();
         const saved = snapshotFeed(snapshot, catalog);
-        if (!feed || saved.jobs.some(job => job.source === 'HeadHunter')) {
+        if (!feed || saved.jobs.some(job => job.source === 'HeadHunter' && (!country || job.motorsport?.country === country.name))) {
           feed = saved;
           snapshotGeneratedAt = snapshot.generated_at;
           const age = Date.now() - Date.parse(snapshot.generated_at);
@@ -35,7 +36,7 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
       }
     }
     if(catalog==='regional') feed={...feed,
-      jobs:feed.jobs.filter(job=>job.source==='HeadHunter'),
+      jobs:feed.jobs.filter(job=>job.source==='HeadHunter' && (!country || job.motorsport?.country === country.name)),
       sources:feed.sources.filter(source=>source.name==='HeadHunter')};
     const unavailable = !feed.jobs.length && feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
     res.writeHead(unavailable ? 503 : 200, {
