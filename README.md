@@ -73,9 +73,9 @@ Live-проверки зависят от доступности внешних 
 ```text
 .
 ├── main.js                 # JavaScript CLI для HeadHunter и Remotive
-├── hh_parser.py            # прежний самостоятельный Python-парсер
+├── hh_parser.js            # экспорт вакансий HeadHunter в CSV
 ├── config.json             # запросы и фильтры CLI
-├── requirements.txt        # зависимости прежнего Python-парсера
+├── package.json            # зависимости CSV-парсера
 └── grid-jobs/               # веб-каталог GRIDJOBS: frontend, API и сборщики
 ```
 
@@ -101,6 +101,16 @@ node main.js --source remotive
 
 Для HeadHunter CLI получает роли из категории «Информационные технологии» в справочнике HH и ищет вакансии по каждой роли без ограничения по опыту и ключевым словам. Регион выбирается через `HH_HOST`; чтобы ограничить поиск конкретным регионом, задайте `HH_AREA` в `.env` (например, `2760` для Бишкека). API HH возвращает не более 2000 результатов на один запрос по роли; если результатов больше, CLI сообщит об этом. `title_queries`, `filters.period` и `limit` в `config.json` используются для Remotive. Географические ограничения удалённых вакансий указывает источник.
 
+### Выгрузка в CSV
+
+Из корня репозитория установите зависимости командой `npm ci`. Для поиска через API используются те же настройки HeadHunter. Сохранённые страницы можно обрабатывать без токена.
+
+```sh
+node hh_parser.js "Backend" --bishkek --remote --limit 100 --output backend.csv
+node hh_parser.js --html page1.html --html page2.html --output saved.csv
+node hh_parser.js --help
+```
+
 <br>
 
 <img src="docs/readme/contribute.svg" alt="Open source — вклад в проект" width="100%">
@@ -109,7 +119,7 @@ node main.js --source remotive
 
 Мы не принимаем фиктивные вакансии и ссылки, подмену ссылки на вакансию ссылкой на сайт компании. Для GRIDJOBS действуют ограничения по источникам и содержанию: см. [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Изменения GRIDJOBS вносятся в `grid-jobs/`; README веб-каталога находится в [grid-jobs/README.md](grid-jobs/README.md). Для CLI нужен Node.js 24 или новее. Старый `hh_parser.py` остаётся отдельной частью репозитория.
+Изменения GRIDJOBS вносятся в `grid-jobs/`; README веб-каталога находится в [grid-jobs/README.md](grid-jobs/README.md). Для CLI нужен Node.js 24 или новее.
 
 ## Лицензия
 
