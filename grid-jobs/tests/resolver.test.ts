@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { extractSkills, verifiedJobURL, type Job } from '../types.ts';
+import { locationFilters, extractSkills, verifiedJobURL, type Job } from '../types.ts';
 import { atsCandidates, atsRef, type Candidate } from '../resolver/ats.ts';
 import { deduplicate } from '../resolver/dedupe.ts';
 import { loadHHHints } from '../resolver/headhunter.ts';
@@ -378,4 +378,13 @@ test('Pinpoint public API accepts active posting URLs for the configured tenant'
   assert.equal(result[0].original,url);
   assert.equal(result[0].location,'Kazakhstan');
   assert.equal(result[0].remote,false);
+});
+
+test('location filters cover multiple regions and city-only listings without guessing a remote country', () => {
+  const places = locationFilters('London, UK | San Francisco, CA', 'United Kingdom');
+  assert.deepEqual(places.countries, new Set(['United Kingdom','United States']));
+  assert.deepEqual(places.regions, new Set(['Europe','North America']));
+  assert.deepEqual(locationFilters('Remote · North America','Global').countries, new Set());
+  assert.deepEqual(locationFilters('','Kazakhstan').regions, new Set(['Asia']));
+  assert.deepEqual(locationFilters('Remote','Global').regions, new Set(['Global']));
 });

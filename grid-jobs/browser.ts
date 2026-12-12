@@ -1,4 +1,4 @@
-import { experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
@@ -107,6 +107,32 @@ function options(select:HTMLSelectElement, values:string[], label:string, sort =
   select.replaceChildren(new Option(label,''),...choices.map(item => new Option(item,item)));
   select.value = choices.includes(value) ? value : '';
 }
+const locationCache = new WeakMap<Job, ReturnType<typeof locationFilters>>();
+function jobLocation(job:Job) {
+  const cached = locationCache.get(job);
+  if (cached) return cached;
+  const filters = locationFilters(job.location,job.motorsport?.country);
+  locationCache.set(job,filters);
+  return filters;
+}
+function updateLocations(pool:Job[]) {
+  const select = facets.country;
+  const previous = select.value;
+  const locations = pool.map(jobLocation);
+  select.replaceChildren(new Option('All locations',''));
+  for (const key of ['regions','countries'] as const) {
+    const values = new Set(locations.flatMap(item => [...item[key]]));
+    if (!values.size) continue;
+    const group = document.createElement('optgroup');
+    group.label = key === 'regions' ? 'Regions' : 'Countries';
+    for (const name of [...values].sort()) {
+      group.append(new Option(name === 'United States' ? 'United States (USA)' : name,name));
+    }
+    select.append(group);
+  }
+  select.value = previous;
+  if (select.selectedIndex < 0) select.selectedIndex = 0;
+}
 function activeSaved() {
   return [...saved.values()].filter(job => job.motorsport && jobURL(job) && matchesCatalog(job));
 }
@@ -137,7 +163,7 @@ function updateFacets() {
   updateCompanySummary();
   options(facets.category,pool.flatMap(job=>job.motorsport?.categories ?? []),'All categories');
   byId('category-label').textContent = catalog === 'industry' ? 'Industry' : 'Category';
-  options(facets.country,pool.map(job=>job.motorsport?.country ?? ''),'All countries');
+  updateLocations(pool);
   const levels=[...experienceLevels,'Graduate','Unspecified'];
   for (const selected of selectedExperience) if (!levels.includes(selected as typeof levels[number])) selectedExperience.delete(selected);
   experienceOptions.replaceChildren(...levels.map(level=>{
@@ -321,11 +347,13 @@ function draw() {
     const info = job.motorsport;
     const url = jobURL(job);
     if (!url || !info) return [];
-    const haystack = [job.title,job.company,job.location,...info.categories].join(' ').toLowerCase();
+    const {countries,regions} = jobLocation(job);
+    const selected = facets.country.value;
+    if (selected && !countries.has(selected) && !regions.has(selected)) return [];
+    const haystack = [job.title,job.company,job.location,...countries,countries.has('United States') ? 'USA' : '',...regions,...info.categories].join(' ').toLowerCase();
     if (!terms.every(term=>haystack.includes(term)) ||
         selectedCompanies.size && !selectedCompanies.has(job.company) ||
         facets.category.value && !info.categories.includes(facets.category.value) ||
-        facets.country.value && info.country !== facets.country.value ||
         selectedExperience.size && !jobLevels(job).some(level=>selectedExperience.has(level)) ||
         facets.work.value && info.work !== facets.work.value ||
         facets.employment.value && (info.employment ?? 'Unspecified') !== facets.employment.value) return [];

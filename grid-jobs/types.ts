@@ -264,6 +264,83 @@ export function jobCountries(location:string): string[] {
   return reportCountries.filter(([,pattern]) => pattern.test(location)).map(([name]) => name);
 }
 
+const regionCountries: Record<string, string[]> = {
+  'North America': ['United States','Canada','Mexico','Costa Rica','Panama','Guatemala','Jamaica','Dominican Republic'],
+  'South America': ['Argentina','Bolivia','Brazil','Chile','Colombia','Ecuador','Paraguay','Peru','Uruguay','Venezuela'],
+  Europe: ['United Kingdom','Ireland','Germany','France','Spain','Portugal','Italy','Switzerland','Austria',
+    'Netherlands','Belgium','Luxembourg','Monaco','Denmark','Sweden','Norway','Finland','Iceland','Poland',
+    'Estonia','Latvia','Lithuania','Czechia','Slovakia','Hungary','Serbia','Slovenia','Croatia','Romania',
+    'Bulgaria','Greece','Cyprus','Malta','Ukraine','Belarus','Russia','Moldova','Albania','Montenegro'],
+  Asia: ['Kyrgyzstan','Kazakhstan','Uzbekistan','Tajikistan','Turkmenistan','China','India','Japan',
+    'Singapore','South Korea','Taiwan','Hong Kong','Vietnam','Malaysia','Thailand','Indonesia','Philippines',
+    'Pakistan','Bangladesh','Sri Lanka','Israel','Saudi Arabia','United Arab Emirates','Qatar','Kuwait',
+    'Armenia','Azerbaijan','Georgia','Turkey','Mongolia','Jordan','Bahrain','Oman'],
+  Africa: ['South Africa','Egypt','Kenya','Nigeria','Ghana','Morocco','Tunisia','Algeria','Uganda','Rwanda','Ethiopia'],
+  Oceania: ['Australia','New Zealand','Fiji'],
+};
+
+const regionByCountry = new Map(Object.entries(regionCountries).flatMap(([region,countries]) =>
+  countries.map(country => [country,region] as const)));
+const countryByName = new Map([...regionByCountry.keys()].map(name => [name.toLowerCase(),name]));
+const countryPattern = new RegExp('\\b(' + [...regionByCountry.keys()].join('|') + ')\\b','gi');
+const locationAliases: [string,RegExp][] = [
+  ['United States',/\b(?:San Francisco|New York|Los Angeles|Seattle|Palo Alto|Washington,? D\.?C|California|Boston|Chicago|Mountain View|Sunnyvale|San Mateo|Raleigh|Tysons|San Jose Office)\b/i],
+  ['United States',/,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/],
+  ['Canada',/\b(?:Toronto|Vancouver|Montréal|Montreal|Québec City)\b/i],
+  ['United Kingdom',/\b(?:London|England|Scotland|Wales)\b/i],
+  ['Germany',/\b(?:Berlin|Munich|Hamburg)\b/i],
+  ['Netherlands',/\bAmsterdam\b/i], ['Ireland',/\bDublin\b/i], ['Sweden',/\bStockholm\b/i],
+  ['Serbia',/\bBelgrade\b/i], ['France',/\bParis\b/i], ['Czechia',/\bCzech Republic\b/i],
+  ['India',/\b(?:Bangalore|Bengaluru)\b/i], ['South Korea',/\bSeoul\b/i],
+  ['Saudi Arabia',/\bKing Abdullah Economic City\b/i], ['New Zealand',/\bAuckland, NZ\b/i],
+];
+
+const regionPatterns = Object.keys(regionCountries).map(name => ({
+  name, pattern: new RegExp('\\b' + name + '\\b','i'),
+}));
+
+export function locationFilters(location:string, country = '') {
+  const countries = new Set<string>();
+  const regions = new Set<string>();
+  if (country && country !== 'Global') countries.add(country);
+  for (const place of location.split(/[;|•]/)) {
+    const names = new Set(jobCountries(place));
+    for (const match of place.matchAll(countryPattern)) {
+      const name = countryByName.get(match[0].toLowerCase());
+      if (name) names.add(name);
+    }
+    if (!names.size) {
+      for (const [name,pattern] of locationAliases) {
+        if (pattern.test(place)) names.add(name);
+      }
+    }
+    for (const name of names) countries.add(name);
+  }
+  for (const name of countries) {
+    const region = regionByCountry.get(name);
+    if (region) regions.add(region);
+  }
+  for (const {name,pattern} of regionPatterns) {
+    if (pattern.test(location)) regions.add(name);
+  }
+  if (/\bEMEA\b/i.test(location)) {
+    regions.add('Europe');
+    regions.add('Africa');
+    regions.add('Middle East');
+  }
+  if (/\bAPAC\b/i.test(location)) {
+    regions.add('Asia');
+    regions.add('Oceania');
+  }
+  if (/\bAmericas\b/i.test(location)) {
+    regions.add('North America');
+    regions.add('South America');
+  }
+  if (/\bMiddle East\b/i.test(location)) regions.add('Middle East');
+  if (!countries.size && !regions.size && country === 'Global') regions.add('Global');
+  return {countries,regions};
+}
+
 export const racingTeamIcons: Readonly<Record<string,string>> = {
   'Mercedes-AMG F1':'mercedes.ico',
   'Red Bull Racing':'red-bull.png',
