@@ -5,7 +5,7 @@
   "type": "module",
   "engines": {"node": ">=24"},
   "scripts": {
-    "build": "tsc --project tsconfig.json && tsc --project tsconfig.browser.json && cp index.html customize.html style.css public/hero.webp public/motorsport-start.png dist/ && cp -R public/team-icons public/team-photos dist/ && esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
+    "build": "tsc --project tsconfig.json && tsc --project tsconfig.browser.json && cp index.html customize.html style.css public/hero.webp public/motorsport-start.png public/hh-skyline.png dist/ && cp -R public/team-icons public/team-photos dist/ && esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
     "start": "node --env-file-if-exists=../.env --env-file-if-exists=.env local/server.ts",
     "vercel-build": "esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
     "backfill": "node --env-file-if-exists=.env tools/backfill.ts",
