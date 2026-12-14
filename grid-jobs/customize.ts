@@ -33,7 +33,7 @@ function render(){
   applySettings(settings);reflectControls();renderPreview(preview,settings);presetName.textContent=presetNameFor(settings.preset);
   document.querySelector<HTMLMetaElement>('#theme-color')!.content=settings.theme==='light'?'#eeede9':'#101114';
 }
-function update(next:CustomizationSettings){settings=next;saveSettings(settings);render();message.textContent='Appearance saved on this device.';}
+function update(next:CustomizationSettings){settings=next;saveSettings(settings);render();message.textContent=t('Appearance saved on this device.');}
 function refreshLanguage(){
   document.title=t('Customize GRIDJOBS');
   message.textContent='';
@@ -47,13 +47,13 @@ for(const key of ['theme','columns','pageSize','radius','cardScale','textScale',
   update({...settings,[key]:key==='columns'||key==='pageSize'||key==='radius'||key==='cardScale'||key==='textScale'?Number(value):value} as CustomizationSettings);
 });}
 for(const key of ['brandColors','animations','logos','skills','salary','date'] as const)document.querySelector<HTMLInputElement>(`#${key}`)!.onchange=event=>update({...settings,[key]:(event.currentTarget as HTMLInputElement).checked});
-document.querySelector<HTMLButtonElement>('#reset-settings')!.onclick=()=>{message.textContent='Default appearance restored.';update({...defaultSettings});};
+document.querySelector<HTMLButtonElement>('#reset-settings')!.onclick=()=>{message.textContent=t('Default appearance restored.');update({...defaultSettings});};
 document.querySelector<HTMLButtonElement>('#export-settings')!.onclick=()=>{
-  const blob=new Blob([JSON.stringify(settings,null,2)+'\n'],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='gridjobs-appearance.json';link.click();URL.revokeObjectURL(link.href);message.textContent='Configuration exported.';
+  const blob=new Blob([JSON.stringify(settings,null,2)+'\n'],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='gridjobs-appearance.json';link.click();URL.revokeObjectURL(link.href);message.textContent=t('Configuration exported.');
 };
 document.querySelector<HTMLInputElement>('#import-settings')!.onchange=async event=>{
   const input=event.currentTarget as HTMLInputElement;const file=input.files?.[0];if(!file)return;
-  if(file.size>32_768){message.textContent='Import rejected: configuration file is too large.';input.value='';return;}
-  const parsed=parseSettings(await file.text());if(!parsed){message.textContent='Import rejected: this is not a valid GRIDJOBS appearance configuration.';input.value='';return;}
-  update(parsed);message.textContent='Configuration imported and saved.';input.value='';
+  if(file.size>32_768){message.textContent=t('Import rejected: configuration file is too large.');input.value='';return;}
+  const parsed=parseSettings(await file.text());if(!parsed){message.textContent=t('Import rejected: this is not a valid GRIDJOBS appearance configuration.');input.value='';return;}
+  update(parsed);message.textContent=t('Configuration imported and saved.');input.value='';
 };
