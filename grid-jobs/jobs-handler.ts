@@ -1,3 +1,4 @@
+import { vacancyDescription } from './resolver/details.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { hhCountries, isTechJob, listingURL, verifiedJobURL } from './types.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
@@ -39,15 +40,31 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
       jobs:feed.jobs.filter(job=>job.source==='HeadHunter' && (!country || job.motorsport?.country === country.name)),
       sources:feed.sources.filter(source=>source.name==='HeadHunter')};
     const unavailable = !feed.jobs.length && feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
+    const hasAllowedListing=(job:import('./types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
+      job.resolution_status==='source_only' && job.is_verified===false && job.original_url===null && job.direct_apply_url===null &&
+      Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/));
+    const visible = feed.jobs.filter(job=>(verifiedJobURL(job) || hasAllowedListing(job)) && (catalog==='racing' || isTechJob(job)) &&
+      !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted');
+    const detail = new URL(req.url ?? '/', 'http://localhost').searchParams.get('detail');
+    if (detail !== null) {
+      const job = visible.find(item=>item.id===detail);
+      let description = '';
+      if (job) {
+        try { description = await vacancyDescription(job,AbortSignal.timeout(9000)); }
+        catch { /* The catalog preview remains usable when a source is unavailable. */ }
+      }
+      res.writeHead(job ? 200 : 404,{
+        'Content-Type':'application/json; charset=utf-8',
+        'Cache-Control':description ? 'public, max-age=300, s-maxage=900' : 'no-store',
+      });
+      res.end(JSON.stringify({description}));
+      return;
+    }
     res.writeHead(unavailable ? 503 : 200, {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control':unavailable ? 'no-store' : 'public, max-age=0, s-maxage=300, stale-while-revalidate=900',
     });
-    const hasAllowedListing=(job:import('./types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
-      job.resolution_status==='source_only' && job.is_verified===false && job.original_url===null && job.direct_apply_url===null &&
-      Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/));
-    res.end(JSON.stringify({...feed,...(snapshotStatus ? {snapshot_status:snapshotStatus,snapshot_generated_at:snapshotGeneratedAt} : {}),jobs:feed.jobs.filter(job=>(verifiedJobURL(job) || hasAllowedListing(job)) && (catalog==='racing' || isTechJob(job)) &&
-      !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted')}));
+    res.end(JSON.stringify({...feed,...(snapshotStatus ? {snapshot_status:snapshotStatus,snapshot_generated_at:snapshotGeneratedAt} : {}),jobs:visible}));
   } catch (error) {
     console.error('Grid Jobs feed failed',error instanceof Error ? error.name : 'Unknown error');
     res.writeHead(503, {'Content-Type': 'application/json; charset=utf-8','Cache-Control':'no-store'});
