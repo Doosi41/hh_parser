@@ -33,3 +33,8 @@ export function splitDescription(value:string) {
   flush();
   return parts;
 }
+
+export function cleanText(value:string) {
+  return value.replace(/&mdash;/g,'—').replace(/&ndash;/g,'–').replace(/&rsquo;/g,'’')
+    .replace(/&lsquo;/g,'‘').replace(/&ldquo;/g,'“').replace(/&rdquo;/g,'”').replace(/&bull;/g,'•');
+}
