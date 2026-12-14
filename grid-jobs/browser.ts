@@ -398,10 +398,9 @@ function card(job:Job, url:URL) {
     const skills=job.skills_mentioned ?? extractSkills(job.title,job.tags);
     for(const skill of skills.slice(0,3))extra.append(element('span',skill,'meta-pill'));
   }
-  if(appearance.salary||appearance.date){
+  if(appearance.salary&&job.salary){
     const stats=element('div','','card-stats');
-    if(appearance.salary&&job.salary)stats.append(element('span',job.salary,'card-salary'));
-    if(appearance.date&&job.date)stats.append(element('time',job.date,'card-date'));
+    stats.append(element('span',job.salary,'card-salary'));
     extra.append(stats);
   }
   if(extra.childElementCount)article.append(extra);

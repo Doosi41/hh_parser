@@ -169,11 +169,11 @@ input,select{width:100%;min-width:0;height:40px;padding:8px 11px;border:1px soli
 .card-extra:empty{display:none}
 .card-extra .meta-pill{width:max-content;max-width:100%}
 .card-stats{display:flex;flex:0 0 100%;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#ffffffb8;font-size:.72rem}
-.card-salary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card-date{flex:none}
+.card-salary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-brand-colors="false"] .card,:root[data-brand-colors="false"] .preview-card{--team:#858991!important}
 :root[data-logos="false"] .team-icon{display:none}
 :root[data-skills="false"] .card-extra>.meta-pill,:root[data-skills="false"] .preview-meta{display:none}
-:root[data-salary="false"] .card-salary,:root[data-date="false"] .card-date{display:none}
+:root[data-salary="false"] .card-salary{display:none}
 :root[data-animations="false"] *, :root[data-animations="false"] *::before, :root[data-animations="false"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 :root[data-density="compact"] .card-extra{gap:5px;margin-bottom:7px}:root[data-density="compact"] .card h3{margin-block:11px 8px}:root[data-density="compact"] .card{min-height:calc(230px * var(--card-scale,1))}
 :root[data-density="spacious"] .card-extra{gap:12px;margin-block:4px 16px}:root[data-density="spacious"] .card h3{margin-block:23px 19px}:root[data-density="spacious"] .card{min-height:calc(310px * var(--card-scale,1))}
