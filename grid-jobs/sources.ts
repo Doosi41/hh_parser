@@ -28,7 +28,7 @@ type HHOptions = { country?: HHCountry; onPartial: (loaded: number, total: numbe
 type Load = (download: Download, regional?: HHOptions) => Promise<Listing[]>;
 
 let hhTokenCache:{value:string;expires:number;host:string}|undefined;
-async function hhAccessToken(host:string,forceCredentials=false):Promise<string|undefined> {
+export async function hhAccessToken(host:string,forceCredentials=false):Promise<string|undefined> {
   const saved=forceCredentials ? '' : process.env.HH_ACCESS_TOKEN?.trim();
   if (saved) return saved;
   const clientId=process.env.HH_CLIENT_ID?.trim();

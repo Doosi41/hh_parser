@@ -48,7 +48,7 @@ export function atsRef(value:string): AtsRef | undefined {
 
 type GetJSON = (url:string) => Promise<unknown>;
 
-export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:boolean; remoteOnly?:boolean} = {}): Promise<Candidate[]> {
+export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:boolean; remoteOnly?:boolean; full?:boolean} = {}): Promise<Candidate[]> {
   const {provider,board,id,region}=ref;
   const component=encodeURIComponent(board);
   let endpoint:string;
@@ -66,7 +66,7 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
   }
   const payload = await get(endpoint);
   const body = record(payload);
-  let results = provider === 'Lever' ? list(payload) : provider === 'Pinpoint' ? list(body.data) :
+  let results = provider === 'Lever' || provider === 'SmartRecruiters' && id ? list(payload) : provider === 'Pinpoint' ? list(body.data) :
     provider === 'Greenhouse' && id ? [payload] : provider === 'Ashby' || !id ? list(body.jobs ?? body.content) : list(payload);
   if (provider === 'SmartRecruiters' && !id) {
     const summaries = results.map(record).filter(row => !options.remoteOnly || record(row.location).remote === true).slice(0,12);
@@ -78,7 +78,7 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
       if (text(record(detail).id) === postingId) results.push(detail);
     }
   }
-  return results.slice(0,500).flatMap(item => {
+  return results.slice(0,options.full && id ? results.length : 500).flatMap(item => {
     const row = record(item);
     if (row.isListed === false || row.active === false || row.visibility && row.visibility !== 'PUBLIC') return [];
     const deadline = Date.parse(text(row.deadline_at));
@@ -95,12 +95,21 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
     const location = text(row.location ?? record(row.categories).location) ||
       [...new Set([locationData.name,locationData.city,locationData.region,locationData.country].map(text).filter(Boolean))].join(', ');
     const sections = list(record(row.jobAd).sections).map(section => Object.values(record(section)).map(value => text(record(value).text)).join(' ')).join(' ');
+    let description = text(row.descriptionPlain ?? row.content ?? row.description) || sections;
+    if (options.full) {
+      if (provider === 'Lever') {
+        description = [description,...list(row.lists).flatMap(item=>[text(record(item).text),text(record(item).content)]),
+          text(row.additionalPlain ?? row.additional)].filter(Boolean).join('\n\n');
+      } else if (provider === 'SmartRecruiters') {
+        description = Object.values(record(record(row.jobAd).sections)).map(section=>text(record(section).text)).filter(Boolean).join('\n\n') || description;
+      } else if (!description) description = text(row.descriptionHtml);
+    }
     const workplace = text(row.workplaceType ?? row.workplace_type).toLowerCase();
     const remote = row.isRemote === true || locationData.remote === true || workplace === 'remote' ||
       !workplace && row.isRemote !== false && locationData.remote !== false && /\bremote\b/i.test(location);
     const confirmedCompany=text(row.company_name ?? row.companyName ?? record(row.company).name);
     return [{title,company:confirmedCompany || text(body.name) || board,companyConfirmed:Boolean(confirmedCompany),
-      location,description:text(row.descriptionPlain ?? row.content ?? row.description) || sections,
+      location,description,
       original,apply:apply || undefined,ats:{provider,board,id:candidateId || undefined,region},
       reference:text(String(row.requisition_id ?? row.refNumber ?? '')),
       date:text(row.publishedAt ?? row.first_published ?? row.releasedDate ?? row.updated_at) ||
