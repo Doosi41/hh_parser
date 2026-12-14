@@ -18,5 +18,5 @@ export type Density = 'compact'|'comfortable'|'spacious';
 export interface CustomizationSettings {
   version:1; theme:ThemeMode; preset:CardPreset; columns:1|2|3|4; pageSize:6|9|12|18|24|36; radius:number;
   cardScale:number; textScale:number; density:Density; brandColors:boolean; animations:boolean;
-  logos:boolean; skills:boolean; salary:boolean; date:boolean;
+  logos:boolean; skills:boolean; salary:boolean;
 }

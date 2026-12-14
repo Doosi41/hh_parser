@@ -12,14 +12,14 @@ export function validateSettings(input:unknown):CustomizationSettings|null {
   if (![1,2,3,4].includes(Number(value.columns)) || !Number.isFinite(value.radius) || !Number.isFinite(value.cardScale) || !Number.isFinite(value.textScale)) return null;
   const pageSize=value.pageSize===undefined?defaultSettings.pageSize:Number(value.pageSize);
   if(![6,9,12,18,24,36].includes(pageSize))return null;
-  for (const key of ['brandColors','animations','logos','skills','salary','date']) if (typeof value[key]!=='boolean') return null;
+  for (const key of ['brandColors','animations','logos','skills','salary']) if (typeof value[key]!=='boolean') return null;
   return {
     version:1,theme:value.theme as CustomizationSettings['theme'],preset:value.preset as CardPreset,
     columns:Number(value.columns) as CustomizationSettings['columns'],pageSize:pageSize as CustomizationSettings['pageSize'],radius:clamp(value.radius as number,0,32),
     cardScale:clamp(value.cardScale as number,.85,1.15),textScale:clamp(value.textScale as number,.85,1.2),
     density:value.density as CustomizationSettings['density'],brandColors:value.brandColors as boolean,
     animations:value.animations as boolean,logos:value.logos as boolean,skills:value.skills as boolean,
-    salary:value.salary as boolean,date:value.date as boolean,
+    salary:value.salary as boolean,
   };
 }
 function clamp(value:number,min:number,max:number){return Math.min(max,Math.max(min,value));}

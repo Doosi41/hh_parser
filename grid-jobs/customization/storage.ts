@@ -21,7 +21,6 @@ export function applySettings(settings:CustomizationSettings):void {
   root.dataset.logos=String(settings.logos);
   root.dataset.skills=String(settings.skills);
   root.dataset.salary=String(settings.salary);
-  root.dataset.date=String(settings.date);
   root.style.setProperty('--grid-columns',String(settings.columns));
   root.style.setProperty('--card-radius',`${settings.radius}px`);
   root.style.setProperty('--card-scale',String(settings.cardScale));

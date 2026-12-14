@@ -35,3 +35,9 @@ test('rejects unknown versions, presets, and executable fields',()=>{
   assert.equal(parseSettings(JSON.stringify({...defaultSettings,preset:'https://example.test/theme.js'})),null);
   assert.equal(parseSettings(JSON.stringify({...defaultSettings,script:'alert(1)'})),null);
 });
+
+test('legacy date visibility does not invalidate other appearance preferences',()=>{
+  const settings=validateSettings({...defaultSettings,date:true,columns:2});
+  assert.equal(settings.columns,2);
+  assert.equal('date' in settings,false);
+});
