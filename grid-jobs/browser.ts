@@ -1,5 +1,5 @@
 import {setupLanguage, locationLabel, t} from './language.js';
-import { locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
@@ -428,7 +428,7 @@ function matchesCatalog(job:Job) {
 function draw() {
   updateTracker();
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const list = (showingSaved ? activeSaved() : jobs).flatMap(job => {
+  const list = uniqueListings((showingSaved ? activeSaved() : jobs).flatMap(job => {
     const info = job.motorsport;
     const url = jobURL(job);
     if (!url || !info) return [];
@@ -447,7 +447,7 @@ function draw() {
     const matchingSkills = [...selectedSkills].filter(skill=>mentioned.has(skill)).length;
     if (selectedSkills.size && (byId<HTMLSelectElement>('skill-mode').value === 'all' ? matchingSkills !== selectedSkills.size : matchingSkills === 0)) return [];
     return [{job,url}];
-  });
+  }));
   for (const button of byId('disciplines').querySelectorAll('button')) {
     button.setAttribute('aria-pressed',String(button.dataset.category === facets.category.value));
   }

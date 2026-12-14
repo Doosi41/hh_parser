@@ -353,3 +353,18 @@ export const racingTeamIcons: Readonly<Record<string,string>> = {
   'Prodrive Motorsport':'prodrive.png',
   'Aston Martin F1':'aston.png',
 };
+
+export function uniqueListings<T extends {job:{id:string}; url:URL}>(items:T[]):T[] {
+  const ids = new Set<string>();
+  const links = new Set<string>();
+  return items.filter(({job,url})=>{
+    const link = new URL(url);
+    for (const key of [...link.searchParams.keys()]) {
+      if (/^(utm_|gclid$|fbclid$)/i.test(key)) link.searchParams.delete(key);
+    }
+    if (ids.has(job.id) || links.has(link.href)) return false;
+    ids.add(job.id);
+    links.add(link.href);
+    return true;
+  });
+}
