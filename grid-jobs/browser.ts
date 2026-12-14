@@ -390,9 +390,9 @@ function draw() {
     t('Showing {range} of {total}', {range:`${start+1}–${Math.min(start+pageSize,list.length)}`, total:list.length}) : t('0 vacancies');
   const empty = byId('empty');
   empty.hidden = list.length > 0 || (loading && !showingSaved);
-  empty.textContent = showingSaved ? (activeSaved().length ? 'No saved vacancies match these filters.' : 'Saved vacancies will appear here.') :
+  empty.textContent = t(showingSaved ? (activeSaved().length ? 'No saved vacancies match these filters.' : 'Saved vacancies will appear here.') :
     loading ? (catalog==='regional'?'Loading HeadHunter vacancies…':'Loading vacancies from employers…') : failed ? (catalog==='regional'?'HeadHunter is temporarily unavailable.':'Employer feeds are temporarily unavailable.') :
-    jobs.length ? 'No vacancies match these filters.' : 'There are no verified vacancies available right now.';
+    jobs.length ? 'No vacancies match these filters.' : 'There are no verified vacancies available right now.');
   const pager = byId('pages');
   pager.hidden = pages < 2;
   function button(label:string,target:number,disabled:boolean) {
