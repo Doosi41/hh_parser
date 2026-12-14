@@ -1,5 +1,6 @@
+import {cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
 import {setupLanguage, locationLabel, t} from './language.js';
-import { applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
@@ -323,29 +324,167 @@ vacancyDialog.onclose = () => {
   if (!vacancyDialog.open) detailRequest?.abort();
 };
 
-async function showDescription(job:Job) {
+function renderDetails(job:Job,original:URL,body:string,deadline='') {
+  const lang=document.documentElement.lang;
+  const summary=byId('vacancy-summary');
+  renderSections(summary,body);
+  translationControl(byId('vacancy-translation'),original,body,summary);
+  renderPay(byId('vacancy-pay'),salaryLines(job.salary,body));
+  const facts=byId('vacancy-facts');
+  for(const child of facts.querySelectorAll('.extra-fact')) child.remove();
+  function fact(label:string,value:string,wide=false) {
+    if (!value) return;
+    const pair=element('div','','extra-fact'+(wide?' wide':''));
+    pair.append(element('dt',t(label)),element('dd',value));
+    facts.append(pair);
+  }
+  fact('Published',publishedDate(job.date,lang));
+  if (deadline && Number.isFinite(Date.parse(deadline))) {
+    const dateOnly=/^\d{4}-\d{2}-\d{2}$/.test(deadline);
+    fact('Application deadline',new Date(deadline).toLocaleString(lang,dateOnly ?
+      {dateStyle:'medium',timeZone:'UTC'} : {dateStyle:'medium',timeStyle:'short'}));
+  }
+  const eligibility=kyrgyzstanEligibility(job.location,body);
+  const kg=eligibility==='unknown' ? job.kyrgyzstan_eligibility : eligibility;
+  fact('Work from Kyrgyzstan',t(kg==='eligible'?'Location matches':kg==='restricted'?'Location restricted':'Not confirmed'));
+  for(const item of evidence(body)) fact(item.label,item.body,true);
+  const profile=byId<HTMLInputElement>('profile-skills');
+  function match() {
+    const {names,mine,basis,matched,required}=skillMatch(job,body,profile.value);
+    byId('vacancy-skills').replaceChildren(...names.map(name=>{
+      const yes=mine.has(name.toLowerCase());
+      const known=mine.size && basis.includes(name);
+      return element('span',(known ? yes?'✓ ':'− ':'')+name,'meta-pill'+(known ? yes?' hit':' miss':''));
+    }));
+    byId('match-score').textContent=!basis.length ? t('No skills listed') : !mine.size ? '' :
+      t(required?'Required skills':'Skills mentioned')+' · '+Math.round(matched/basis.length*100)+'% ('+matched+'/'+basis.length+')';
+  }
+  profile.oninput=()=>{
+    try {localStorage.setItem('grid-profile-skills',profile.value);byId('profile-error').textContent='';}
+    catch {byId('profile-error').textContent=t('Changes may be lost on reload.');}
+    match();
+  };
+  match();
+}
+
+function vacancyTools(job:Job,original:URL) {
+  const save=byId<HTMLButtonElement>('vacancy-save');
+  function sync() {
+    save.textContent=t(saved.has(job.id)?'Remove saved vacancy':'Save vacancy');
+    save.setAttribute('aria-pressed',String(saved.has(job.id)));
+  }
+  sync();
+  save.onclick=()=>{
+    if (saved.has(job.id)) saved.delete(job.id);
+    else saved.set(job.id,job);
+    persist();
+    sync();
+    draw();
+  };
+  const copy=byId<HTMLButtonElement>('vacancy-copy');
+  copy.textContent=t('Copy link');
+  copy.onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(original.href);
+      copy.textContent=t('Copied');
+    } catch { window.prompt(t('Copy link'),original.href); }
+  };
+  const note=byId<HTMLTextAreaElement>('job-note');
+  const noteKey='grid-note:'+job.id;
+  const state=byId('note-status');
+  state.textContent=t('Only in this browser');
+  note.value='';
+  try {note.value=localStorage.getItem(noteKey) ?? '';} catch {state.textContent=t('Changes may be lost on reload.');}
+  byId<HTMLDetailsElement>('vacancy-notes').open=!!note.value;
+  byId<HTMLDetailsElement>('profile-editor').open=false;
+  byId('profile-error').textContent='';
+  note.oninput=()=>{
+    try {
+      if (note.value) localStorage.setItem(noteKey,note.value);
+      else localStorage.removeItem(noteKey);
+      state.textContent=t('Only in this browser');
+    } catch {state.textContent=t('Changes may be lost on reload.');}
+  };
+  const related=byId('vacancy-related');
+  related.replaceChildren();
+  const {same,similar}=relatedJobs(job,jobs);
+  function suggestions(title:string,items:Job[]) {
+    const section=element('section');
+    for (const other of items) {
+      const otherURL=jobURL(other);
+      if (!otherURL) continue;
+      const button=element('button');
+      button.type='button';
+      button.append(element('strong',other.title),element('small',[other.company,other.location].filter(Boolean).join(' · ')));
+      button.onclick=()=>openVacancy(other,otherURL);
+      section.append(button);
+      if (section.childElementCount===3) break;
+    }
+    if (!section.childElementCount) return;
+    section.prepend(element('h3',t(title)));
+    related.append(section);
+  }
+  suggestions('More from this company',same);
+  suggestions('Similar jobs',similar);
+}
+try {byId<HTMLInputElement>('profile-skills').value=localStorage.getItem('grid-profile-skills') ?? '';} catch {}
+
+async function showDescription(job:Job,original:URL) {
   detailRequest?.abort();
   const request = new AbortController();
   detailRequest = request;
-  const summary = byId('vacancy-summary');
   const status = byId('vacancy-loading');
-  summary.textContent = job.excerpt ?? '';
+  renderDetails(job,original,cleanText(job.excerpt ?? ''));
   status.textContent = t('Loading full description…');
   const params = new URLSearchParams({catalog,detail:job.id});
   try {
     const response = await fetch('/api/jobs?'+params,{signal:AbortSignal.any([request.signal,AbortSignal.timeout(16000)])});
     if (!response.ok) throw new Error('Posting unavailable');
-    const {description} = await response.json();
+    const {description,deadline} = await response.json();
     if (request.signal.aborted) return;
     if (typeof description !== 'string' || !description.trim()) throw new Error('Empty description');
-    summary.textContent = description;
+    renderDetails(job,original,cleanText(description),typeof deadline==='string' ? deadline : '');
     status.textContent = '';
   } catch {
     if (!request.signal.aborted) status.textContent = t('Full description unavailable here. Check the original listing.');
   }
 }
 
+function vacancyBrand(job:Job) {
+  const brandColors:Record<string,string> = {
+    'Planet Labs':'#00a3b4','Scuderia Ferrari':'#e4002b','Ferrari':'#e4002b','Canonical':'#f04e23','The Qt Group':'#41cd52','Qt Group':'#41cd52',
+    'Red Bull Racing':'#3674b8','Racing Bulls':'#3674b8','Williams Racing':'#00a0e4','Mercedes-AMG F1':'#00a19b',
+    'McLaren Racing':'#ff8000','Aston Martin F1':'#00665e','Audi F1':'#e4002b','Haas F1':'#e10600','Alpine F1':'#0090ff',
+    'Formula 1':'#e10600','FIA':'#17479e','Porsche Motorsport':'#d5001c','Prodrive Motorsport':'#c8102e',
+    'Red Hat':'#ee0000','MongoDB':'#13aa52','CoreWeave':'#1676c9','Pinterest':'#bd081c','Datadog':'#632ca6',
+    'Waymo':'#4285f4','IonQ':'#4d3bbf','OpenAI':'#10a37f','Cloudflare':'#f38020','NVIDIA':'#76b900',
+    'Microsoft':'#0078d4','Google':'#4285f4','Amazon':'#ff9900','Apple':'#707070','Meta':'#0866ff',
+  };
+  const identity = teamIdentity[job.company];
+  const brand = brandColors[job.company] ?? identity?.surface ?? '#e10600';
+  return brand;
+}
+function vacancyLogo(job:Job) {
+  const icon = Object.hasOwn(racingTeamIcons,job.company) ? racingTeamIcons[job.company] : undefined;
+  let logoURL = icon ? '/team-icons/'+icon : '';
+  if (!logoURL && job.company_url) {
+    try { logoURL = new URL('/favicon.ico',job.company_url).href; } catch { /* no valid official URL */ }
+  }
+  return {icon,logoURL};
+}
 function openVacancy(job:Job,url:URL) {
+  vacancyDialog.style.setProperty('--company-color',appearance.brandColors ? vacancyBrand(job) : 'var(--red)');
+  const mark=byId('vacancy-mark');
+  const {logoURL}=vacancyLogo(job);
+  mark.textContent=job.company.slice(0,1);
+  mark.hidden=!appearance.logos;
+  if (logoURL && appearance.logos && !/\b(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com)\//i.test(logoURL)) {
+    const img=element('img');
+    img.alt='';
+    img.onerror=()=>{if (mark.contains(img)) mark.textContent=job.company.slice(0,1);};
+    img.src=logoURL;
+    mark.replaceChildren(img);
+  }
   const info = job.motorsport!;
   byId('vacancy-company').textContent = job.company;
   byId('vacancy-title').textContent = job.title;
@@ -361,19 +500,13 @@ function openVacancy(job:Job,url:URL) {
   fact('Category',info.categories.map(c=>t(c)).join(' · '));
   if (info.work !== 'Unspecified') fact('Work format',t(info.work));
   if (info.employment && info.employment !== 'Unspecified') fact('Employment type',t(info.employment));
-  const levels = jobLevels(job).filter(level=>level !== 'Unspecified').map(level=>t(level));
+  const levels = jobLevels(job).filter(level=>level !== 'Unspecified' && level !== info.employment).map(level=>t(level));
   const requirement = job.experience_requirement ?? experienceRequirement(job);
   if (requirement.min_years !== undefined) {
     const years = requirement.max_years ? requirement.min_years+'–'+requirement.max_years : requirement.min_years+'+';
     levels.push(t('{n} years',{n:years}));
   } else if (requirement.status === 'not_required') levels.push(t('No experience required'));
   fact('Experience',levels.join(' · '));
-  fact('Salary',job.salary);
-  void showDescription(job);
-  const skills = byId('vacancy-skills');
-  const tags = new Set([...(job.skills_mentioned ?? extractSkills(job.title,job.tags)),...job.skills_required ?? [],...job.skills_preferred ?? []]);
-  skills.replaceChildren(...Array.from(tags,skill=>element('span',skill,'meta-pill')));
-  byId('vacancy-tech').hidden = !tags.size;
   const actions = byId('vacancy-actions');
   actions.replaceChildren();
   function action(destination:URL,label:string) {
@@ -386,9 +519,12 @@ function openVacancy(job:Job,url:URL) {
     actions.append(link);
   }
   const original = job.is_verified && applicationURL(job.source,job.original_url ?? '');
+  vacancyTools(job,original || url);
+  void showDescription(job,original || url);
   if (original && original.href !== url.href) action(original,'Full description');
   action(url,job.direct_apply_url === url.href ? 'Apply now' : 'Open original listing');
-  vacancyDialog.showModal();
+  if (!vacancyDialog.open) vacancyDialog.showModal();
+  else byId('vacancy-body').focus({preventScroll:true});
   byId('vacancy-body').scrollTop = 0;
 }
 
@@ -410,25 +546,11 @@ function card(variants:{job:Job;url:URL}[], index=0) {
     photo.addEventListener('error',()=>photo.remove(),{once:true});
     article.append(photo);
   }
-  const brandColors:Record<string,string> = {
-    'Scuderia Ferrari':'#e4002b','Ferrari':'#e4002b','Canonical':'#f04e23','The Qt Group':'#41cd52','Qt Group':'#41cd52',
-    'Red Bull Racing':'#3674b8','Racing Bulls':'#3674b8','Williams Racing':'#00a0e4','Mercedes-AMG F1':'#00a19b',
-    'McLaren Racing':'#ff8000','Aston Martin F1':'#00665e','Audi F1':'#e4002b','Haas F1':'#e10600','Alpine F1':'#0090ff',
-    'Formula 1':'#e10600','FIA':'#17479e','Porsche Motorsport':'#d5001c','Prodrive Motorsport':'#c8102e',
-    'Red Hat':'#ee0000','MongoDB':'#13aa52','CoreWeave':'#1676c9','Pinterest':'#bd081c','Datadog':'#632ca6',
-    'Waymo':'#4285f4','IonQ':'#4d3bbf','OpenAI':'#10a37f','Cloudflare':'#f38020','NVIDIA':'#76b900',
-    'Microsoft':'#0078d4','Google':'#4285f4','Amazon':'#ff9900','Apple':'#707070','Meta':'#0866ff',
-  };
-  const identity = teamIdentity[job.company];
-  const brand = brandColors[job.company] ?? identity?.surface ?? '#e10600';
+  const brand = vacancyBrand(job);
   article.style.setProperty('--team',brand);
   const top = element('div','','card-top');
   const employer = element('span','','team');
-  const icon = Object.hasOwn(racingTeamIcons,job.company) ? racingTeamIcons[job.company] : undefined;
-  let logoURL = icon ? '/team-icons/'+icon : '';
-  if (!logoURL && job.company_url) {
-    try { logoURL = new URL('/favicon.ico',job.company_url).href; } catch { /* no valid official URL */ }
-  }
+  const {icon,logoURL}=vacancyLogo(job);
   if (logoURL && appearance.logos) {
     const logo = element('img','','team-icon');
     if (icon) logo.classList.add('is-local');

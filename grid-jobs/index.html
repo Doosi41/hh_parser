@@ -131,22 +131,40 @@
 <dialog id="vacancy-dialog" aria-labelledby="vacancy-title">
   <div class="vacancy-panel">
     <form method="dialog" class="vacancy-head">
-      <strong id="vacancy-company"></strong>
+      <span id="vacancy-mark" aria-hidden="true"></span><strong id="vacancy-company"></strong>
       <button aria-label="Close" autofocus>×</button>
     </form>
     <div id="vacancy-body" tabindex="0">
       <h2 id="vacancy-title"></h2>
       <p id="vacancy-place"></p>
+      <div class="vacancy-tools">
+        <button id="vacancy-save" type="button"></button>
+        <button id="vacancy-copy" type="button">Copy link</button>
+        <span id="vacancy-translation"></span>
+      </div>
       <dl id="vacancy-facts"></dl>
+      <div id="vacancy-pay"></div>
+      <section id="vacancy-tech">
+        <h3>Technology skills</h3>
+        <output id="match-score"></output>
+        <div id="vacancy-skills" class="meta-pills"></div>
+        <details id="profile-editor">
+          <summary>My skills</summary>
+          <label><span>Separate skills with commas</span><input id="profile-skills" placeholder="Python, SQL, React" maxlength="1500"></label>
+        </details>
+        <small id="profile-error" role="status"></small>
+      </section>
       <section class="vacancy-description">
         <h3>Job description</h3>
         <p id="vacancy-loading" role="status"></p>
-        <p id="vacancy-summary"></p>
+        <div id="vacancy-summary"></div>
       </section>
-      <section id="vacancy-tech">
-        <h3>Technology skills</h3>
-        <div id="vacancy-skills" class="meta-pills"></div>
-      </section>
+      <details id="vacancy-notes">
+        <summary>My notes</summary>
+        <textarea id="job-note" aria-label="My notes" rows="4" maxlength="8000"></textarea>
+        <small id="note-status" role="status"></small>
+      </details>
+      <div id="vacancy-related"></div>
     </div>
     <div id="vacancy-actions"></div>
   </div>
