@@ -497,6 +497,11 @@ function focusVacancies() {
   byId('vacancies').scrollIntoView({block:'start'});
 }
 
+byId('footer-saved').onclick = () => {
+  tab(true);
+  focusVacancies();
+};
+
 for (const [id,scope] of [['catalog-racing','racing'],['catalog-regional','regional'],['catalog-industry','industry']] as const) {
   const button = byId(id);
   button.onclick = () => switchCatalog(scope);
