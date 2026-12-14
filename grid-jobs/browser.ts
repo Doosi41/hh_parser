@@ -204,7 +204,7 @@ function updateFacets() {
   ];
   const available = new Set(pool.flatMap(job=>job.motorsport?.categories ?? []));
   byId('disciplines').replaceChildren(...shortcuts.filter(([,category])=>available.has(category)).map(([label,category])=>{
-    const button = element('button',label);
+    const button = element('button',t(label));
     button.type = 'button';
     button.dataset.category = category;
     button.onclick = () => {
