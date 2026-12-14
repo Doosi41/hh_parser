@@ -400,8 +400,7 @@ function draw() {
     item.onclick = () => {
       page = target;
       draw();
-      byId('board-title').focus({preventScroll:true});
-      byId('vacancies').scrollIntoView({block:'start'});
+      focusVacancies();
     };
     return item;
   }
@@ -491,6 +490,11 @@ function switchCatalog(next:Catalog, updateUrl = true) {
   updateFacets();
   tab(false);
   void load();
+}
+
+function focusVacancies() {
+  byId('board-title').focus({preventScroll:true});
+  byId('vacancies').scrollIntoView({block:'start'});
 }
 
 for (const [id,scope] of [['catalog-racing','racing'],['catalog-regional','regional'],['catalog-industry','industry']] as const) {
