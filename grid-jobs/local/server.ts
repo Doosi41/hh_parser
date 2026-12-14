@@ -9,6 +9,7 @@ const files = new Map([
   ['/customize.html',['dist/customize.html','text/html; charset=utf-8']],
   ['/style.css',['dist/style.css','text/css; charset=utf-8']],
   ['/types.js',['dist/types.js','text/javascript; charset=utf-8']],
+  ['/language.js',['dist/language.js','text/javascript; charset=utf-8']],
   ['/browser.js',['dist/browser.js','text/javascript; charset=utf-8']],
   ['/customize.js',['dist/customize.js','text/javascript; charset=utf-8']],
   ['/themes/registry.js',['dist/themes/registry.js','text/javascript; charset=utf-8']],
