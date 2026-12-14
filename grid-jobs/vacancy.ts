@@ -93,3 +93,17 @@ export function salaryLines(salary:string,body:string) {
   }
   return [...new Set(output)];
 }
+
+type Rates={date:string;usd:Record<string,number>};
+export function convertPay(line:string,rates:Rates,target:string,lang:string) {
+  const unit=line.match(/\b(USD|KGS|KZT|RUB|RUR|GBP|EUR)\b/i)?.[0];
+  if (!unit) return line;
+  const from=rates.usd[unit.toLowerCase().replace('rur','rub')];
+  const to=rates.usd[target.toLowerCase()];
+  if (!(from>0 && to>0)) throw new Error('Missing rate');
+  const format=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
+  const amount=/\$?\d+(?:,\d{3})*(?:\.\d+)?/g;
+  const index=line.indexOf(unit);
+  const replace=(s:string)=>s.replace(amount,n=>format.format(Number(n.replace(/[$,]/g,''))*to/from));
+  return index===0 ? target+replace(line.slice(unit.length)) : replace(line.slice(0,index))+target+line.slice(index+unit.length);
+}
