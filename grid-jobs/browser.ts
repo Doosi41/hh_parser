@@ -120,14 +120,14 @@ function updateLocations(pool:Job[]) {
   const select = facets.country;
   const previous = select.value;
   const locations = pool.map(jobLocation);
-  select.replaceChildren(new Option('All locations',''));
+  select.replaceChildren(new Option(t('All locations'),''));
   for (const key of ['regions','countries'] as const) {
     const values = new Set(locations.flatMap(item => [...item[key]]));
     if (!values.size) continue;
     const group = document.createElement('optgroup');
-    group.label = key === 'regions' ? 'Regions' : 'Countries';
+    group.label = t(key === 'regions' ? 'Regions' : 'Countries');
     for (const name of [...values].sort()) {
-      group.append(new Option(name === 'United States' ? 'United States (USA)' : name,name));
+      group.append(new Option(locationLabel(name),name));
     }
     select.append(group);
   }
