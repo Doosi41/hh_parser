@@ -307,6 +307,13 @@ html:has(#ad-dialog[open]){overflow:hidden}
 .language-switch:hover{border-color:var(--muted)}
 .language-switch:focus-within{outline:2px solid #ff514c;outline-offset:2px}
 .language-switch select{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+html:not(:lang(en)) h1,html:not(:lang(en)) h2{
+  font-family:Arial,sans-serif;
+  letter-spacing:-.04em;
+  line-height:1.02;
+  overflow-wrap:anywhere;
+}
+html:not(:lang(en)) .hero h1{font-size:clamp(1.65rem,6vw,4.2rem)}
 @media(max-width:800px){
   .topbar nav{gap:2px}
   .topbar nav button,.topbar nav .nav-link{padding-inline:7px;font-size:.8rem}

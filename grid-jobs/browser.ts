@@ -443,17 +443,16 @@ function updateCatalogHeading() {
   const industry = catalog === 'industry';
   byId('catalog-hero').classList.toggle('hero-regional',regional);
   byId('catalog-hero').classList.toggle('hero-racing',!regional && !industry);
-  byId('catalog-eyebrow').textContent = regional ? 'HeadHunter vacancies' :
-    industry ? 'Global technology industries' : 'Formula 1 & motorsport careers';
-  byId('headline-prefix').textContent = 'WORK IN';
-  byId('headline-region').textContent = regional ? 'HEADHUNTER.' : industry ? 'TECH INDUSTRIES.' : 'MOTORSPORT.';
-  byId('catalog-description').textContent = regional
+  byId('catalog-eyebrow').textContent = t(regional ? 'HeadHunter vacancies' :
+    industry ? 'Global technology industries' : 'Formula 1 & motorsport careers');
+  byId('headline-prefix').textContent = t('WORK IN');
+  byId('headline-region').textContent = t(regional ? 'HEADHUNTER.' : industry ? 'TECH INDUSTRIES.' : 'MOTORSPORT.');
+  byId('catalog-description').textContent = t(regional
     ? 'Browse IT vacancies and apply directly on HeadHunter.'
     : industry
     ? 'Explore IT careers across aerospace, infrastructure, manufacturing, science, space and emerging technology.'
-    : 'Find open roles across racing teams, championships and the companies behind them.';
-  document.title = regional ? 'GRIDJOBS — HeadHunter vacancies' :
-    industry ? 'GRIDJOBS — Global IT careers' : 'GRIDJOBS — Motorsport careers';
+    : 'Find open roles across racing teams, championships and the companies behind them.');
+  document.title = 'GRIDJOBS — ' + t(regional ? 'HeadHunter vacancies' : industry ? 'Global IT jobs' : 'Motorsport');
   byId('catalog-racing').setAttribute('aria-pressed',String(!regional && !industry));
   byId('catalog-regional').setAttribute('aria-pressed',String(regional));
   byId('catalog-industry').setAttribute('aria-pressed',String(industry));
