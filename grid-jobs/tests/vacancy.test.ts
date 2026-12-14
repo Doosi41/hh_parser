@@ -14,3 +14,11 @@ test('separates required skills from optional mentions and ignores profile case'
   assert.equal(skillMatch(job,'','').required,false);
   assert.equal(splitDescription(body)[1].label,'Nice to have');
 });
+
+test('respects salary periods and converts a range without changing its units',()=>{
+  const body=cleanText('US hourly rates\nUndergraduate Rate\n$40&mdash;$40 USD');
+  assert.deepEqual(salaryLines('',body),['Undergraduate Rate · $40 USD / hour']);
+  assert.equal(convertPay('1,000–2,000 USD / month',{usd:{usd:1,kgs:88}},'KGS','en'),'88,000–176,000 KGS / month');
+  assert.equal(convertPay('100 RUR',{usd:{rub:100,usd:1}},'USD','en'),'1 USD');
+  assert.deepEqual(salaryLines('','No pay disclosed'),[]);
+});
