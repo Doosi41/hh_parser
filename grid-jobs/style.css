@@ -71,8 +71,9 @@ input,select{width:100%;min-width:0;height:40px;padding:8px 11px;border:1px soli
 }
 .footer-info .brand{color:var(--ink);font-size:1.85rem}
 .footer-info p{max-width:210px;margin:14px 0 0}
-.sponsor-slot{display:grid;align-content:start;justify-items:start}
+.footer-links,.sponsor-slot{display:grid;align-content:start;justify-items:start}
 .footer strong{margin-bottom:12px;color:var(--ink);font-size:1rem}
+.footer-links :is(a,button){display:flex;align-items:center;min-height:32px}
 .footer :is(a,button):hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .sponsor-logo{
   display:grid;
