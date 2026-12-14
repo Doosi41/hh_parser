@@ -415,10 +415,22 @@ function tab(savedOnly:boolean) {
   page = 1;
   draw();
 }
+function updateFeedStatus() {
+  const regional = catalog === 'regional';
+  const status = byId('feed-status');
+  if (loading) status.textContent = t(regional ? 'Checking HeadHunter' : 'Checking employer feeds');
+  else if (failed) status.textContent = t(regional ? 'HeadHunter unavailable' : 'Employer feeds unavailable');
+  else {
+    const sources = feeds.get(catalog)?.data.sources ?? [];
+    const active = sources.filter(source => source.status === 'live' || source.status === 'cached').length;
+    const provider = regional ? 'HeadHunter' : t('{n} employer feeds',{n:active});
+    status.textContent = t('{n} vacancies',{n:jobs.length}) + ' · ' + provider;
+  }
+}
 async function load() {
   const version = ++loadVersion;
   loading = true;
-  byId('feed-status').textContent = catalog==='regional'?'Checking HeadHunter':'Checking employer feeds';
+  updateFeedStatus();
   failed = false;
   byId('retry').hidden = true;
   draw();
@@ -428,15 +440,12 @@ async function load() {
     jobs = feed.jobs;
     for (const job of jobs) if (saved.has(job.id)) saved.set(job.id,job);
     updateFacets();
-    const active = feed.sources.filter(source=>source.status === 'live' || source.status === 'cached').length;
-    byId('feed-status').textContent = catalog==='regional' ? `${jobs.length} vacancies · HeadHunter` : `${jobs.length} vacancies · ${active} employer feeds`;
   } catch {
     if (version !== loadVersion) return;
     failed = true;
     byId('retry').hidden = false;
-    byId('feed-status').textContent = catalog==='regional'?'HeadHunter unavailable':'Employer feeds unavailable';
   } finally {
-    if (version === loadVersion) { loading = false; draw(); }
+    if (version === loadVersion) { loading = false; updateFeedStatus(); draw(); }
   }
 }
 function updateCatalogHeading() {
@@ -546,6 +555,7 @@ window.addEventListener('gridjobs:appearance',event=>{
 setupLanguage(() => {
   updateCatalogHeading();
   updateThemeLabel();
+  updateFeedStatus();
   updateFacets();
   draw();
 });
