@@ -94,6 +94,13 @@ input,select{width:100%;min-width:0;height:40px;padding:8px 11px;border:1px soli
   font-size:.83rem;
 }
 .footer-bottom a:last-child{margin-left:auto;color:var(--ink)}
+@media(max-width:800px){
+  .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;padding-block:32px}
+  .footer-info,.sponsor-slot{grid-column:1/-1}
+  .footer-info p{max-width:none;margin-top:8px}
+  .sponsor-logo{min-height:76px}
+  .footer-links :is(a,button){min-height:40px}
+}
 .skeleton{pointer-events:none}.sk-line{display:block;height:10px;border-radius:var(--radius-pill);background:var(--surface-raised)}.sk-brand{width:48%;height:28px;margin-bottom:15px}.sk-category{width:28%;height:8px;margin-bottom:9px}.sk-title{width:88%;height:19px;margin-bottom:6px}.sk-title.short{width:59%}.sk-meta{width:72%;height:24px;margin:8px 0 15px}.sk-footer{width:100%;height:1px;margin-top:auto}
 .hero-regional h1 em{color:#ff514c}.hero-regional .eyebrow{color:#ffd2d0}.hero-regional .hero-action,.hero-regional .eyebrow::before{background:#d71020}.hero-regional .hero-action:hover{background:#ae0c19}.hero-regional{border-bottom-color:#d71020}
 .card .team-photo{display:block;width:100%;height:112px;flex:none;object-fit:cover;object-position:center;border-radius:8px;margin:0 0 14px}
