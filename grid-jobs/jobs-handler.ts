@@ -1,4 +1,4 @@
-import { vacancyDescription } from './resolver/details.ts';
+import { vacancyDetails } from './resolver/details.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { hhCountries, isTechJob, listingURL, verifiedJobURL } from './types.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
@@ -48,16 +48,16 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
     const detail = new URL(req.url ?? '/', 'http://localhost').searchParams.get('detail');
     if (detail !== null) {
       const job = visible.find(item=>item.id===detail);
-      let description = '';
+      let details = {description:''};
       if (job) {
-        try { description = await vacancyDescription(job,AbortSignal.timeout(9000)); }
+        try { details = await vacancyDetails(job,AbortSignal.timeout(9000)); }
         catch { /* The catalog preview remains usable when a source is unavailable. */ }
       }
       res.writeHead(job ? 200 : 404,{
         'Content-Type':'application/json; charset=utf-8',
-        'Cache-Control':description ? 'public, max-age=300, s-maxage=900' : 'no-store',
+        'Cache-Control':details.description ? 'public, max-age=300, s-maxage=900' : 'no-store',
       });
-      res.end(JSON.stringify({description}));
+      res.end(JSON.stringify(details));
       return;
     }
     res.writeHead(unavailable ? 503 : 200, {

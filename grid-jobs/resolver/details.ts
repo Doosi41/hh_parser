@@ -14,28 +14,28 @@ export function descriptionText(raw:string) {
     .replace(/\n{3,}/g,'\n\n').trim();
 }
 
-export async function vacancyDescription(job:Job,signal:AbortSignal) {
+export async function vacancyDetails(job:Job,signal:AbortSignal) {
   if (job.source==='HeadHunter') {
     const url=listingURL(job.source,job.source_url ?? job.url);
     const id=url?.pathname.match(/^\/vacancy\/(\d+)\/?$/)?.[1];
-    if (!url || !id) return '';
+    if (!url || !id) return {description:''};
     const token=await hhAccessToken(url.hostname);
     const headers:Record<string,string>={'HH-User-Agent':process.env.HH_USER_AGENT || 'GridJobs/0.3'};
     if (token) headers.Authorization='Bearer '+token;
     const response=await requestPublic('https://api.hh.ru/vacancies/'+id,signal,()=>false,undefined,headers);
-    if (response.status!==200) return '';
+    if (response.status!==200) return {description:''};
     const data=record(JSON.parse(response.body));
-    return String(data.id)===id && !data.archived ? descriptionText(text(data.description)) : '';
+    return String(data.id)===id && !data.archived ? {description:descriptionText(text(data.description)),deadline:text(data.expires_at)} : {description:''};
   }
   const url=job.is_verified && applicationURL(job.source,job.original_url ?? '');
-  if (!url) return '';
+  if (!url) return {description:''};
   const ref=atsRef(url.href);
   if (ref?.id) {
     const candidates=await atsCandidates(ref,async endpoint=>JSON.parse((await readATS(endpoint,signal)).body),{full:true});
     const description=candidates[0]?.description;
-    if (description) return descriptionText(description);
+    if (description) return {description:descriptionText(description),deadline:candidates[0].deadline};
   }
   const page=await readAllowed(url.href,signal);
   const posting=postingData(page.body).find(row=>normalized(text(row.title))===normalized(job.title));
-  return descriptionText(text(posting?.description));
+  return {description:descriptionText(text(posting?.description)),deadline:text(posting?.validThrough)};
 }
