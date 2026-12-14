@@ -1,5 +1,5 @@
 import {setupLanguage, locationLabel, t} from './language.js';
-import { groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
@@ -313,6 +313,60 @@ function jobLevels(job:Job) {
   if (job.motorsport?.categories.includes('Internships') && !levels.includes('Internship')) levels.push('Internship');
   return levels.length ? levels : ['Unspecified'];
 }
+const vacancyDialog = byId<HTMLDialogElement>('vacancy-dialog');
+vacancyDialog.onclick = event => {
+  if (event.target === vacancyDialog) vacancyDialog.close();
+};
+
+function openVacancy(job:Job,url:URL) {
+  const info = job.motorsport!;
+  byId('vacancy-company').textContent = job.company;
+  byId('vacancy-title').textContent = job.title;
+  byId('vacancy-place').textContent = job.location || t('Location not stated');
+  const facts = byId('vacancy-facts');
+  facts.replaceChildren();
+  function fact(label:string,value?:string) {
+    if (!value) return;
+    const pair = element('div');
+    pair.append(element('dt',t(label)),element('dd',value));
+    facts.append(pair);
+  }
+  fact('Category',info.categories.map(c=>t(c)).join(' · '));
+  if (info.work !== 'Unspecified') fact('Work format',t(info.work));
+  if (info.employment && info.employment !== 'Unspecified') fact('Employment type',t(info.employment));
+  const levels = jobLevels(job).filter(level=>level !== 'Unspecified').map(level=>t(level));
+  const requirement = job.experience_requirement ?? experienceRequirement(job);
+  if (requirement.min_years !== undefined) {
+    const years = requirement.max_years ? requirement.min_years+'–'+requirement.max_years : requirement.min_years+'+';
+    levels.push(t('{n} years',{n:years}));
+  } else if (requirement.status === 'not_required') levels.push(t('No experience required'));
+  fact('Experience',levels.join(' · '));
+  fact('Salary',job.salary);
+  const summary = byId('vacancy-summary');
+  summary.hidden = !job.excerpt;
+  summary.textContent = job.excerpt ?? '';
+  const skills = byId('vacancy-skills');
+  const tags = new Set([...(job.skills_mentioned ?? extractSkills(job.title,job.tags)),...job.skills_required ?? [],...job.skills_preferred ?? []]);
+  skills.replaceChildren(...Array.from(tags,skill=>element('span',skill,'meta-pill')));
+  byId('vacancy-tech').hidden = !tags.size;
+  const actions = byId('vacancy-actions');
+  actions.replaceChildren();
+  function action(destination:URL,label:string) {
+    const link = element('a',t(label)+' ↗');
+    link.href = destination.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.onclick = () => record(job);
+    link.onauxclick = event => { if (event.button === 1) record(job); };
+    actions.append(link);
+  }
+  const original = job.is_verified && applicationURL(job.source,job.original_url ?? '');
+  if (original && original.href !== url.href) action(original,'Full description');
+  action(url,job.direct_apply_url === url.href ? 'Apply now' : 'Open original listing');
+  vacancyDialog.showModal();
+  byId('vacancy-body').scrollTop = 0;
+}
+
 function card(variants:{job:Job;url:URL}[], index=0) {
   const {job,url} = variants[index];
   const article = element('article','','card');
@@ -431,7 +485,18 @@ function card(variants:{job:Job;url:URL}[], index=0) {
   link.target = '_blank';
   link.rel = 'noopener';
   link.setAttribute('aria-label',`${t('VIEW VACANCY')} — ${job.title}, ${job.company}`);
-  link.onclick = () => record(job);
+  link.setAttribute('aria-haspopup','dialog');
+  article.onclick = event => {
+    if (!(event.target instanceof Element) || event.target.closest('button,select,option')) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      if (link.contains(event.target)) record(job);
+      return;
+    }
+    if (!link.contains(event.target) && window.getSelection()?.toString()) return;
+    event.preventDefault();
+    link.focus({preventScroll:true});
+    openVacancy(job,url);
+  };
   link.onauxclick = event => { if (event.button === 1) record(job); };
   footer.append(link);
   const title = element('h3',job.title);

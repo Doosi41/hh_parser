@@ -367,3 +367,28 @@ html:not(:lang(en)) .facets>label,html:not(:lang(en)) .facets>div{align-content:
   #tracker summary::after{grid-area:1/3}
   .activity-row{grid-template-columns:minmax(0,1fr)}
 }
+
+#results .card:not(.skeleton),.listing-picker{cursor:pointer}
+html:has(#vacancy-dialog[open]){overflow:hidden}
+#vacancy-dialog{width:min(640px,calc(100% - 24px));max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 24px 90px #0006}
+#vacancy-dialog::backdrop{background:#050609ae;backdrop-filter:blur(6px)}
+.vacancy-panel{--inset:clamp(16px,4vw,30px);display:flex;flex-direction:column;max-height:90dvh;overflow-wrap:anywhere}
+.vacancy-head,#vacancy-actions{display:flex;align-items:center;gap:12px;padding:16px var(--inset)}
+.vacancy-head{border-bottom:1px solid var(--line)}
+.vacancy-head strong{border-left:4px solid var(--red);padding-left:12px;font-weight:750}
+.vacancy-head button{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--canvas);color:inherit;font-size:1.55rem;line-height:1}
+#vacancy-body{padding:var(--inset);overflow:auto;overscroll-behavior:contain}
+#vacancy-title{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.02}
+#vacancy-place{margin:10px 0 0;color:var(--muted)}
+#vacancy-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin:20px 0 0}
+#vacancy-facts dt{color:var(--muted);font-size:.82rem}
+#vacancy-facts dd{margin:2px 0 0;font-weight:650}
+#vacancy-summary{line-height:1.6;margin:20px 0 0}
+#vacancy-tech h3{font-size:1rem;margin:20px 0 0}
+#vacancy-skills{margin:10px 0 0}
+#vacancy-skills span{background:var(--surface-raised);color:var(--ink);font-size:.8rem}
+#vacancy-actions{border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}
+#vacancy-actions a{display:grid;place-items:center;min-height:46px;padding:8px 16px;border-radius:9px;font-weight:700;background:var(--surface-raised)}
+#vacancy-actions a:last-child{background:#cf100c;color:white}
+#vacancy-actions a:hover,.vacancy-head button:hover{filter:brightness(1.15)}
+@media(max-width:520px){#vacancy-actions a{width:100%}#vacancy-actions{gap:6px;padding-block:10px}}
