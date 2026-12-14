@@ -156,3 +156,19 @@ export function evidence(body:string) {
     return found.length ? [{label,body:found.join('\n')}] : [];
   });
 }
+
+export function renderSections(box:HTMLElement,body:string) {
+  const parts=splitDescription(body);
+  box.replaceChildren();
+  if (!parts.length || parts.length===1 && parts[0].label==='Overview') {box.textContent=body;return;}
+  for (const part of parts) {
+    const section=document.createElement('details');
+    section.open=part.label==='About the role' || parts.length===1;
+    const heading=document.createElement('summary');
+    heading.textContent=t(part.label);
+    const text=document.createElement('p');
+    text.textContent=part.body;
+    section.append(heading,text);
+    box.append(section);
+  }
+}
