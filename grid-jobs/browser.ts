@@ -105,7 +105,7 @@ function options(select:HTMLSelectElement, values:string[], label:string, sort =
   const value = select.value;
   const choices = [...new Set(values.filter(Boolean))];
   if (sort) choices.sort((a,b)=>a.localeCompare(b));
-  select.replaceChildren(new Option(label,''),...choices.map(item => new Option(item,item)));
+  select.replaceChildren(new Option(t(label),''),...choices.map(item => new Option(t(item),item)));
   select.value = choices.includes(value) ? value : '';
 }
 const locationCache = new WeakMap<Job, ReturnType<typeof locationFilters>>();
@@ -163,7 +163,7 @@ function updateFacets() {
   }));
   updateCompanySummary();
   options(facets.category,pool.flatMap(job=>job.motorsport?.categories ?? []),'All categories');
-  byId('category-label').textContent = catalog === 'industry' ? 'Industry' : 'Category';
+  byId('category-label').textContent = t(catalog === 'industry' ? 'Industry' : 'Category');
   updateLocations(pool);
   const levels=[...experienceLevels,'Graduate','Unspecified'];
   for (const selected of selectedExperience) if (!levels.includes(selected as typeof levels[number])) selectedExperience.delete(selected);
@@ -175,7 +175,7 @@ function updateFacets() {
       if(checkbox.checked)selectedExperience.add(level);else selectedExperience.delete(level);
       updateExperienceSummary(); page=1; draw();
     };
-    label.append(checkbox,element('span',level));
+    label.append(checkbox,element('span',t(level)));
     return label;
   }));
   updateExperienceSummary();
@@ -217,13 +217,13 @@ function updateFacets() {
   byId('disciplines').hidden = !byId('disciplines').childElementCount;
 }
 function updateSkillSummary() {
-  skillSummary.textContent = selectedSkills.size ? `${selectedSkills.size} skills selected` : 'Any skills';
+  skillSummary.textContent = selectedSkills.size ? t('Selected: {n}', {n:selectedSkills.size}) : t('Any skills');
 }
 function updateExperienceSummary() {
-  experienceSummary.textContent = selectedExperience.size ? `${selectedExperience.size} selected` : 'Any experience';
+  experienceSummary.textContent = selectedExperience.size ? t('Selected: {n}', {n:selectedExperience.size}) : t('Any experience');
 }
 function updateCompanySummary() {
-  companySummary.textContent = selectedCompanies.size ? `${selectedCompanies.size} selected` : 'All companies';
+  companySummary.textContent = selectedCompanies.size ? t('Selected: {n}', {n:selectedCompanies.size}) : t('All companies');
 }
 function jobLevels(job:Job) {
   const levels:string[] = jobExperience(job);

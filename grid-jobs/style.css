@@ -314,6 +314,7 @@ html:not(:lang(en)) h1,html:not(:lang(en)) h2{
   overflow-wrap:anywhere;
 }
 html:not(:lang(en)) .hero h1{font-size:clamp(1.65rem,6vw,4.2rem)}
+html:not(:lang(en)) .facets>label,html:not(:lang(en)) .facets>div{align-content:end}
 @media(max-width:800px){
   .topbar nav{gap:2px}
   .topbar nav button,.topbar nav .nav-link{padding-inline:7px;font-size:.8rem}
@@ -321,6 +322,8 @@ html:not(:lang(en)) .hero h1{font-size:clamp(1.65rem,6vw,4.2rem)}
   .language-switch{padding-inline:8px;gap:6px}
 }
 @media(max-width:600px){
+  html:not(:lang(en)) .facets :is(select,summary){font-size:.75rem;padding-inline:6px}
+  html:not(:lang(en)) .facets summary{gap:4px}
   .topbar-inner{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;padding-top:8px}
   .topbar nav{display:contents}
   .topbar nav .nav-link[href="/customize"]{grid-row:1;grid-column:2}
