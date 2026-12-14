@@ -368,3 +368,14 @@ export function uniqueListings<T extends {job:{id:string}; url:URL}>(items:T[]):
     return true;
   });
 }
+
+export function groupListings<T extends {job:{company:string;title:string}}>(items:T[]):T[][] {
+  const groups = new Map<string,T[]>();
+  for (const item of items) {
+    const key = JSON.stringify([item.job.company,item.job.title].map(value=>value.trim().replace(/\s+/g,' ').toLowerCase()));
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key,[item]);
+  }
+  return [...groups.values()];
+}
