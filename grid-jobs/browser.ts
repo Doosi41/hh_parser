@@ -1,5 +1,5 @@
 import {setupLanguage, locationLabel, t} from './language.js';
-import { uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
@@ -313,7 +313,8 @@ function jobLevels(job:Job) {
   if (job.motorsport?.categories.includes('Internships') && !levels.includes('Internship')) levels.push('Internship');
   return levels.length ? levels : ['Unspecified'];
 }
-function card(job:Job, url:URL) {
+function card(variants:{job:Job;url:URL}[], index=0) {
+  const {job,url} = variants[index];
   const article = element('article','','card');
   article.dataset.cardStyle=appearance.preset;
   const teamPhotos:Record<string,string> = {
@@ -391,7 +392,23 @@ function card(job:Job, url:URL) {
   const details = element('div','','card-details');
   const location = element('div','','detail');
   location.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.2c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8" r="2"/></svg>';
-  location.append(element('span',job.location || t('Location not stated')));
+  if (variants.length === 1) {
+    location.append(element('span',job.location || t('Location not stated')));
+  } else {
+    const picker = element('select','','listing-picker');
+    picker.setAttribute('aria-label',t('Vacancy location')+' — '+job.company+', '+job.title);
+    variants.forEach(({job:variant},i)=>{
+      const label = variant.location || t('Location not stated');
+      picker.add(new Option(label+' ('+(i+1)+'/'+variants.length+')',String(i)));
+    });
+    picker.selectedIndex = index;
+    picker.onchange = () => {
+      const next = card(variants,picker.selectedIndex);
+      article.replaceWith(next);
+      next.querySelector<HTMLSelectElement>('.listing-picker')?.focus({preventScroll:true});
+    };
+    location.append(picker);
+  }
   details.append(location);
   const extra=element('div','','card-extra');
   if(appearance.skills){
@@ -428,7 +445,7 @@ function matchesCatalog(job:Job) {
 function draw() {
   updateTracker();
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const list = uniqueListings((showingSaved ? activeSaved() : jobs).flatMap(job => {
+  const matches = uniqueListings((showingSaved ? activeSaved() : jobs).flatMap(job => {
     const info = job.motorsport;
     const url = jobURL(job);
     if (!url || !info) return [];
@@ -448,6 +465,7 @@ function draw() {
     if (selectedSkills.size && (byId<HTMLSelectElement>('skill-mode').value === 'all' ? matchingSkills !== selectedSkills.size : matchingSkills === 0)) return [];
     return [{job,url}];
   }));
+  const list = groupListings(matches);
   for (const button of byId('disciplines').querySelectorAll('button')) {
     button.setAttribute('aria-pressed',String(button.dataset.category === facets.category.value));
   }
@@ -465,7 +483,7 @@ function draw() {
     }));
   } else {
     results.removeAttribute('aria-busy');
-    results.replaceChildren(...list.slice(start,start+pageSize).map(({job,url})=>card(job,url)));
+    results.replaceChildren(...list.slice(start,start+pageSize).map(group=>card(group)));
   }
   byId('board-title').textContent = t(showingSaved ? 'Saved vacancies' :
     catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' : 'The job grid');
