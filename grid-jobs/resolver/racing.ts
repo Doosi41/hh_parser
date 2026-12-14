@@ -5,7 +5,7 @@ import { atsCandidates, atsRef } from './ats.ts';
 import { list, pageLinks, postingData, record, text } from './html.ts';
 import { parsedJobs, readAllowed } from './index.ts';
 import { publicURL } from './http.ts';
-import { decode, normalized } from './text.ts';
+import { decode, normalized, jobExcerpt } from './text.ts';
 import type { RacingSource } from './racing-sources.ts';
 
 interface Listing {
@@ -179,6 +179,7 @@ function makeJob(source:RacingSource, listing:Listing): Job | undefined {
     candidate_work_eligibility:workEligibility === 'eligible' || locationEligibility === 'eligible' ? 'eligible' : 'unknown',
     eligibility_review:reviewEligibility(listing.description),
     experience_requirement:experienceRequirement({title,tags},listing.description),
+    excerpt:jobExcerpt(listing.description),
     skills_mentioned:extractSkills(title,tags,listing.description),
     url:original.href,source_url:original.href,original_url:original.href,direct_apply_url:null,company_url:source.careers,
     ats_provider:source.provider,resolution_status:'verified',is_verified:true,verified_at:new Date().toISOString(),

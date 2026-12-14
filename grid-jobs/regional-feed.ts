@@ -1,3 +1,4 @@
+import { jobExcerpt } from './resolver/text.ts';
 import { motorsportCategories, racingEmployment, racingWork } from './motorsport.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
@@ -35,7 +36,8 @@ export async function getRegionalFeed(download?: (url:string,headers?:Record<str
     });
     const jobs=deduplicate(records.flatMap(record=>{
       const listing=listingURL('HeadHunter',record.url);
-      const job:Job={...record,source:'HeadHunter',catalog:'regional',url:listing?.href ?? record.url,
+      const {description,...listingData} = record;
+      const job:Job={...listingData,excerpt:jobExcerpt(description),source:'HeadHunter',catalog:'regional',url:listing?.href ?? record.url,
         source_url:listing?.href ?? record.url,company_url:null,resolution_status:'source_only',
         original_url:null,direct_apply_url:null,ats_provider:null,is_verified:false,verified_at:null,
         motorsport:{categories:categories(record),country:country?.name ?? jobCountries(record.location).find(country=>region.includes(country)) ?? '',

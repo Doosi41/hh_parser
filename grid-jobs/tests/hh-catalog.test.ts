@@ -12,7 +12,7 @@ test('HH tab publishes only real technical HH vacancy records and labels them so
   const feed=await getRegionalFeed(async url=>{
     requested=url;
     return Response.json({items:[
-      {id:'12345',name:'Junior Software Developer',employer:{name:'Example Systems'},area:{name:'Bishkek'},alternate_url:'https://headhunter.kg/vacancy/12345',published_at:'2026-12-08T08:00:00+0600',employment:{id:'full',name:'Полная занятость'}},
+      {id:'12345',name:'Junior Software Developer',snippet:{responsibility:'Build <highlighttext>apps</highlighttext>.',requirement:'JS &amp; CSS.'},employer:{name:'Example Systems'},area:{name:'Bishkek'},alternate_url:'https://headhunter.kg/vacancy/12345',published_at:'2026-12-08T08:00:00+0600',employment:{id:'full',name:'Полная занятость'}},
       {id:'23456',name:'Account Manager',employer:{name:'Example Systems'},area:{name:'Bishkek'},alternate_url:'https://headhunter.kg/vacancy/23456',published_at:'2026-12-08T08:00:00+0600'},
       {id:'34567',name:'Backend Engineer',employer:{name:'Example Systems'},area:{name:'Bishkek'},alternate_url:'https://headhunter.kg/employer/42',published_at:'2026-12-08T08:00:00+0600'},
     ]});
@@ -21,6 +21,7 @@ test('HH tab publishes only real technical HH vacancy records and labels them so
   assert.equal(feed.jobs.length,1);
   const [job]=feed.jobs;
   assert.equal(job?.source,'HeadHunter');
+  assert.equal(job?.excerpt,'Build apps. JS & CSS.');
   assert.equal(job?.source_url,'https://headhunter.kg/vacancy/12345');
   assert.equal(job?.resolution_status,'source_only');
   assert.equal(job?.is_verified,false);

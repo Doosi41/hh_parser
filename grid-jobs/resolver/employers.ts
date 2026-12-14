@@ -3,7 +3,7 @@ import { atsCandidates, atsRef, type Candidate } from './ats.ts';
 import { headPublic } from './http.ts';
 import { parsedJobs, readAllowed, readATS } from './index.ts';
 import { careerCandidates, type CareerSource } from './careers.ts';
-import { companyKey, normalized } from './text.ts';
+import { companyKey, normalized, jobExcerpt } from './text.ts';
 
 export interface Employer extends CareerSource {
   board?: string;
@@ -211,6 +211,7 @@ async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal
     source:'Employer', kyrgyzstan_eligibility:locationEligibility,candidate_work_eligibility:workEligibility,
     eligibility_review:reviewEligibility(candidate.description),
     experience_requirement:experienceRequirement({title:candidate.title,tags:candidate.tags ?? []},candidate.description),
+    excerpt:jobExcerpt(candidate.description),
     skills_mentioned:extractSkills(candidate.title,candidate.tags ?? [],candidate.description),
     title:candidate.title, company:employer.name, location, tags:candidate.tags ?? [],
     salary:'', date:Number.isFinite(date) ? new Date(date).toISOString() : '', url:url.href, source_url:url.href,

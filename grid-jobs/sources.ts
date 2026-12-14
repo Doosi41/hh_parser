@@ -197,9 +197,13 @@ const hh: Load = async (download, regional) => {
     const candidates = [rows(row.salary_range)[0],rows(row.salary)[0]];
     const pay = candidates.find(Boolean);
     const city = rows(row.area)[0]?.name;
+    const snippet = rows(row.snippet)[0];
+    const hints = details.get(text(row.id)) ?? cachedHHHints(text(row.id),text(rows(row.employer)[0]?.id));
     const employment = rows(row.employment_form)[0] ?? rows(row.employment)[0];
     return {
-      ...(details.get(text(row.id)) ?? cachedHHHints(text(row.id),text(rows(row.employer)[0]?.id))), id:row.id, title:row.name, company:rows(row.employer)[0]?.name, date:row.published_at,
+      ...hints,
+      description:hints?.description || [text(snippet?.responsibility),text(snippet?.requirement)].filter(Boolean).join(' '),
+      id:row.id, title:row.name, company:rows(row.employer)[0]?.name, date:row.published_at,
       url:row.alternate_url, location:localLocation(city,countryName),
       salary:salary(pay?.from,pay?.to,pay?.currency),
       tags:employment?.id === 'probation' ? ['Internship'] : [],

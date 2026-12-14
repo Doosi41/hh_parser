@@ -17,3 +17,10 @@ export function companyKey(value:string) {
     .replace(/(?: (?:inc|llc|ltd|corp|corporation|gmbh|limited|plc|co|ооо|осоо))+$/,'')
     .replaceAll(' ','');
 }
+
+export function jobExcerpt(value = '') {
+  const plain = decode(value).replace(/<\/?highlighttext>/gi,'').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+    .replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+  if (plain.length <= 600) return plain || undefined;
+  return plain.slice(0,600).replace(/\s+\S*$/,'')+'…';
+}

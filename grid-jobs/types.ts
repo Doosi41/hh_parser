@@ -58,6 +58,7 @@ export interface JobResolution {
 }
 
 export interface Job extends Partial<JobResolution> {
+  excerpt?: string;
   id: string;
   source: JobSource;
   title: string;
