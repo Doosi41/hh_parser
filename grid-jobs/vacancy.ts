@@ -48,3 +48,26 @@ export function skillMatch(job:Job,body:string,profile:string) {
   const matched=basis.filter(s=>mine.has(s.toLowerCase())).length;
   return {names,mine,basis,required:!!required.length,matched};
 }
+
+export function relatedJobs(job:Job,items:Job[]) {
+  const skills=new Set(job.skills_mentioned ?? []);
+  const levels=jobExperience(job);
+  const words=new Set(job.title.toLowerCase().match(/[\p{L}\d+#]{3,}/gu));
+  const seen=new Set<string>();
+  const same:Job[]=[];
+  const similar:{job:Job;score:number}[]=[];
+  for (const other of items) {
+    const key=other.company.toLowerCase()+'\n'+other.title.trim().toLowerCase();
+    if (other.id===job.id || seen.has(key)) continue;
+    seen.add(key);
+    if (other.company===job.company) {
+      if (other.title!==job.title) same.push(other);
+      continue;
+    }
+    const common=(other.skills_mentioned ?? []).filter(s=>skills.has(s)).length;
+    const titles=(other.title.toLowerCase().match(/[\p{L}\d+#]{3,}/gu) ?? []).filter(w=>words.has(w)).length;
+    const industry=other.motorsport?.categories.some(c=>job.motorsport?.categories.includes(c));
+    if (titles || common || industry) similar.push({job:other,score:titles*3+common*2+Number(industry)+Number(jobExperience(other).some(l=>levels.includes(l)))});
+  }
+  return {same:same.slice(0,3),similar:similar.sort((a,b)=>b.score-a.score).slice(0,3).map(r=>r.job)};
+}
