@@ -500,6 +500,13 @@ function focusVacancies() {
 for (const [id,scope] of [['catalog-racing','racing'],['catalog-regional','regional'],['catalog-industry','industry']] as const) {
   const button = byId(id);
   button.onclick = () => switchCatalog(scope);
+  byId(`footer-${scope}`).onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (catalog === scope) tab(false);
+    else switchCatalog(scope);
+    focusVacancies();
+  };
   const preload = () => { if (catalog !== scope) void requestFeed(scope).catch(()=>{}); };
   button.addEventListener('pointerenter',preload,{once:true});
   button.addEventListener('focus',preload,{once:true});
