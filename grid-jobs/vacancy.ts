@@ -79,3 +79,17 @@ export function publishedDate(date:string,lang:string,now=new Date()) {
   const diff=(calendar(day)-calendar(now))/86400000;
   return diff<=0 && diff>=-30 ? new Intl.RelativeTimeFormat(lang,{numeric:'auto'}).format(diff,'day') : day.toLocaleDateString(lang,{dateStyle:'medium'});
 }
+
+export function salaryLines(salary:string,body:string) {
+  if (salary) return [salary];
+  const lines=body.split('\n').map(l=>l.trim()).filter(Boolean);
+  const output:string[]=[];
+  for (const [i,line] of lines.entries()) {
+    if (line.length>105 || !/\d/.test(line) || !/\b(?:USD|KGS|KZT|RUB|RUR|EUR|GBP)\b/i.test(line)) continue;
+    const label=lines[i-1] ?? '';
+    const prefix=/rate$/i.test(label) && label.length<50 ? label+' · ' : '';
+    const hourly=prefix && /hourly rates?/i.test(lines.slice(Math.max(i-9,0),i).join(' '));
+    output.push(prefix+line.replace(/(\$[\d,.]+)\s*[—–-]\s*\1(?=\s|$)/,'$1')+(hourly?' / '+t('hour'):''));
+  }
+  return [...new Set(output)];
+}
