@@ -525,3 +525,9 @@ window.addEventListener('gridjobs:appearance',event=>{
 updateCatalogHeading();
 updateFacets();
 void load();
+
+const adDialog = byId<HTMLDialogElement>('ad-dialog');
+adDialog.onclick = event => {
+  if (event.target === adDialog) adDialog.close();
+};
+adDialog.showModal();
