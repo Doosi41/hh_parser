@@ -14,6 +14,7 @@ export interface Candidate {
   companyConfirmed?: boolean;
   reference?: string;
   date?: string;
+  deadline?: string;
   remote?: boolean;
   tags?: string[];
 }
@@ -111,6 +112,7 @@ export async function atsCandidates(ref:AtsRef, get:GetJSON, options: {summary?:
     return [{title,company:confirmedCompany || text(body.name) || board,companyConfirmed:Boolean(confirmedCompany),
       location,description,
       original,apply:apply || undefined,ats:{provider,board,id:candidateId || undefined,region},
+      ...(options.full ? {deadline:text(row.application_deadline ?? row.deadline_at ?? row.expirationDate)} : {}),
       reference:text(String(row.requisition_id ?? row.refNumber ?? '')),
       date:text(row.publishedAt ?? row.first_published ?? row.releasedDate ?? row.updated_at) ||
         (typeof row.createdAt === 'number' && Number.isFinite(row.createdAt) ? new Date(row.createdAt).toISOString() : ''),
