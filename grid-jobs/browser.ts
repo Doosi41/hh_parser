@@ -351,7 +351,8 @@ function draw() {
     const {countries,regions} = jobLocation(job);
     const selected = facets.country.value;
     if (selected && !countries.has(selected) && !regions.has(selected)) return [];
-    const haystack = [job.title,job.company,job.location,...countries,countries.has('United States') ? 'USA' : '',...regions,...info.categories].join(' ').toLowerCase();
+    const translatedLocations = [...countries,...regions].map(locationLabel);
+    const haystack = [job.title,job.company,job.location,...translatedLocations,...info.categories.map(category => t(category)),...countries,countries.has('United States') ? 'USA' : '',...regions,...info.categories].join(' ').toLowerCase();
     if (!terms.every(term=>haystack.includes(term)) ||
         selectedCompanies.size && !selectedCompanies.has(job.company) ||
         facets.category.value && !info.categories.includes(facets.category.value) ||
