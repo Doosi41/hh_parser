@@ -38,3 +38,13 @@ export function cleanText(value:string) {
   return value.replace(/&mdash;/g,'—').replace(/&ndash;/g,'–').replace(/&rsquo;/g,'’')
     .replace(/&lsquo;/g,'‘').replace(/&ldquo;/g,'“').replace(/&rdquo;/g,'”').replace(/&bull;/g,'•');
 }
+
+export function skillMatch(job:Job,body:string,profile:string) {
+  const requirements=splitDescription(body).filter(p=>p.label==='Requirements').map(p=>p.body).join(' ');
+  const required=job.skills_required?.length ? job.skills_required : extractSkills('',[],requirements);
+  const names=[...new Set([...required,...job.skills_mentioned ?? [],...job.skills_preferred ?? [],...extractSkills(job.title,job.tags,body)])];
+  const mine=new Set(profile.toLowerCase().split(/[,;\n]/).map(s=>s.trim()).filter(Boolean));
+  const basis=required.length ? [...new Set(required)] : names;
+  const matched=basis.filter(s=>mine.has(s.toLowerCase())).length;
+  return {names,mine,basis,required:!!required.length,matched};
+}
