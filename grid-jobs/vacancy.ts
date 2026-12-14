@@ -71,3 +71,11 @@ export function relatedJobs(job:Job,items:Job[]) {
   }
   return {same:same.slice(0,3),similar:similar.sort((a,b)=>b.score-a.score).slice(0,3).map(r=>r.job)};
 }
+
+export function publishedDate(date:string,lang:string,now=new Date()) {
+  const day=new Date(date);
+  if (!Number.isFinite(day.getTime())) return '';
+  const calendar=(d:Date)=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+  const diff=(calendar(day)-calendar(now))/86400000;
+  return diff<=0 && diff>=-30 ? new Intl.RelativeTimeFormat(lang,{numeric:'auto'}).format(diff,'day') : day.toLocaleDateString(lang,{dateStyle:'medium'});
+}
