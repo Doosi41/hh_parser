@@ -282,7 +282,7 @@ function card(job:Job, url:URL) {
   const employerCopy=element('span','','team-copy');
   employerCopy.append(element('span',job.company,'team-name'));
   const subtitle = job.motorsport?.categories?.[0];
-  if (subtitle) employerCopy.append(element('span',subtitle,'team-category'));
+  if (subtitle) employerCopy.append(element('span',t(subtitle),'team-category'));
   employer.append(employerCopy);
   const bookmark = element('button','','bookmark');
   bookmark.type = 'button';
@@ -290,7 +290,7 @@ function card(job:Job, url:URL) {
   function updateBookmark() {
     const selected = saved.has(job.id);
     bookmark.setAttribute('aria-pressed',String(selected));
-    bookmark.setAttribute('aria-label',(selected ? 'Remove saved vacancy: ' : 'Save vacancy: ')+job.title);
+    bookmark.setAttribute('aria-label',t(selected ? 'Remove saved vacancy' : 'Save vacancy')+': '+job.title);
   }
   updateBookmark();
   bookmark.onclick = () => {
@@ -309,7 +309,7 @@ function card(job:Job, url:URL) {
   const details = element('div','','card-details');
   const location = element('div','','detail');
   location.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.2c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8" r="2"/></svg>';
-  location.append(element('span',job.location || 'Location not stated'));
+  location.append(element('span',job.location || t('Location not stated')));
   details.append(location);
   const extra=element('div','','card-extra');
   if(appearance.skills){
@@ -324,7 +324,7 @@ function card(job:Job, url:URL) {
   }
   if(extra.childElementCount)article.append(extra);
   const footer = element('div','','card-foot');
-  const link = element('a','VIEW VACANCY');
+  const link = element('a',t('VIEW VACANCY'));
   const arrow = document.createElementNS('http://www.w3.org/2000/svg','svg');
   arrow.setAttribute('viewBox','0 0 16 16'); arrow.setAttribute('aria-hidden','true');
   arrow.innerHTML = '<path d="M4 12 12 4M5 4h7v7"/>';
@@ -332,7 +332,7 @@ function card(job:Job, url:URL) {
   link.href = url.href;
   link.target = '_blank';
   link.rel = 'noopener';
-  link.setAttribute('aria-label',`View ${job.title} at ${job.company}`);
+  link.setAttribute('aria-label',`${t('VIEW VACANCY')} — ${job.title}, ${job.company}`);
   footer.append(link);
   const title = element('h3',job.title);
   article.append(top,title,details,footer);
