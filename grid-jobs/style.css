@@ -204,3 +204,37 @@ input,select{width:100%;min-width:0;height:40px;padding:8px 11px;border:1px soli
 @media(max-width:640px){.topbar nav .nav-link{padding-inline:8px;font-size:.72rem}.topbar nav .nav-link svg{width:16px}.studio{padding-block:25px 36px}.studio-heading{align-items:start;flex-direction:column;gap:8px}.studio-controls,.preview-panel{padding:14px}.studio-layout{gap:12px}.preset-list{gap:6px}.preset-option{padding:6px}.preset-description{font-size:.62rem}.preview-grid{grid-template-columns:1fr}.preview-card{min-height:220px}.studio-fields,.toggle-grid{gap:9px}.studio-actions{gap:7px}.studio-actions .hero-action,.studio-actions .secondary{flex:1}}
 @media(max-width:370px){.topbar nav .nav-link span{display:none}.studio-fields,.toggle-grid{grid-template-columns:1fr}}
 .preset-sample[data-card-style="global-grid"]{background:#eeede9}.preset-sample[data-card-style="global-grid"] .preset-sample-card{background:#222326;border:0;border-radius:5px;border-bottom:7px solid var(--team,#e10600)}
+
+html:has(#ad-dialog[open]){overflow:hidden}
+#ad-dialog{
+  width:min(520px,calc(100% - 32px));
+  padding:0;
+  border:1px solid #ffffff26;
+  border-radius:20px;
+  background:#15161a;
+  color:#fff;
+  box-shadow:0 24px 90px #0009;
+}
+#ad-dialog::backdrop{background:#050609b5;backdrop-filter:blur(5px)}
+.ad-panel{
+  position:relative;
+  padding:64px clamp(20px,6vw,40px) 36px;
+  background:linear-gradient(115deg,transparent 67%,#e106001c 67% 73%,transparent 73% 75%,#e1060033 75% 81%,transparent 81% 83%,#e1060055 83%);
+}
+.ad-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:50%;
+  background:#10111499;
+  color:#fff;
+  font:28px/1 Arial,sans-serif;
+}
+.ad-close:hover{background:#101114}
+#ad-title{margin:0 0 30px;font:800 clamp(1.55rem,7.5vw,2.75rem)/1.08 var(--body);letter-spacing:-.04em;text-transform:none}
+#ad-title span{color:#ff514c}
+.ad-continue{padding:12px 22px;border:0;border-radius:8px;background:var(--red);color:white;font-weight:700}
+.ad-continue:hover{background:var(--red-hover)}
