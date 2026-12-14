@@ -318,6 +318,33 @@ vacancyDialog.onclick = event => {
   if (event.target === vacancyDialog) vacancyDialog.close();
 };
 
+let detailRequest:AbortController | undefined;
+vacancyDialog.onclose = () => {
+  if (!vacancyDialog.open) detailRequest?.abort();
+};
+
+async function showDescription(job:Job) {
+  detailRequest?.abort();
+  const request = new AbortController();
+  detailRequest = request;
+  const summary = byId('vacancy-summary');
+  const status = byId('vacancy-loading');
+  summary.textContent = job.excerpt ?? '';
+  status.textContent = t('Loading full description…');
+  const params = new URLSearchParams({catalog,detail:job.id});
+  try {
+    const response = await fetch('/api/jobs?'+params,{signal:AbortSignal.any([request.signal,AbortSignal.timeout(16000)])});
+    if (!response.ok) throw new Error('Posting unavailable');
+    const {description} = await response.json();
+    if (request.signal.aborted) return;
+    if (typeof description !== 'string' || !description.trim()) throw new Error('Empty description');
+    summary.textContent = description;
+    status.textContent = '';
+  } catch {
+    if (!request.signal.aborted) status.textContent = t('Full description unavailable here. Check the original listing.');
+  }
+}
+
 function openVacancy(job:Job,url:URL) {
   const info = job.motorsport!;
   byId('vacancy-company').textContent = job.company;
@@ -342,9 +369,7 @@ function openVacancy(job:Job,url:URL) {
   } else if (requirement.status === 'not_required') levels.push(t('No experience required'));
   fact('Experience',levels.join(' · '));
   fact('Salary',job.salary);
-  const summary = byId('vacancy-summary');
-  summary.hidden = !job.excerpt;
-  summary.textContent = job.excerpt ?? '';
+  void showDescription(job);
   const skills = byId('vacancy-skills');
   const tags = new Set([...(job.skills_mentioned ?? extractSkills(job.title,job.tags)),...job.skills_required ?? [],...job.skills_preferred ?? []]);
   skills.replaceChildren(...Array.from(tags,skill=>element('span',skill,'meta-pill')));

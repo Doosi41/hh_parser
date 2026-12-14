@@ -370,7 +370,7 @@ html:not(:lang(en)) .facets>label,html:not(:lang(en)) .facets>div{align-content:
 
 #results .card:not(.skeleton),.listing-picker{cursor:pointer}
 html:has(#vacancy-dialog[open]){overflow:hidden}
-#vacancy-dialog{width:min(640px,calc(100% - 24px));max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 24px 90px #0006}
+#vacancy-dialog{width:min(780px,calc(100% - 24px));max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 24px 90px #0006}
 #vacancy-dialog::backdrop{background:#050609ae;backdrop-filter:blur(6px)}
 .vacancy-panel{--inset:clamp(16px,4vw,30px);display:flex;flex-direction:column;max-height:90dvh;overflow-wrap:anywhere}
 .vacancy-head,#vacancy-actions{display:flex;align-items:center;gap:12px;padding:16px var(--inset)}
@@ -383,7 +383,12 @@ html:has(#vacancy-dialog[open]){overflow:hidden}
 #vacancy-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin:20px 0 0}
 #vacancy-facts dt{color:var(--muted);font-size:.82rem}
 #vacancy-facts dd{margin:2px 0 0;font-weight:650}
-#vacancy-summary{line-height:1.6;margin:20px 0 0}
+.vacancy-description{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.vacancy-description h3{margin:0;font-size:1.15rem}
+#vacancy-loading{color:var(--muted);margin:10px 0;font-size:.9rem}
+#vacancy-summary{line-height:1.65;margin:10px 0 0;white-space:pre-line}
+#vacancy-loading:empty,#vacancy-summary:empty{display:none}
+.vacancy-head,#vacancy-actions{flex:none}
 #vacancy-tech h3{font-size:1rem;margin:20px 0 0}
 #vacancy-skills{margin:10px 0 0}
 #vacancy-skills span{background:var(--surface-raised);color:var(--ink);font-size:.8rem}
