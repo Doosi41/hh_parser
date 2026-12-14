@@ -1,3 +1,4 @@
+import {t} from '../language.js';
 import type {CustomizationSettings} from '../themes/registry.js';
 
 export interface PreviewJob {company:string;category:string;title:string;location:string;skills:string[];salary:string;date:string;accent:string;logo?:string;}
@@ -26,15 +27,15 @@ export function renderPreview(container:HTMLElement,settings:CustomizationSettin
     if(settings.logos&&job.logo){const img=document.createElement('img');img.className='team-icon';img.src=job.logo;img.alt='';employer.append(img);}
     const copy=document.createElement('span');copy.className='team-copy';
     const name=document.createElement('span');name.className='team-name';name.textContent=job.company;
-    const cat=document.createElement('span');cat.className='team-category';cat.textContent=job.category;copy.append(name,cat);employer.append(copy);
+    const cat=document.createElement('span');cat.className='team-category';cat.textContent=t(job.category);copy.append(name,cat);employer.append(copy);
     const bookmark=document.createElement('span');bookmark.className='preview-bookmark';bookmark.setAttribute('aria-hidden','true');bookmark.textContent='♧';head.append(employer,bookmark);
     const title=document.createElement('h3');title.textContent=job.title;
     const location=document.createElement('div');location.className='card-details';location.textContent='⌖  '+job.location;
     const meta=document.createElement('div');meta.className='preview-meta';
     if(settings.skills)for(const skill of job.skills){const tag=document.createElement('span');tag.className='meta-pill';tag.textContent=skill;meta.append(tag);}
     const foot=document.createElement('div');foot.className='card-foot';
-    const text=document.createElement('span');text.textContent=[settings.salary?job.salary:'',settings.date?job.date:''].filter(Boolean).join(' · ')||'VIEW VACANCY';
-    const link=document.createElement('span');link.className='preview-link';link.textContent='VIEW VACANCY  ↗';foot.append(text,link);
+    const text=document.createElement('span');text.textContent=[settings.salary?t(job.salary):'',settings.date?t(job.date):''].filter(Boolean).join(' · ')||t('VIEW VACANCY');
+    const link=document.createElement('span');link.className='preview-link';link.textContent=t('VIEW VACANCY')+'  ↗';foot.append(text,link);
     card.append(head,title,location,meta,foot);return card;
   }));
 }

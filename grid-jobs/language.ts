@@ -7,6 +7,11 @@ const languages = [
 
 // English source text maps to Russian, Kazakh and Kyrgyz.
 const translations: Record<string, [string,string,string]> = {
+  "Preview examples illustrate layout only. Real vacancies continue to load from the existing catalogue.": [
+    "Здесь показаны примеры оформления. Актуальные вакансии доступны в каталоге.",
+    "Мұнда безендіру үлгілері көрсетілген. Нақты бос орындар каталогта бар.",
+    "Бул жерде жасалгалоо үлгүлөрү көрсөтүлгөн. Чыныгы бош орундар каталогдо."
+  ],
   "Language": ["Язык","Тіл","Тил"],
   "Skip to vacancies": ["Перейти к вакансиям","Бос орындарға өту","Бош орундарга өтүү"],
   "GridJobs home": ["Главная GRIDJOBS","GRIDJOBS басты беті","GRIDJOBS башкы бети"],
@@ -163,6 +168,11 @@ const translations: Record<string, [string,string,string]> = {
   "Cool industrial surfaces and precise typography.": ["Холодные оттенки и строгий шрифт.","Салқын реңктер мен анық қаріп.","Муздак өңдөр жана так арип."],
   "Sporting geometry and clipped color blocks.": ["Спортивный стиль и скошенные блоки.","Спорттық стиль мен қиғаш блоктар.","Спорттук стиль жана кыйгач блоктор."],
   "Warm off-white board, graphite cards, and a solid team-color action bar.": ["Светлый фон, графитовые карточки и кнопки в цвет команды.","Ашық фон, графит карточкалар және команда түсіндегі түймелер.","Жарык фон, графит карточкалар жана команда түстүү баскычтар."],
+  "Salary not listed": ["Зарплата не указана","Жалақы көрсетілмеген","Айлык көрсөтүлгөн эмес"],
+  "Competitive": ["Конкурентная","Бәсекеге қабілетті","Атаандаштыкка жөндөмдүү"],
+  "Today": ["Сегодня","Бүгін","Бүгүн"],
+  "Yesterday": ["Вчера","Кеше","Кечээ"],
+  "2 days ago": ["2 дня назад","2 күн бұрын","2 күн мурун"],
   "Europe": ["Европа","Еуропа","Европа"],
   "Asia": ["Азия","Азия","Азия"],
   "North America": ["Северная Америка","Солтүстік Америка","Түндүк Америка"],
