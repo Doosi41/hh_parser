@@ -71,6 +71,9 @@ input,select{width:100%;min-width:0;height:40px;padding:8px 11px;border:1px soli
 }
 .footer-info .brand{color:var(--ink);font-size:1.85rem}
 .footer-info p{max-width:210px;margin:14px 0 0}
+.footer-contacts{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:18px}
+.footer-contacts strong{width:100%;margin-bottom:2px}
+.footer-contacts a{display:flex;align-items:center;min-height:40px}
 .footer-links,.sponsor-slot{display:grid;align-content:start;justify-items:start}
 .footer strong{margin-bottom:12px;color:var(--ink);font-size:1rem}
 .footer-links button{padding:0;border:0;background:none;color:inherit}
@@ -162,10 +165,10 @@ input,select{width:100%;min-width:0;height:40px;padding:8px 11px;border:1px soli
 .card:not(.skeleton){min-height:calc(270px * var(--card-scale,1));padding:calc(16px * var(--card-scale,1)) calc(15px * var(--card-scale,1)) 0}
 .card-foot{margin-inline:calc(-15px * var(--card-scale,1))}
 .card-foot a,.card .card-foot a{min-height:calc(72px * var(--card-scale,1));padding-inline:calc(15px * var(--card-scale,1));border-radius:0 0 var(--card-radius,28px) var(--card-radius,28px)}
-.card-extra{display:grid;gap:9px;margin:0 0 12px}
+.card-extra{display:flex;flex-wrap:wrap;gap:9px 6px;margin:0 0 12px}
 .card-extra:empty{display:none}
 .card-extra .meta-pill{width:max-content;max-width:100%}
-.card-stats{display:flex;justify-content:space-between;gap:8px;color:#ffffffb8;font-size:.72rem}
+.card-stats{display:flex;flex:0 0 100%;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#ffffffb8;font-size:.72rem}
 .card-salary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card-date{flex:none}
 :root[data-brand-colors="false"] .card,:root[data-brand-colors="false"] .preview-card{--team:#858991!important}
 :root[data-logos="false"] .team-icon{display:none}
@@ -343,4 +346,24 @@ html:not(:lang(en)) .facets>label,html:not(:lang(en)) .facets>div{align-content:
   html:not(:lang(en)) .footer-main{gap:20px 10px}
   html:not(:lang(en)) .footer-links{font-size:.82rem;overflow-wrap:anywhere}
   html:not(:lang(en)) .footer-links button{text-align:left}
+}
+
+#tracker{margin-bottom:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 16px}
+#tracker summary,.activity-totals{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:.9rem}
+#tracker summary{cursor:pointer;padding:13px 0}
+#tracker summary::-webkit-details-marker{display:none}
+#tracker summary::after{content:"";width:7px;height:7px;margin-left:auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#tracker[open] summary::after{transform:rotate(225deg)}
+#tracker strong,#tracker b{color:var(--ink)}
+#tracker b{font-variant-numeric:tabular-nums;margin-right:4px}
+#tracker summary strong{font-size:1rem}
+#tracker small{display:block;margin-top:5px;color:var(--muted)}
+#activity-list{max-height:45vh;overflow:auto;margin:12px 0}
+.activity-row{display:grid;grid-template-columns:1fr minmax(190px,26%);align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.application-stage:has(option:checked:not([value="none"])){border-color:var(--green);font-weight:700}
+@media(max-width:600px){
+  #tracker summary{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px}
+  #tracker summary strong{grid-column:1/3}
+  #tracker summary::after{grid-area:1/3}
+  .activity-row{grid-template-columns:minmax(0,1fr)}
 }

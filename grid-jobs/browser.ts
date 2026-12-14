@@ -37,6 +37,88 @@ const saved = new Map<string,Job>();
 try {
   for (const job of JSON.parse(localStorage.getItem('grid-saved') ?? '[]') as Job[]) if (job?.id) saved.set(job.id,job);
 } catch { /* storage is optional */ }
+const stages = {
+  none:'Not applied', applied:'Applied', interview:'Interview', offer:'Offer', rejected:'Rejected'
+};
+type Stage = keyof typeof stages;
+type Listing = Pick<Job,'id'|'title'|'company'>;
+type Activity = Listing & {opens:number; stage:Stage};
+const activityKey = 'grid-activity-v1';
+const activity = new Map<string,Activity>();
+const tracker = byId<HTMLDetailsElement>('tracker');
+const historyList = byId('activity-list');
+let storageFailed = false;
+
+function readActivity() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(activityKey) ?? '[]');
+    if (!Array.isArray(rows)) return;
+    activity.clear();
+    for (const row of rows) {
+      if (typeof row?.id === 'string' && typeof row.title === 'string' && typeof row.company === 'string'
+          && Number.isSafeInteger(row.opens) && row.opens >= 0 && typeof row.stage === 'string'
+          && Object.hasOwn(stages,row.stage)) activity.set(row.id,row);
+    }
+  } catch { storageFailed = true; }
+}
+readActivity();
+
+function record(job:Listing, stage?:Stage) {
+  const {id,title,company} = job;
+  const previous = activity.get(id);
+  const opens = (previous?.opens ?? 0) + (stage === undefined ? 1 : 0);
+  const next = stage ?? previous?.stage ?? 'none';
+  if (opens || next !== 'none') activity.set(id,{id,title,company,opens,stage:next});
+  else activity.delete(id);
+  try {
+    localStorage.setItem(activityKey,JSON.stringify([...activity.values()]));
+    storageFailed = false;
+  } catch { storageFailed = true; }
+  updateTracker();
+}
+
+function stageControl(job:Listing) {
+  const select = element('select','','application-stage');
+  select.dataset.job = job.id;
+  select.setAttribute('aria-label',t('Application status')+' — '+job.title+', '+job.company);
+  for (const [value,label] of Object.entries(stages)) select.add(new Option(t(label),value));
+  select.value = activity.get(job.id)?.stage ?? 'none';
+  select.onchange = () => record(job,select.value as Stage);
+  return select;
+}
+
+function updateTracker() {
+  const rows = [...activity.values()];
+  byId('opens').textContent = String(rows.reduce((sum,row)=>sum+row.opens,0));
+  byId('applications').textContent = String(rows.filter(row=>row.stage !== 'none').length);
+  for (const stage of ['interview','offer','rejected']) {
+    byId('total-'+stage).textContent = String(rows.filter(row=>row.stage === stage).length);
+  }
+  byId('tracker-note').textContent = t(storageFailed ? 'Changes may be lost on reload.' : 'All catalogs · Saved in this browser');
+  if (!tracker.open) return;
+  const focused = document.activeElement;
+  const selected = focused instanceof HTMLSelectElement && historyList.contains(focused) ? focused.dataset.job : null;
+  historyList.replaceChildren();
+  if (!rows.length) historyList.append(element('p',t('Open a vacancy to track its status here.')));
+  for (const row of rows.reverse()) {
+    const item = element('div','','activity-row');
+    const info = element('div');
+    info.append(element('strong',row.title),element('small',row.company+' · '+t('Link opens')+' '+row.opens));
+    const select = stageControl(row);
+    item.append(info,select);
+    historyList.append(item);
+    if (row.id === selected) select.focus({preventScroll:true});
+  }
+  if (selected && !activity.has(selected)) tracker.querySelector('summary')?.focus();
+}
+tracker.ontoggle = updateTracker;
+window.addEventListener('storage',event=>{
+  if (event.key === activityKey || event.key === null) {
+    readActivity();
+    updateTracker();
+  }
+});
+
 const teamIdentity:Record<string,{accent:string;soft:string;surface:string}> = {
   'Formula 1':{accent:'#ff7773',soft:'#5b2024',surface:'#741b20'},'Scuderia Ferrari':{accent:'#ff7773',soft:'#5b2024',surface:'#8f1019'},
   'Mercedes-AMG F1':{accent:'#72eee0',soft:'#13534e',surface:'#07514e'},'Red Bull Racing':{accent:'#8ddcff',soft:'#174e70',surface:'#17618c'},
@@ -333,6 +415,8 @@ function card(job:Job, url:URL) {
   link.target = '_blank';
   link.rel = 'noopener';
   link.setAttribute('aria-label',`${t('VIEW VACANCY')} — ${job.title}, ${job.company}`);
+  link.onclick = () => record(job);
+  link.onauxclick = event => { if (event.button === 1) record(job); };
   footer.append(link);
   const title = element('h3',job.title);
   article.append(top,title,details,footer);
@@ -343,6 +427,7 @@ function matchesCatalog(job:Job) {
     catalog === 'industry' ? job.catalog === 'industry' : job.catalog !== 'regional' && job.catalog !== 'industry';
 }
 function draw() {
+  updateTracker();
   const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const list = (showingSaved ? activeSaved() : jobs).flatMap(job => {
     const info = job.motorsport;
