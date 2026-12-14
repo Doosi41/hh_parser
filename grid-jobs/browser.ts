@@ -383,11 +383,11 @@ function draw() {
     results.removeAttribute('aria-busy');
     results.replaceChildren(...list.slice(start,start+pageSize).map(({job,url})=>card(job,url)));
   }
-  byId('board-title').textContent = showingSaved ? 'Saved vacancies' :
-    catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' : 'The job grid';
+  byId('board-title').textContent = t(showingSaved ? 'Saved vacancies' :
+    catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' : 'The job grid');
   byId('saved-count').textContent = String(activeSaved().length);
   byId('count').textContent = loading && !showingSaved ? '' : list.length ?
-    `Showing ${start+1}–${Math.min(start+pageSize,list.length)} of ${list.length}` : '0 vacancies';
+    t('Showing {range} of {total}', {range:`${start+1}–${Math.min(start+pageSize,list.length)}`, total:list.length}) : t('0 vacancies');
   const empty = byId('empty');
   empty.hidden = list.length > 0 || (loading && !showingSaved);
   empty.textContent = showingSaved ? (activeSaved().length ? 'No saved vacancies match these filters.' : 'Saved vacancies will appear here.') :
@@ -396,7 +396,7 @@ function draw() {
   const pager = byId('pages');
   pager.hidden = pages < 2;
   function button(label:string,target:number,disabled:boolean) {
-    const item = element('button',label);
+    const item = element('button',t(label));
     item.type = 'button';
     item.disabled = disabled;
     item.onclick = () => {
