@@ -17,7 +17,7 @@ function makePresetButtons(){
     const button=document.createElement('button');button.type='button';button.className='preset-option';button.setAttribute('role','radio');button.dataset.preset=preset.id;
     const sample=document.createElement('span');sample.className='preset-sample';sample.dataset.cardStyle=preset.id;
     for(let i=0;i<3;i++){const card=document.createElement('i');card.className='preset-sample-card';card.innerHTML='<b></b><span></span><span></span>';sample.append(card);}
-    const title=document.createElement('strong');title.textContent=preset.name;const desc=document.createElement('span');desc.className='preset-description';desc.textContent=preset.description;
+    const title=document.createElement('strong');title.textContent=preset.name;const desc=document.createElement('span');desc.className='preset-description';desc.textContent=t(preset.description);
     button.append(sample,title,desc);button.onclick=()=>update({...settings,preset:preset.id});return button;
   }));
 }
