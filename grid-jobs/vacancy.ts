@@ -143,3 +143,16 @@ export function renderPay(box:HTMLElement,lines:string[]) {
     }
   };
 }
+
+export function evidence(body:string) {
+  const lines=body.split(/\n|(?<=[.!?])\s+(?=[A-ZА-Я])/).map(l=>l.replace(/^•\s*/,'').trim());
+  const fields:[string,RegExp][]=[
+    ['Education',/\b(?:degree|BS|BSc|bachelor'?s?|master'?s?|PhD|university student)\b|образовани[ея]|бакалавр|магистр/i],
+    ['English',/\bEnglish\b.{0,65}\b(?:A[12]|B[12]|C[12]|proficien\w+|fluent|advanced|intermediate|skills)\b|(?:fluen\w+|proficien\w+|C[12]|B[12]|advanced|intermediate).{0,40}\bEnglish\b|английск/i],
+    ['Citizenship & work authorization',/citizenship|citizen of|visa sponsorship|authori[sz](?:ation|ed) to work|right to work|work permit|export[- ]control|\bITAR\b|гражданств|разрешени[ея] на работу/i],
+  ];
+  return fields.flatMap(([label,pattern])=>{
+    const found=lines.filter(l=>l.length>10 && !l.endsWith(':') && pattern.test(l)).slice(0,2);
+    return found.length ? [{label,body:found.join('\n')}] : [];
+  });
+}
