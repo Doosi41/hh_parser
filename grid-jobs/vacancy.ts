@@ -1,0 +1,35 @@
+import {extractSkills,jobExperience,type Job} from './types.js';
+import {t} from './language.js';
+
+const sections: [string,RegExp][] = [
+  ['About the role', /^(?:about (?:the |this )?(?:role|position|job|opportunity)|role overview|job summary|о (?:роли|вакансии)|описание вакансии)$/i],
+  ['Responsibilities', /^(?:impact you['’]ll own|what you(?:['’]ll| will) (?:do|work on)|(?:key |your )?responsibilities|duties|задачи|обязанности|чем предстоит заниматься|милдеттер|міндеттер)$/i],
+  ['Requirements', /^(?:what you bring|what we(?:['’]re| are) looking for|what you(?:['’]ll| will) need|(?:minimum |basic |required |key )?(?:qualifications|requirements|skills)|требования|что мы ожидаем|талаптар)$/i],
+  ['Nice to have', /^(?:what makes you stand out|nice to have|bonus points|preferred (?:qualifications|skills)|будет плюсом|желательно)$/i],
+  ['Benefits', /^(?:benefits(?: while working at .+)?|what we offer|perks(?: and benefits)?|условия|мы предлагаем|что мы предлагаем|шарттар)$/i],
+  ['About the company', /^(?:about (?:us|the company)|who we are|о компании|о нас|компания туралы|компания жөнүндө)$/i],
+  ['Compensation', /^(?:compensation|salary|pay range|зарплата|оплата труда)$/i],
+  ['Application deadline', /^(?:application deadline|closing date|срок подачи заявок)$/i],
+];
+
+export function splitDescription(value:string) {
+  const parts:{label:string;body:string}[]=[];
+  let label='Overview', lines:string[]=[];
+  function flush() {
+    const body=lines.join('\n').trim();
+    if (body) parts.push({label,body});
+    lines=[];
+  }
+  for (const line of value.split('\n')) {
+    const heading=line.trim().replace(/[:：]$/,'');
+    const known=sections.find(([,pattern])=>pattern.test(heading));
+    if (known || (line.endsWith(':') && heading.length<65 && /^[\p{L}]/u.test(heading))) {
+      if (label!=='Overview' && !lines.join('').trim()) lines.push(label);
+      flush();
+      label=known?.[0] ?? heading;
+    } else lines.push(line);
+  }
+  if (label!=='Overview' && !lines.join('').trim()) lines.push(label);
+  flush();
+  return parts;
+}
