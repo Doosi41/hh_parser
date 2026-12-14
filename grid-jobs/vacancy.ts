@@ -107,3 +107,39 @@ export function convertPay(line:string,rates:Rates,target:string,lang:string) {
   const replace=(s:string)=>s.replace(amount,n=>format.format(Number(n.replace(/[$,]/g,''))*to/from));
   return index===0 ? target+replace(line.slice(unit.length)) : replace(line.slice(0,index))+target+line.slice(index+unit.length);
 }
+
+let rates:Promise<Rates>|undefined;
+export function renderPay(box:HTMLElement,lines:string[]) {
+  box.replaceChildren();
+  if (!lines.length) return;
+  const heading=document.createElement('strong');
+  heading.textContent=t('Salary');
+  const output=document.createElement('div');
+  output.textContent=lines.join('\n');
+  box.append(heading,output);
+  if (!lines.every(line=>/\b(USD|KGS|KZT|RUB|RUR|GBP|EUR)\b/i.test(line))) return;
+  const select=document.createElement('select');
+  select.setAttribute('aria-label',t('Currency'));
+  select.add(new Option(t('Original'),''));
+  for (const code of ['USD','KGS','KZT','RUB']) select.add(new Option(code,code));
+  const note=document.createElement('small');
+  box.append(select,note);
+  select.onchange=async()=>{
+    const target=select.value;
+    output.textContent=lines.join('\n');
+    note.textContent='';
+    if (!target) return;
+    note.textContent='…';
+    try {
+      rates ??= fetch('https://latest.currency-api.pages.dev/v1/currencies/usd.json',{signal:AbortSignal.timeout(7500)})
+        .then(async r=>{if(!r.ok) throw new Error();return await r.json() as Rates;});
+      const data=await rates;
+      if (target!==select.value) return;
+      output.textContent=lines.map(l=>'≈ '+convertPay(l,data,target,document.documentElement.lang)).join('\n');
+      note.textContent=t('Exchange rate')+' · '+data.date+' · currency-api';
+    } catch {
+      rates=undefined;
+      if (target===select.value) {select.value='';note.textContent=t('Exchange rate unavailable');}
+    }
+  };
+}
