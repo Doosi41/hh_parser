@@ -1,3 +1,4 @@
+import {setupLanguage,t} from './language.js';
 import {themePresets,type CustomizationSettings} from './themes/registry.js';
 import {defaultSettings} from './customization/defaults.js';
 import {loadSettings,saveSettings,applySettings} from './customization/storage.js';
@@ -33,7 +34,14 @@ function render(){
   document.querySelector<HTMLMetaElement>('#theme-color')!.content=settings.theme==='light'?'#eeede9':'#101114';
 }
 function update(next:CustomizationSettings){settings=next;saveSettings(settings);render();message.textContent='Appearance saved on this device.';}
-makePresetButtons();render();
+function refreshLanguage(){
+  document.title=t('Customize GRIDJOBS');
+  message.textContent='';
+  makePresetButtons();
+  render();
+}
+setupLanguage(refreshLanguage);
+refreshLanguage();
 for(const key of ['theme','columns','pageSize','radius','cardScale','textScale','density'] as const){document.querySelector<HTMLInputElement|HTMLSelectElement>(`#${key}`)!.addEventListener('input',event=>{
   const value=(event.currentTarget as HTMLInputElement|HTMLSelectElement).value;
   update({...settings,[key]:key==='columns'||key==='pageSize'||key==='radius'||key==='cardScale'||key==='textScale'?Number(value):value} as CustomizationSettings);
