@@ -172,3 +172,57 @@ export function renderSections(box:HTMLElement,body:string) {
     box.append(section);
   }
 }
+
+type NativeTranslation={
+  availability(pair:{sourceLanguage:string;targetLanguage:string}):Promise<string>;
+  create(pair:{sourceLanguage:string;targetLanguage:string}):Promise<{translate:(s:string)=>Promise<string>;destroy:()=>void}>;
+};
+export function translationControl(box:HTMLElement,source:URL,body:string,summary:HTMLElement) {
+  box.replaceChildren();
+  const targetLanguage=document.documentElement.lang;
+  const link=document.createElement('a');
+  const query=new URLSearchParams({sl:'auto',tl:targetLanguage,u:source.href});
+  link.href='https://translate.google.com/translate?'+query;
+  link.textContent=t('Translate')+' · Google ↗';
+  link.rel='noopener noreferrer';
+  link.target='_blank';
+  box.append(link);
+  const api=(window as Window & {Translator?:NativeTranslation}).Translator;
+  if (!api || !body) return;
+  const sourceLanguage=/[а-яё]{3}/i.test(body) ? 'ru':'en';
+  if (sourceLanguage===targetLanguage) return;
+  const pair={sourceLanguage,targetLanguage};
+  void api.availability(pair).then(state=>{
+    if (state==='unavailable' || !link.isConnected) return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=t('Translate');
+    link.replaceWith(button);
+    let translated=false;
+    button.onclick=async()=>{
+      if (translated) {
+        renderSections(summary,body);
+        translated=false;
+        button.textContent=t('Translate');
+        return;
+      }
+      button.disabled=true;
+      button.textContent='…';
+      try {
+        const translator=await api.create(pair);
+        try {
+          const chunks=[];
+          for (const paragraph of body.split(/\n+/)) {
+            if (!button.isConnected) return;
+            chunks.push(await translator.translate(paragraph));
+          }
+          if (!button.isConnected) return;
+          renderSections(summary,chunks.join('\n\n'));
+          translated=true;
+          button.textContent=t('Original');
+        } finally {translator.destroy();}
+      } catch {button.replaceWith(link);}
+      finally {button.disabled=false;}
+    };
+  }).catch(()=>{ /* The external translation link remains available. */ });
+}
