@@ -280,3 +280,30 @@ html:has(#ad-dialog[open]){overflow:hidden}
 #ad-title span{color:#ff514c}
 .ad-continue{padding:12px 22px;border:0;border-radius:8px;background:var(--red);color:white;font-weight:700}
 .ad-continue:hover{background:var(--red-hover)}
+
+.language-switch{
+  position:relative;
+  align-self:center;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:36px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--surface);
+  color:var(--ink);
+  font-size:.82rem;
+}
+.language-switch::after{
+  content:"";
+  width:6px;
+  height:6px;
+  margin-top:-3px;
+  border:solid var(--muted);
+  border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);
+}
+.language-switch:hover{border-color:var(--muted)}
+.language-switch:focus-within{outline:2px solid #ff514c;outline-offset:2px}
+.language-switch select{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}

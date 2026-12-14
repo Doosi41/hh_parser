@@ -1,3 +1,4 @@
+import {setupLanguage, locationLabel, t} from './language.js';
 import { locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
@@ -537,6 +538,11 @@ applySettings(appearance);
 window.addEventListener('gridjobs:appearance',event=>{
   const next=(event as CustomEvent<CustomizationSettings>).detail;
   if(next){appearance=next;pageSize=next.pageSize;page=1;applySettings(appearance);draw();}
+});
+setupLanguage(() => {
+  updateCatalogHeading();
+  updateFacets();
+  draw();
 });
 updateCatalogHeading();
 updateFacets();
