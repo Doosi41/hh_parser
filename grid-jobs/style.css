@@ -307,3 +307,20 @@ html:has(#ad-dialog[open]){overflow:hidden}
 .language-switch:hover{border-color:var(--muted)}
 .language-switch:focus-within{outline:2px solid #ff514c;outline-offset:2px}
 .language-switch select{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+@media(max-width:800px){
+  .topbar nav{gap:2px}
+  .topbar nav button,.topbar nav .nav-link{padding-inline:7px;font-size:.8rem}
+  .topbar nav .nav-link span{display:none}
+  .language-switch{padding-inline:8px;gap:6px}
+}
+@media(max-width:600px){
+  .topbar-inner{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;padding-top:8px}
+  .topbar nav{display:contents}
+  .topbar nav .nav-link[href="/customize"]{grid-row:1;grid-column:2}
+  .language-switch{grid-row:1;grid-column:3}
+  .theme-toggle{grid-row:1;grid-column:4}
+  .topbar nav #all,.topbar nav #saved{grid-row:2;justify-content:center;min-height:40px}
+  .topbar nav #saved{grid-column:2/-1}
+  .topbar nav .nav-link{min-height:36px}
+  html{scroll-padding-top:100px}
+}
