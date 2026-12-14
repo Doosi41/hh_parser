@@ -22,3 +22,19 @@ test('respects salary periods and converts a range without changing its units',(
   assert.equal(convertPay('100 RUR',{usd:{rub:100,usd:1}},'USD','en'),'1 USD');
   assert.deepEqual(salaryLines('','No pay disclosed'),[]);
 });
+
+test('keeps evidence in context and leaves missing information empty',()=>{
+  assert.deepEqual(evidence('Requirements:\nNo additional details'),[]);
+  const facts=evidence('EAR/ITAR Requirements:\nAccess to export-controlled information required.\nEnglish B2 required.');
+  assert.equal(facts.length,2);
+  assert.equal(facts[1].body,'Access to export-controlled information required.');
+});
+
+test('uses calendar days and excludes unrelated positions from suggestions',()=>{
+  assert.equal(publishedDate('2026-05-01T23:59:00','en',new Date('2026-05-04T01:00:00')),'3 days ago');
+  assert.equal(publishedDate('','en'),'');
+  const org={...job,title:'QA',id:'b'};
+  const similar={...job,company:'Next',id:'c'};
+  const other={...job,company:'Last',id:'d',title:'Dentist',skills_mentioned:[]};
+  assert.deepEqual(relatedJobs(job,[job,org,similar,other]),{same:[org],similar:[similar]});
+});
