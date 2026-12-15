@@ -205,9 +205,11 @@ async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal
   const workEligibility = candidateWorkEligibility(candidate.description) === 'restricted' ? 'restricted' :
     locationEligibility === 'eligible' || candidateWorkEligibility(candidate.description) === 'eligible' ? 'eligible' : 'unknown';
   if (workEligibility === 'restricted' || locationEligibility === 'restricted') return;
+  const boardId = url.searchParams.get('gh_jid');
+  const postingId = ref?.id ?? (boardId && boardId===candidate.ats?.id ? boardId : url.pathname.replace(/\/$/,''));
   const date = Date.parse(candidate.date ?? '');
   return {
-    id:`employer:${companyKey(employer.name)}:${ref?.id ?? url.pathname.replace(/\/$/,'')}`,
+    id:`employer:${companyKey(employer.name)}:${postingId}`,
     source:'Employer', kyrgyzstan_eligibility:locationEligibility,candidate_work_eligibility:workEligibility,
     eligibility_review:reviewEligibility(candidate.description),
     experience_requirement:experienceRequirement({title:candidate.title,tags:candidate.tags ?? []},candidate.description),
