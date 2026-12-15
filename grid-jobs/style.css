@@ -511,11 +511,13 @@ html:has(#workspace[open]){overflow:hidden}
 .calendar-add{margin-top:6px}
 @keyframes grid-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
-  html[data-animations=true] :is(.results .card,#workspace[open],#vacancy-dialog[open],#ad-dialog[open]){animation:grid-enter .22s ease-out}
+  html[data-animations=true] :is(#workspace[open],#vacancy-dialog[open],#ad-dialog[open]){animation:grid-enter .22s ease-out}
   html[data-animations=true]{scroll-behavior:smooth}
   html[data-animations=true] .hero::before{transform:translateY(var(--scroll-offset,0px))}
   html[data-animations=true] .hero-action span{transition:translate .22s var(--ease)}
   html[data-animations=true] .hero-action:is(:hover,:focus-visible) span{translate:3px 3px}
+  html[data-animations=true] .results .card.revealed{animation:card-reveal .4s var(--ease) var(--reveal-delay,0ms) backwards}
+  @keyframes card-reveal{from{opacity:.15;translate:0 16px}to{opacity:1;translate:0 0}}
 }
 @media(max-width:640px){
   .desk-bar,.search-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

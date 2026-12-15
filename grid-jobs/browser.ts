@@ -959,6 +959,19 @@ window.addEventListener('gridjobs:appearance',scheduleBanner);
 reducedMotion.addEventListener('change',scheduleBanner);
 scheduleBanner();
 
+const revealCards=new IntersectionObserver(entries=>{
+  let delay=0;
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    revealCards.unobserve(entry.target);
+    if(reducedMotion.matches || !appearance.animations || !entry.target.isConnected)continue;
+    const card=entry.target as HTMLElement;
+    card.style.setProperty('--reveal-delay',Math.min(delay,100)+'ms');
+    card.classList.add('revealed');
+    card.addEventListener('animationend',()=>card.classList.remove('revealed'),{once:true});
+    delay+=40;
+  }
+});
 function draw() {
   updateTracker();
   const state=searchState();
@@ -987,6 +1000,7 @@ function draw() {
   page = Math.min(page,pages);
   const start = (page-1)*pageSize;
   const results = byId('results');
+  revealCards.disconnect();
   results.dataset.view=preferences.view;
   if (loading && !list.length && !showingSaved) {
     results.setAttribute('aria-busy','true');
@@ -1003,7 +1017,12 @@ function draw() {
       for(const {job} of matches)for(const c of jobLocation(job).countries)counts.set(c,(counts.get(c)??0)+1);
       renderMap(results,counts,name=>{facets.country.value=name;preferences.view='grid';store();page=1;draw();});
       if(!counts.size)results.textContent=t('No mapped locations');
-    } else results.replaceChildren(...list.slice(start,start+pageSize).map(group=>card(group)));
+    } else {
+      const cards=list.slice(start,start+pageSize).map(group=>card(group));
+      results.replaceChildren(...cards);
+      // Keep visible cards steady when filters or saved jobs change.
+      for(const item of cards)if(item.getBoundingClientRect().top>=innerHeight)revealCards.observe(item);
+    }
   }
   byId('board-title').textContent = t(showingSaved ? 'Saved vacancies' :
     catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' : 'The job grid');
