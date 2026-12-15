@@ -39,7 +39,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--hero-photo) center var(--photo-position)/cover no-repeat}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(20deg,#090b10 0%,#090b10cc 19%,transparent 60%)}
 .hero-inner{min-height:var(--photo-height);display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding-block:36px}
-.hero-copy{max-width:640px;animation:enter .48s var(--ease) both}.eyebrow{margin:0 0 12px;color:#ffd2d0;font-size:.72rem;font-weight:750;letter-spacing:.17em;text-transform:uppercase}.eyebrow::before{content:"";display:inline-block;width:22px;height:2px;margin:0 9px 3px 0;background:#ff514c}
+.hero-copy{max-width:640px}.eyebrow{margin:0 0 12px;color:#ffd2d0;font-size:.72rem;font-weight:750;letter-spacing:.17em;text-transform:uppercase}.eyebrow::before{content:"";display:inline-block;width:22px;height:2px;margin:0 9px 3px 0;background:#ff514c}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 h1,h2,p{margin-top:0}h1{margin-bottom:16px;font:900 clamp(3.5rem,7vw,6.3rem)/.8 var(--display);letter-spacing:.005em;text-transform:uppercase}h1 em{font-style:normal;color:#ff514c}
 .hero-copy>p:not(.eyebrow){max-width:430px;margin-bottom:21px;color:#e3e1df;line-height:1.48;font-size:1.02rem}
@@ -511,10 +511,11 @@ html:has(#workspace[open]){overflow:hidden}
 .calendar-add{margin-top:6px}
 @keyframes grid-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
-  html[data-animations=true] :is(.results .card,#workspace[open],#vacancy-dialog[open]){animation:grid-enter .22s ease-out}
-  html[data-animations=true] .hero-copy{transition:opacity .2s}
+  html[data-animations=true] :is(.results .card,#workspace[open],#vacancy-dialog[open],#ad-dialog[open]){animation:grid-enter .22s ease-out}
   html[data-animations=true]{scroll-behavior:smooth}
   html[data-animations=true] .hero::before{transform:translateY(var(--scroll-offset,0px))}
+  html[data-animations=true] .hero-action span{transition:translate .22s var(--ease)}
+  html[data-animations=true] .hero-action:is(:hover,:focus-visible) span{translate:3px 3px}
 }
 @media(max-width:640px){
   .desk-bar,.search-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -545,7 +546,12 @@ html:has(#workspace[open]){overflow:hidden}
 .company-banner .banner-photo{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:.3;z-index:-1}
 #workspace .company-copy{font-size:.97rem;line-height:1.6}
 @media(prefers-reduced-motion:no-preference){
-  html[data-animations=true] .hero-copy.changing{animation:grid-enter .32s ease-out}
+  html[data-animations=true] .hero.changing .hero-copy>*{
+    animation:enter .46s var(--ease) backwards;
+  }
+  html[data-animations=true] .hero.changing #headline{animation-delay:55ms}
+  html[data-animations=true] .hero.changing #catalog-description{animation-delay:105ms}
+  html[data-animations=true] .hero.changing .hero-action{animation-delay:155ms}
 }
 
 /* Résumé recommendations and the default compact vacancy grid */
@@ -559,9 +565,9 @@ html:has(#workspace[open]){overflow:hidden}
 :root[data-card-style="f1-broadcast"] .results[data-view="grid"] .card:not(.skeleton){
   box-shadow:inset 0 0 0 1px #ffffff14;
   background:linear-gradient(130deg,color-mix(in srgb,var(--team) 9%,#202125),#202125 60%);
-}
 :root[data-card-style="f1-broadcast"] .results[data-view="grid"] .card:not(.skeleton):is(:hover,:focus-within){
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team) 65%,white);
+}
 }
 :root[data-card-style="f1-broadcast"] .results[data-view="grid"] .card-foot a{
   min-height:calc(52px * var(--card-scale,1));font-size:1rem;font-weight:700;

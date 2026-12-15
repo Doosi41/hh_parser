@@ -930,6 +930,16 @@ const topbar=document.querySelector<HTMLElement>('.topbar')!;
 new ResizeObserver(()=>{
   document.documentElement.style.setProperty('--header-height',topbar.offsetHeight+'px');
 }).observe(topbar);
+
+function revealHero(){
+  if(reducedMotion.matches || !appearance.animations || heroBanner.getBoundingClientRect().bottom<=0)return;
+  heroBanner.classList.remove('changing');
+  void heroBanner.offsetWidth;
+  heroBanner.classList.add('changing');
+}
+heroBanner.addEventListener('animationend',event=>{
+  if(event.target===heroBanner.querySelector('.hero-action'))heroBanner.classList.remove('changing');
+});
 let scrollFrame=0;
 function updateBanner(){
   scrollFrame=0;
@@ -1104,8 +1114,7 @@ function switchCatalog(next:Catalog, updateUrl = true) {
     if(internships){internships=false;tab(false);}
     return;
   }
-  const hero=document.querySelector<HTMLElement>('.hero-copy')!;
-  hero.classList.remove('changing');void hero.offsetWidth;hero.classList.add('changing');
+  revealHero();
   catalog = next;
   internships=false;
   compared.clear();
@@ -1191,6 +1200,7 @@ const adDialog = byId<HTMLDialogElement>('ad-dialog');
 adDialog.onclick = event => {
   if (event.target === adDialog) adDialog.close();
 };
-// adDialog.showModal();
+adDialog.addEventListener('close',revealHero,{once:true});
+adDialog.showModal();
 
 if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(()=>{});
