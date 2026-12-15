@@ -348,6 +348,7 @@ export const companyIcons: Readonly<Record<string,string>> = {
   'NVIDIA':'nvidia.com.png',
   'Okta':'okta.com.png',
   'Duolingo':'duolingo.com.png',
+  'Airbnb':'airbnb.com.png',
   'Volkswagen Group Services':'volkswagen.com.png',
   'Planet Labs':'planet.com.png',
   'Dragos':'dragos.com.png',
