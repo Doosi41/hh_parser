@@ -555,3 +555,10 @@ html:has(#workspace[open]){overflow:hidden}
 .skill-score{display:grid;gap:5px;max-width:100%;font-variant-numeric:tabular-nums}
 .skill-score::after{content:"";height:4px;border-radius:2px;background:linear-gradient(to right,var(--green) var(--score),color-mix(in srgb,currentColor 18%,transparent) 0)}
 .results .card-salary{font-size:.86rem;font-weight:650}
+:root[data-card-style="f1-broadcast"] .results[data-view="grid"] .card:not(.skeleton){
+  box-shadow:inset 0 0 0 1px #ffffff14;
+  background:linear-gradient(130deg,color-mix(in srgb,var(--team) 9%,#202125),#202125 60%);
+}
+:root[data-card-style="f1-broadcast"] .results[data-view="grid"] .card:not(.skeleton):is(:hover,:focus-within){
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team) 65%,white);
+}
