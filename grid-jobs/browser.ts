@@ -615,7 +615,7 @@ function card(variants:{job:Job;url:URL}[], index=0) {
     stats.append(element('span',job.salary,'card-salary'));
     extra.append(stats);
   }
-  if(extra.childElementCount)article.append(extra);
+
   const footer = element('div','','card-foot');
   const link = element('a',t('VIEW VACANCY'));
   const arrow = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -657,7 +657,9 @@ function card(variants:{job:Job;url:URL}[], index=0) {
     byId('compare-count').textContent=String(compared.size);
   });
   compare.setAttribute('aria-pressed',String(compared.has(job.id)));tools.append(compare);
-  article.append(top,title,details,tools,footer);
+  article.append(top,title);
+  if(extra.childElementCount)article.append(extra);
+  article.append(details,tools,footer);
   return article;
 }
 function matchesCatalog(job:Job) {
