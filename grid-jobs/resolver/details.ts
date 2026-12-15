@@ -4,15 +4,10 @@ import {atsCandidates,atsRef} from './ats.ts';
 import {postingData,record,text} from './html.ts';
 import {requestPublic} from './http.ts';
 import {readAllowed,readATS} from './index.ts';
-import {decode,normalized} from './text.ts';
+import {vwPortal,vwPosting} from './volkswagen.ts';
+import {descriptionText,normalized} from './text.ts';
 
-export function descriptionText(raw:string) {
-  const markup = decode(raw).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'')
-    .replace(/<li\b[^>]*>/gi,'\n• ').replace(/<\/?(?:p|div|br|h[1-6]|ul|ol|tr)\b[^>]*>/gi,'\n')
-    .replace(/<[^>\n]+>/g,'');
-  return decode(markup).replace(/\r/g,'').replace(/[^\S\n]+/g,' ').replace(/ *\n */g,'\n')
-    .replace(/\n{3,}/g,'\n\n').trim();
-}
+export {descriptionText} from './text.ts';
 
 export async function vacancyDetails(job:Job,signal:AbortSignal) {
   if (job.source==='HeadHunter') {
@@ -36,6 +31,9 @@ export async function vacancyDetails(job:Job,signal:AbortSignal) {
     if (description) return {description:descriptionText(description),deadline:candidates[0].deadline};
   }
   const page=await readAllowed(url.href,signal);
+  if (url.origin===vwPortal && page.url.pathname===url.pathname) {
+    return {description:vwPosting(page.url,page.body)?.description ?? ''};
+  }
   const posting=postingData(page.body).find(row=>normalized(text(row.title))===normalized(job.title));
   return {description:descriptionText(text(posting?.description)),deadline:text(posting?.validThrough)};
 }
