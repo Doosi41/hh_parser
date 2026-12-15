@@ -4,3 +4,4 @@ dist/
 .env
 dist-server/
 grid-job-resolver.sqlite*
+.grid-private/
