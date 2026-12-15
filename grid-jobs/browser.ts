@@ -320,6 +320,7 @@ vacancyDialog.onclose = () => {
   if (!vacancyDialog.open) detailRequest?.abort();
 };
 
+let profileEdited=false;
 function renderDetails(job:Job,original:URL,body:string,deadline='') {
   const lang=document.documentElement.lang;
   const summary=byId('vacancy-summary');
@@ -367,6 +368,7 @@ function renderDetails(job:Job,original:URL,body:string,deadline='') {
       t(required?'Required skills':'Skills mentioned')+' · '+Math.round(matched/basis.length*100)+'% ('+matched+'/'+basis.length+')';
   }
   profile.oninput=()=>{
+    profileEdited=true;
     try {localStorage.setItem('grid-profile-skills',profile.value);byId('profile-error').textContent='';}
     catch {byId('profile-error').textContent=t('Changes may be lost on reload.');}
     match();
@@ -889,7 +891,7 @@ document.addEventListener('keydown',event=>{
 });
 byId('internships').onclick=()=>{internships=!internships;tab(false);};
 for(const b of document.querySelectorAll<HTMLButtonElement>('#layouts button'))b.onclick=()=>{preferences.view=b.dataset.view!;store();draw();};
-vacancyDialog.addEventListener('close',()=>{if(input('hide-seen').checked)draw();});
+vacancyDialog.addEventListener('close',()=>{if(input('hide-seen').checked||profileEdited){profileEdited=false;draw();}});
 
 function draw() {
   updateTracker();
