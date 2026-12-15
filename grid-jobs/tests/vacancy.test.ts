@@ -38,3 +38,15 @@ test('uses calendar days and excludes unrelated positions from suggestions',()=>
   const other={...job,company:'Last',id:'d',title:'Dentist',skills_mentioned:[]};
   assert.deepEqual(relatedJobs(job,[job,org,similar,other]),{same:[org],similar:[similar]});
 });
+
+test('local recommendations prioritize distinctive matches, normalize aliases and explain gaps',async()=>{
+  // @ts-expect-error built before tests
+  const {recommendations}=await import('../dist/vacancy.js');
+  const rows=[['Python'],['Python'],['Kubernetes'],['Python','SQL']].map((skills_mentioned,i)=>({...job,id:String(i),skills_mentioned}));
+  const picks=recommendations(rows,'python, k8s');
+  assert.deepEqual(picks[0].hits,['Kubernetes']);
+  assert.deepEqual(picks.find((v:{job:{id:string}})=>v.job.id==='3').gaps,['SQL']);
+  assert.deepEqual(recommendations(rows,''),[]);
+  assert.deepEqual(recommendations(rows,'Swift'),[]);
+  assert.deepEqual(recommendations([{...job,skills_required:['SQL']}],'React'),[]);
+});
