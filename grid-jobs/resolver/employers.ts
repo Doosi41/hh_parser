@@ -1,3 +1,4 @@
+import {portalCandidates,portals} from './portals.ts';
 import { applicationURL, candidateWorkEligibility, experienceRequirement, extractSkills, isTechJob, jobExperience, kyrgyzstanEligibility, reviewEligibility, type Job, type Feed } from '../types.ts';
 import { atsCandidates, atsRef, type Candidate } from './ats.ts';
 import { headPublic } from './http.ts';
@@ -226,8 +227,17 @@ async function verify(employer:Employer, candidate:Candidate, signal:AbortSignal
 export async function fetchEmployer(employer:Employer, includeAll = false): Promise<EmployerFeed> {
   const signal = AbortSignal.timeout(14_000);
   const board = employer.board ? atsRef(employer.board) : undefined;
-  const candidates = board ? await atsCandidates(board,async url => JSON.parse((await readATS(url,signal)).body) as unknown,{summary:true}) :
-    await careerCandidates(employer,signal,includeAll);
+  const loadBoard=(summary:boolean)=>atsCandidates(board!,async url=>JSON.parse((await readATS(url,signal)).body),{summary});
+  let candidates:Candidate[];
+  if(Object.hasOwn(portals,employer.name)) candidates=await portalCandidates(employer.name as keyof typeof portals,signal);
+  else if(!board) candidates=await careerCandidates(employer,signal,includeAll);
+  else if(employer.includeDescriptions){
+    try { candidates=await loadBoard(false); }
+    catch(error){
+      if(!(error instanceof Error) || !error.message.includes('Response too large'))throw error;
+      candidates=await loadBoard(true);
+    }
+  }else candidates=await loadBoard(true);
   const priority = (row:Candidate) => {
     const levels = jobExperience({title:row.title,tags:row.tags ?? []});
     return Number(kyrgyzstanEligibility(row.location,row.description) === 'eligible') * 2 +
