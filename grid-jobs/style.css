@@ -546,3 +546,4 @@ html:has(#workspace[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   html[data-animations=true] .hero-copy.changing{animation:grid-enter .32s ease-out}
 }
+#match-explanation:not(:empty){margin:6px 0 12px;font-size:.9rem;overflow-wrap:anywhere}

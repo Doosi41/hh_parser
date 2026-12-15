@@ -361,6 +361,8 @@ function renderDetails(job:Job,original:URL,body:string,deadline='') {
       const known=mine.size && basis.includes(name);
       return element('span',(known ? yes?'✓ ':'− ':'')+name,'meta-pill'+(known ? yes?' hit':' miss':''));
     }));
+    const gaps=basis.filter(s=>!mine.has(s.toLowerCase()));
+    byId('match-explanation').textContent=mine.size && gaps.length ? t('Not in profile')+' · '+gaps.join(', ') : '';
     byId('match-score').textContent=!basis.length ? t('No skills listed') : !mine.size ? '' :
       t(required?'Required skills':'Skills mentioned')+' · '+Math.round(matched/basis.length*100)+'% ('+matched+'/'+basis.length+')';
   }
