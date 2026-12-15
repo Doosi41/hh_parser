@@ -566,3 +566,6 @@ html:has(#workspace[open]){overflow:hidden}
   min-height:calc(52px * var(--card-scale,1));font-size:1rem;font-weight:700;
   background:linear-gradient(#0003,#0003),var(--team);
 }
+:root[data-card-style="f1-broadcast"] .results[data-view="grid"] .job-tools{
+  padding-top:10px;border-top:1px solid #ffffff1a;gap:8px;
+}
