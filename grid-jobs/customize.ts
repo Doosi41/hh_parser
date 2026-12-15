@@ -23,7 +23,7 @@ function makePresetButtons(){
 }
 function reflectControls(){
   for(const key of ['theme','columns','pageSize','radius','cardScale','textScale','density'] as const){const input=document.querySelector<HTMLInputElement|HTMLSelectElement>(`#${key}`)!;input.value=String(settings[key]);}
-  for(const key of ['brandColors','animations','logos','skills','salary'] as const)document.querySelector<HTMLInputElement>(`#${key}`)!.checked=settings[key];
+  for(const key of ['brandColors','animations','logos','salary'] as const)document.querySelector<HTMLInputElement>(`#${key}`)!.checked=settings[key];
   document.querySelector<HTMLOutputElement>('#radius-value')!.textContent=`${settings.radius}px`;
   document.querySelector<HTMLOutputElement>('#card-scale-value')!.textContent=`${Math.round(settings.cardScale*100)}%`;
   document.querySelector<HTMLOutputElement>('#text-scale-value')!.textContent=`${Math.round(settings.textScale*100)}%`;
@@ -46,7 +46,7 @@ for(const key of ['theme','columns','pageSize','radius','cardScale','textScale',
   const value=(event.currentTarget as HTMLInputElement|HTMLSelectElement).value;
   update({...settings,[key]:key==='columns'||key==='pageSize'||key==='radius'||key==='cardScale'||key==='textScale'?Number(value):value} as CustomizationSettings);
 });}
-for(const key of ['brandColors','animations','logos','skills','salary'] as const)document.querySelector<HTMLInputElement>(`#${key}`)!.onchange=event=>update({...settings,[key]:(event.currentTarget as HTMLInputElement).checked});
+for(const key of ['brandColors','animations','logos','salary'] as const)document.querySelector<HTMLInputElement>(`#${key}`)!.onchange=event=>update({...settings,[key]:(event.currentTarget as HTMLInputElement).checked});
 document.querySelector<HTMLButtonElement>('#reset-settings')!.onclick=()=>{message.textContent=t('Default appearance restored.');update({...defaultSettings});};
 document.querySelector<HTMLButtonElement>('#export-settings')!.onclick=()=>{
   const blob=new Blob([JSON.stringify(settings,null,2)+'\n'],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='gridjobs-appearance.json';link.click();URL.revokeObjectURL(link.href);message.textContent=t('Configuration exported.');

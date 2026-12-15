@@ -604,10 +604,6 @@ function card(variants:{job:Job;url:URL}[], index=0) {
   }
   details.append(location);
   const extra=element('div','','card-extra');
-  if(appearance.skills){
-    const skills=job.skills_mentioned ?? extractSkills(job.title,job.tags);
-    for(const skill of skills.slice(0,3))extra.append(element('span',skill,'meta-pill'));
-  }
   if(appearance.salary&&job.salary){
     const stats=element('div','','card-stats');
     stats.append(element('span',job.salary,'card-salary'));

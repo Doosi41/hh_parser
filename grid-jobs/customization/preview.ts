@@ -30,11 +30,9 @@ export function renderPreview(container:HTMLElement,settings:CustomizationSettin
     const bookmark=document.createElement('span');bookmark.className='preview-bookmark';bookmark.setAttribute('aria-hidden','true');bookmark.textContent='♧';head.append(employer,bookmark);
     const title=document.createElement('h3');title.textContent=job.title;
     const location=document.createElement('div');location.className='card-details';location.textContent='⌖  '+job.location;
-    const meta=document.createElement('div');meta.className='preview-meta';
-    if(settings.skills)for(const skill of job.skills){const tag=document.createElement('span');tag.className='meta-pill';tag.textContent=skill;meta.append(tag);}
     const foot=document.createElement('div');foot.className='card-foot';
     const text=document.createElement('span');text.textContent=settings.salary?t(job.salary):t('VIEW VACANCY');
     const link=document.createElement('span');link.className='preview-link';link.textContent=t('VIEW VACANCY')+'  ↗';foot.append(text,link);
-    card.append(head,title,location,meta,foot);return card;
+    card.append(head,title,location,foot);return card;
   }));
 }
