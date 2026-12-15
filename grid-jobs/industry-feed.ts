@@ -1,3 +1,4 @@
+import { readVolkswagen, vwSource } from './resolver/volkswagen.ts';
 import { collectEmployers, employers, isBlockedEmployer, isBlacklistedEmployer, type Employer } from './resolver/employers.ts';
 import { atsRef } from './resolver/ats.ts';
 import { deduplicate } from './resolver/dedupe.ts';
@@ -49,7 +50,10 @@ export function jobIndustries(job:Job, employer:Employer) {
 }
 
 export async function getIndustryFeed(): Promise<Feed> {
-  const results = await collectEmployers(industryEmployers,false,3);
+  const [volkswagen,results] = await Promise.all([
+    readVolkswagen(AbortSignal.timeout(60_000)).catch(()=>undefined),
+    collectEmployers(industryEmployers,false,3),
+  ]);
   let redBull:Awaited<ReturnType<typeof readRacingSource>>|undefined;
   try { redBull = await readRacingSource(redBullITSource,AbortSignal.timeout(17_000)); } catch { /* source unavailable */ }
   const motorsportFeed = await getMotorsportFeed();
@@ -72,7 +76,9 @@ export async function getIndustryFeed(): Promise<Feed> {
     }}));
   const redBullJobs = (redBull?.jobs ?? []).filter(job=>isTechJob(job) && !isBlacklistedEmployer(job.company))
     .map((job):Job=>({...job,catalog:'industry',motorsport:{...job.motorsport!,categories:['Technology',...job.motorsport!.categories]}}));
-  const jobs = deduplicate([...employerJobs,...motorsportJobs,...redBullJobs]);
+  const vwJobs = volkswagen?.jobs ?? [];
+  for (const job of vwJobs) job.motorsport!.categories=jobIndustries(job,vwSource);
+  const jobs = deduplicate([...employerJobs,...motorsportJobs,...redBullJobs,...vwJobs]);
   const industries: Record<string,number> = {};
   for (const job of jobs) for (const category of job.motorsport?.categories ?? []) {
     industries[category] = (industries[category] ?? 0) + 1;
@@ -88,5 +94,8 @@ export async function getIndustryFeed(): Promise<Feed> {
     ...source,industries:['Motorsport','Sports Technology'],
     published:jobs.filter(job=>job.company===source.name).length,
   }));
-  return {jobs,industries,sources:[...employerSources,...racingSources,{name:redBullITSource.name,careers:redBullITSource.careers,provider:redBullITSource.provider,status:redBull?'live':'unavailable',collected:redBull?.collected ?? 0,verified:redBull?.jobs.length ?? 0,published:redBullJobs.length,industries:['Technology']}]};
+  return {jobs,industries,sources:[...employerSources,...racingSources,
+    {...vwSource,status:volkswagen?'live':'unavailable',collected:volkswagen?.collected ?? 0,verified:vwJobs.length,
+      published:jobs.filter(job=>job.id.startsWith('employer:volkswagen:')).length},
+    {name:redBullITSource.name,careers:redBullITSource.careers,provider:redBullITSource.provider,status:redBull?'live':'unavailable',collected:redBull?.collected ?? 0,verified:redBull?.jobs.length ?? 0,published:redBullJobs.length,industries:['Technology']}]};
 }
