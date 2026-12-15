@@ -227,6 +227,8 @@ export function translationControl(box:HTMLElement,source:URL,body:string,summar
   }).catch(()=>{ /* The external translation link remains available. */ });
 }
 
+// A local content-based recommender. Learn skill frequency from this catalogue,
+// then compare the profile and job vectors by TF-IDF cosine similarity.
 const cachedSkills=new WeakMap<Job,string[]>();
 export function listingSkills(job:Job) {
   let basis=cachedSkills.get(job);
@@ -235,6 +237,26 @@ export function listingSkills(job:Job) {
     cachedSkills.set(job,basis);
   }
   return basis;
+}
+export function recommendations(jobs:Job[],profile:string) {
+  const mine=profileSet(profile);
+  if(!mine.size)return [];
+  const counts=new Map<string,number>();
+  const rows=jobs.map(job=>{
+    const basis=listingSkills(job);
+    for(const skill of basis) counts.set(skill,(counts.get(skill)??0)+1);
+    return {job,basis};
+  });
+  const weight=(skill:string)=>(1+Math.log((1+jobs.length)/(1+counts.get(skill)!)))**2;
+  const norm=(skills:string[])=>skills.reduce((sum,s)=>sum+weight(s),0);
+  const inProfile=(s:string)=>mine.has(s.toLowerCase());
+  const profileNorm=norm([...counts.keys()].filter(inProfile));
+  return rows.flatMap(({job,basis})=>{
+    const hits=basis.filter(inProfile);
+    if(!hits.length)return [];
+    const similarity=norm(hits)/Math.sqrt(profileNorm*norm(basis));
+    return [{job,hits,gaps:basis.filter(s=>!inProfile(s)),similarity}];
+  }).sort((a,b)=>b.similarity-a.similarity || b.hits.length-a.hits.length);
 }
 export function profileSet(profile:string){
   const aliases:Record<string,string>={js:'javascript',ts:'typescript',postgres:'postgresql',nodejs:'node.js',k8s:'kubernetes',golang:'go',ml:'machine learning',reactjs:'react'};
