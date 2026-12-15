@@ -924,10 +924,31 @@ byId('internships').onclick=()=>{internships=!internships;tab(false);};
 for(const b of document.querySelectorAll<HTMLButtonElement>('#layouts button'))b.onclick=()=>{preferences.view=b.dataset.view!;store();draw();};
 vacancyDialog.addEventListener('close',()=>{if(input('hide-seen').checked||profileEdited){profileEdited=false;draw();}});
 
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const heroBanner=byId('catalog-hero');
 const topbar=document.querySelector<HTMLElement>('.topbar')!;
 new ResizeObserver(()=>{
   document.documentElement.style.setProperty('--header-height',topbar.offsetHeight+'px');
 }).observe(topbar);
+let scrollFrame=0;
+function updateBanner(){
+  scrollFrame=0;
+  if(reducedMotion.matches || !appearance.animations){
+    heroBanner.style.removeProperty('--scroll-offset');
+    return;
+  }
+  const rect=heroBanner.getBoundingClientRect();
+  if(rect.bottom>0) heroBanner.style.setProperty('--scroll-offset',Math.min(70,Math.max(0,-rect.top)*.12)+'px');
+}
+function scheduleBanner(){
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(updateBanner);
+}
+window.addEventListener('scroll',scheduleBanner,{passive:true});
+window.addEventListener('resize',scheduleBanner);
+window.addEventListener('gridjobs:appearance',scheduleBanner);
+reducedMotion.addEventListener('change',scheduleBanner);
+scheduleBanner();
+
 function draw() {
   updateTracker();
   const state=searchState();

@@ -514,6 +514,7 @@ html:has(#workspace[open]){overflow:hidden}
   html[data-animations=true] :is(.results .card,#workspace[open],#vacancy-dialog[open]){animation:grid-enter .22s ease-out}
   html[data-animations=true] .hero-copy{transition:opacity .2s}
   html[data-animations=true]{scroll-behavior:smooth}
+  html[data-animations=true] .hero::before{transform:translateY(var(--scroll-offset,0px))}
 }
 @media(max-width:640px){
   .desk-bar,.search-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
