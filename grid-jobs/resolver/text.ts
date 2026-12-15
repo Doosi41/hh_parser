@@ -24,3 +24,11 @@ export function jobExcerpt(value = '') {
   if (plain.length <= 600) return plain || undefined;
   return plain.slice(0,600).replace(/\s+\S*$/,'')+'…';
 }
+
+export function descriptionText(raw:string) {
+  const markup = decode(raw).replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'')
+    .replace(/<li\b[^>]*>/gi,'\n• ').replace(/<\/?(?:p|div|br|h[1-6]|ul|ol|tr)\b[^>]*>/gi,'\n')
+    .replace(/<[^>\n]+>/g,'');
+  return decode(markup).replace(/\r/g,'').replace(/[^\S\n]+/g,' ').replace(/ *\n */g,'\n')
+    .replace(/\n{3,}/g,'\n\n').trim();
+}
