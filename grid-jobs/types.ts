@@ -342,7 +342,78 @@ export function locationFilters(location:string, country = '') {
   return {countries,regions};
 }
 
-export const racingTeamIcons: Readonly<Record<string,string>> = {
+export const companyIcons: Readonly<Record<string,string>> = {
+  'Volkswagen Group Services':'volkswagen.com.png',
+  'Planet Labs':'planet.com.png',
+  'Dragos':'dragos.com.png',
+  'Crusoe':'crusoe.ai.png',
+  'Waymo':'waymo.com.png',
+  'Rocket Lab':'rocketlabcorp.com.png',
+  'Lucid Motors':'lucidmotors.com.png',
+  'Databricks':'databricks.com.png',
+  'IonQ':'ionq.com.png',
+  'Modal':'modal.com.png',
+  'Datadog':'datadoghq.com.png',
+  'MongoDB':'mongodb.com.png',
+  'Roblox':'roblox.com.png',
+  'CoreWeave':'coreweave.com.png',
+  'Pinterest':'pinterest.com.png',
+  'Lambda':'lambda.ai.png',
+  'Volkswagen AG':'volkswagen.com.png',
+  'Twitch':'twitch.tv.png',
+  'Fastly':'fastly.com.png',
+  'Twilio':'twilio.com.png',
+  'Redwood Materials':'redwoodmaterials.com.png',
+  'SpaceX':'spacex.com.png',
+  'Cartesia':'cartesia.ai.png',
+  'Reddit':'reddit.com.png',
+  'Wikimedia Foundation':'wikimediafoundation.org.png',
+  'Mozilla':'mozilla.org.png',
+  'MEMX':'memx.com.png',
+  'Discord':'discord.com.png',
+  'MotherDuck':'motherduck.com.png',
+  'Cerebras Systems':'cerebras.ai.png',
+  'Riot Games':'riotgames.com.png',
+  'CARIAD':'cariad.technology.png',
+  'Nozomi Networks':'nozominetworks.com.png',
+  'Perplexity':'perplexity.ai.png',
+  'Replit':'replit.com.png',
+  'Vercel':'vercel.com.png',
+  'Brave':'brave.com.png',
+  'Sysdig':'sysdig.com.png',
+  'Tenstorrent':'tenstorrent.com.png',
+  'Supabase':'supabase.com.png',
+  'Anthropic':'anthropic.com.png',
+  'Epic Games':'epicgames.com.png',
+  'PsiQuantum':'psiquantum.com.png',
+  'Scale AI':'scale.com.png',
+  'Buildkite':'buildkite.com.png',
+  'Deepgram':'deepgram.com.png',
+  'GitLab':'gitlab.com.png',
+  'Figma':'figma.com.png',
+  'ElevenLabs':'elevenlabs.io.png',
+  'Fireworks AI':'fireworks.ai.png',
+  'Skydio':'skydio.com.png',
+  'Canonical':'canonical.com.png',
+  'Netlify':'netlify.com.png',
+  'Cockroach Labs':'cockroachlabs.com.png',
+  'LaunchDarkly':'launchdarkly.com.png',
+  'Cohere':'cohere.com.png',
+  'Sentry':'sentry.io.png',
+  'Vast.ai':'vast.ai.png',
+  'Grafana Labs':'grafana.com.png',
+  'Temporal Technologies':'temporal.io.png',
+  'ClickHouse':'clickhouse.com.png',
+  'Linear':'linear.app.png',
+  'Runway':'runwayml.com.png',
+  'Railway':'railway.com.png',
+  'O! (Nur Telecom)':'o.kg.png',
+  'Beeline':'beeline.kg.png',
+  'Reviro':'reviro.io.png',
+  'Uzum':'uzum.uz.png',
+  'inDrive':'indrive.com.png',
+  'Mad Devs':'maddevs.io.png',
+  'Red Bull':'red-bull.png',
   'Mercedes-AMG F1':'mercedes.ico',
   'Red Bull Racing':'red-bull.png',
   'Audi F1':'audi.png',
@@ -379,4 +450,33 @@ export function groupListings<T extends {job:{company:string;title:string}}>(ite
     else groups.set(key,[item]);
   }
   return [...groups.values()];
+}
+
+export interface JobSearch {
+  catalog:'industry'|'regional'|'racing';
+  query:string; category:string; country:string; employment:string; work:string;
+  companies:string[]; experience:string[]; skills:string[]; allSkills:boolean;
+  days:number; internships:boolean; unseen:boolean; order:string;
+}
+export function jobLevels(job:Job) {
+  const levels:string[]=jobExperience(job);
+  if (job.motorsport?.categories.includes('Graduate Programs')) levels.push('Graduate');
+  if (job.motorsport?.categories.includes('Internships') && !levels.includes('Internship')) levels.push('Internship');
+  return levels.length ? levels : ['Unspecified'];
+}
+export function matchesSearch(job:Job,s:JobSearch,localNames:string[]=[],places=locationFilters(job.location,job.motorsport?.country),now=Date.now()) {
+  const info=job.motorsport;
+  if (!info || (job.catalog ?? 'racing')!==s.catalog) return false;
+  const age=now-Date.parse(job.date);
+  if (s.days && !(age>=0 && age<=s.days*86400000)) return false;
+  if (s.internships && info.employment!=='Internship' && !jobLevels(job).includes('Internship')) return false;
+  if (s.country && !places.countries.has(s.country) && !places.regions.has(s.country)) return false;
+  if (s.companies.length && !s.companies.includes(job.company) ||
+      s.category && !info.categories.includes(s.category) ||
+      s.experience.length && !jobLevels(job).some(level=>s.experience.includes(level)) ||
+      s.work && info.work!==s.work || s.employment && (info.employment ?? 'Unspecified')!==s.employment) return false;
+  const skills=job.skills_mentioned ?? extractSkills(job.title,job.tags);
+  if (s.skills.length && !(s.allSkills ? s.skills.every(k=>skills.includes(k)) : s.skills.some(k=>skills.includes(k)))) return false;
+  const text=[job.title,job.company,job.location,...skills,...localNames,...places.countries,...places.regions,...info.categories,places.countries.has('United States')?'USA':''].join(' ').toLowerCase();
+  return s.query.trim().toLowerCase().split(/\s+/).every(word=>text.includes(word));
 }

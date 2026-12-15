@@ -1,7 +1,12 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import jobs from '../jobs-handler.ts';
-import { racingTeamIcons } from '../types.ts';
+import { companyIcons } from '../types.ts';
+
+if (!process.env.GRIDJOBS_SYNC_TOKEN) {
+  try { process.env.GRIDJOBS_SYNC_TOKEN=(await readFile(new URL('../.grid-private/access-key',import.meta.url),'utf8')).trim(); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code!=='ENOENT') throw error; }
+}
 
 const files = new Map([
   ['/',['dist/index.html','text/html; charset=utf-8']],
@@ -22,13 +27,19 @@ const files = new Map([
   ['/hero.webp',['dist/hero.webp','image/webp']],
 ]);
 
-for (const icon of Object.values(racingTeamIcons)) {
+for (const icon of Object.values(companyIcons)) {
   files.set('/team-icons/'+icon,['dist/team-icons/'+icon,icon.endsWith('.png') ? 'image/png' : 'image/x-icon']);
 }
 
 for (const photo of ['red-bull.jpg','ferrari.jpg','mercedes.jpg','aston-martin.jpg']) {
   files.set('/team-photos/'+photo,['dist/team-photos/'+photo,'image/jpeg']);
 }
+
+for(const [file,type] of Object.entries({
+  'sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','world.svg':'image/svg+xml',
+  'pdf.min.mjs':'text/javascript','pdf.worker.min.mjs':'text/javascript','icon-192.png':'image/png',
+  'icon-512.png':'image/png','pdf-license.txt':'text/plain','map-license.txt':'text/plain',
+}))files.set('/'+file,['dist/'+file,type]);
 
 createServer(async (req,res) => {
   const path = (req.url ?? '/').split('?')[0];

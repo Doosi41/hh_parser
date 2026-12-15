@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Find verified IT vacancies across global technology and civil technology industries worldwide.">
 <meta name="theme-color" content="#101015" id="theme-color">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>GRIDJOBS — Global IT careers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +43,14 @@
       <button id="catalog-industry" type="button" aria-pressed="true">All industries</button>
       <button id="catalog-racing" type="button" aria-pressed="false">Motorsport</button>
       <button id="catalog-regional" type="button" aria-pressed="false">HH</button>
+      <button id="internships" type="button" aria-pressed="false">Internships</button>
+    </div>
+    <div class="desk-bar">
+      <button id="desk-profile" type="button">My workspace</button>
+      <button id="desk-companies" type="button">Companies</button>
+      <button id="desk-searches" type="button">Saved searches</button>
+      <button id="desk-compare" type="button"><span>Compare</span> <b id="compare-count">0</b></button>
+      <button id="desk-palette" type="button"><span>Quick search</span> <kbd>Ctrl K</kbd></button>
     </div>
     <details id="tracker">
       <summary>
@@ -83,6 +93,14 @@
         <label for="employment"><span>Employment type</span><select id="employment"></select></label>
         <div class="skills-filter"><span class="field-label">Technology skills</span><details id="skills-filter"><summary id="skills-summary">Any skills</summary><div class="skills-popover"><label for="skill-mode">Match</label><select id="skill-mode"><option value="any">Any selected skill (OR)</option><option value="all">All selected skills (AND)</option></select><div id="skill-options" class="skill-options" role="group" aria-label="Technology skills"></div></div></details></div>
       </div>
+      <div class="search-tools">
+        <select id="freshness" aria-label="Date posted"><option value="0">Any date</option><option value="1">24 hours</option><option value="3">3 days</option><option value="7">7 days</option><option value="30">30 days</option></select>
+        <select id="job-order" aria-label="Sort"><option value="default">Default order</option><option value="date">Newest first</option><option value="salary">Highest salary</option><option value="match">Skill match</option></select>
+        <label><input type="checkbox" id="hide-seen"><span>Hide viewed</span></label>
+        <button type="button" id="save-search">Save search</button>
+        <div id="layouts"><button type="button" data-view="grid">Grid</button><button type="button" data-view="list">List</button><button type="button" data-view="map">Map</button></div>
+      </div>
+      <small id="tools-message" role="status"></small>
       <div id="disciplines" class="disciplines" role="group" aria-label="Quick discipline filters"></div>
     </form>
     <div id="results" class="results"></div>
@@ -128,6 +146,12 @@
     <a href="#top">Back to top ↑</a>
   </nav>
 </footer>
+<dialog id="workspace" aria-labelledby="desk-title">
+  <div class="desk-inner">
+    <form method="dialog"><h2 id="desk-title"></h2><button aria-label="Close">×</button></form>
+    <div id="desk-content"></div>
+  </div>
+</dialog>
 <dialog id="vacancy-dialog" aria-labelledby="vacancy-title">
   <div class="vacancy-panel">
     <form method="dialog" class="vacancy-head">

@@ -3,10 +3,13 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": {"node": ">=24"},
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "browser": "tsc --project tsconfig.browser.json && esbuild browser.ts --bundle --format=esm --target=es2022 --outfile=dist/browser.js",
-    "build": "tsc --project tsconfig.json && npm run browser && cp index.html customize.html style.css public/hero.webp public/motorsport-start.png public/hh-skyline.png dist/ && cp -R public/team-icons public/team-photos dist/ && esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
+    "build": "tsc --project tsconfig.json && npm run browser && cp public/icon-*.png public/manifest.webmanifest public/sw.js node_modules/pdfjs-dist/build/pdf.min.mjs node_modules/pdfjs-dist/build/pdf.worker.min.mjs node_modules/@svg-maps/world/world.svg index.html customize.html style.css public/hero.webp public/motorsport-start.png public/hh-skyline.png dist/ && cp node_modules/pdfjs-dist/LICENSE dist/pdf-license.txt && cp node_modules/@svg-maps/world/LICENSE.md dist/map-license.txt && cp -R public/team-icons public/team-photos dist/ && esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
+    "setup:workspace": "node tools/setup-workspace.ts",
     "start": "node --env-file-if-exists=../.env --env-file-if-exists=.env local/server.ts",
     "vercel-build": "esbuild jobs-handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist-server/jobs.mjs && mkdir -p dist-server/data && cp data/catalog.snapshot.json dist-server/data/",
     "backfill": "node --env-file-if-exists=.env tools/backfill.ts",
@@ -24,7 +27,9 @@
     "typescript": "^5.9"
   },
   "dependencies": {
+    "@svg-maps/world": "^2.0.0",
     "fast-xml-parser": "^5.12.1",
-    "ipaddr.js": "^2.5.0"
+    "ipaddr.js": "^2.5.0",
+    "pdfjs-dist": "^5.4.624"
   }
 }

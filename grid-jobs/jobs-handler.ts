@@ -1,3 +1,4 @@
+import {workspace} from './workspace-api.ts';
 import { vacancyDetails } from './resolver/details.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { hhCountries, isTechJob, listingURL, verifiedJobURL } from './types.ts';
@@ -9,6 +10,8 @@ import { readBundledCatalogSnapshot, readCatalogSnapshot, snapshotFeed, type Cat
 
 export default async function jobs(req: IncomingMessage, res: ServerResponse) {
   try {
+    const action = new URL(req.url ?? '/', 'http://localhost').searchParams.get('workspace');
+    if(action!==null)return workspace(req,res,action);
     const requested = new URL(req.url ?? '/', 'http://localhost').searchParams.get('catalog');
     const country = requested === 'kg' || requested === 'kz' ? hhCountries[requested] : undefined;
     const catalog:CatalogName = country || requested === 'regional' ? 'regional' : requested === 'industry' ? 'industry' : 'racing';

@@ -1,6 +1,8 @@
-import {cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
+import {button,fit,markViewed,preferences,fresh,rank,rememberCatalog,renderMap,seen,store,toggle,pdfSkills} from './workspace.js';
+import {syncTools} from './sync-client.js';
+import {splitDescription,cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
 import {setupLanguage, locationLabel, t} from './language.js';
-import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobExperience, listingURL, racingTeamIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobLevels, matchesSearch, type JobSearch, listingURL, companyIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
@@ -308,12 +310,6 @@ function updateExperienceSummary() {
 function updateCompanySummary() {
   companySummary.textContent = selectedCompanies.size ? t('Selected: {n}', {n:selectedCompanies.size}) : t('All companies');
 }
-function jobLevels(job:Job) {
-  const levels:string[] = jobExperience(job);
-  if (job.motorsport?.categories.includes('Graduate Programs')) levels.push('Graduate');
-  if (job.motorsport?.categories.includes('Internships') && !levels.includes('Internship')) levels.push('Internship');
-  return levels.length ? levels : ['Unspecified'];
-}
 const vacancyDialog = byId<HTMLDialogElement>('vacancy-dialog');
 vacancyDialog.onclick = event => {
   if (event.target === vacancyDialog) vacancyDialog.close();
@@ -345,6 +341,15 @@ function renderDetails(job:Job,original:URL,body:string,deadline='') {
       {dateStyle:'medium',timeZone:'UTC'} : {dateStyle:'medium',timeStyle:'short'}));
   }
   const eligibility=kyrgyzstanEligibility(job.location,body);
+  if (deadline && Number.isFinite(Date.parse(deadline))) {
+    const id='deadline:'+job.id;
+    const control=button(t(preferences.events.some(v=>v.id===id)?'Remove':'Add to calendar'),()=>{
+      if(preferences.events.some(v=>v.id===id))preferences.events=preferences.events.filter(v=>v.id!==id);
+      else preferences.events.push({id,kind:'Application deadline',label:job.company+' · '+job.title,when:new Date(deadline).toISOString()});
+      store();control.textContent=t(preferences.events.some(v=>v.id===id)?'Remove':'Add to calendar');
+    });
+    control.className='calendar-add';facts.lastElementChild?.append(control);
+  }
   const kg=eligibility==='unknown' ? job.kyrgyzstan_eligibility : eligibility;
   fact('Work from Kyrgyzstan',t(kg==='eligible'?'Location matches':kg==='restricted'?'Location restricted':'Not confirmed'));
   for(const item of evidence(body)) fact(item.label,item.body,true);
@@ -464,27 +469,29 @@ function vacancyBrand(job:Job) {
   const brand = brandColors[job.company] ?? identity?.surface ?? '#e10600';
   return brand;
 }
-function vacancyLogo(job:Job) {
-  const icon = Object.hasOwn(racingTeamIcons,job.company) ? racingTeamIcons[job.company] : undefined;
-  let logoURL = icon ? '/team-icons/'+icon : '';
-  if (!logoURL && job.company_url) {
-    try { logoURL = new URL('/favicon.ico',job.company_url).href; } catch { /* no valid official URL */ }
+const teamPhotos:Record<string,string> = {
+    'Red Bull Racing':'red-bull.jpg', 'Scuderia Ferrari':'ferrari.jpg',
+    'Mercedes-AMG F1':'mercedes.jpg', 'Aston Martin F1':'aston-martin.jpg',
+  };
+function companyLogo(company:string) {
+  const initials = company.trim().split(/\s+/).slice(0,2).map(word=>word.charAt(0)).join('').toUpperCase();
+  const mark = element('span',initials,'team-icon');
+  mark.setAttribute('aria-hidden','true');
+  if (Object.hasOwn(companyIcons,company)) {
+    const img = element('img');
+    img.alt = '';
+    img.onerror = () => { mark.textContent = initials; };
+    img.src = '/team-icons/'+companyIcons[company];
+    mark.replaceChildren(img);
   }
-  return {icon,logoURL};
+  return mark;
 }
 function openVacancy(job:Job,url:URL) {
   vacancyDialog.style.setProperty('--company-color',appearance.brandColors ? vacancyBrand(job) : 'var(--red)');
+  markViewed(job.id);
   const mark=byId('vacancy-mark');
-  const {logoURL}=vacancyLogo(job);
-  mark.textContent=job.company.slice(0,1);
   mark.hidden=!appearance.logos;
-  if (logoURL && appearance.logos && !/\b(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com)\//i.test(logoURL)) {
-    const img=element('img');
-    img.alt='';
-    img.onerror=()=>{if (mark.contains(img)) mark.textContent=job.company.slice(0,1);};
-    img.src=logoURL;
-    mark.replaceChildren(img);
-  }
+  mark.replaceChildren(...(appearance.logos ? [companyLogo(job.company)] : []));
   const info = job.motorsport!;
   byId('vacancy-company').textContent = job.company;
   byId('vacancy-title').textContent = job.title;
@@ -532,10 +539,6 @@ function card(variants:{job:Job;url:URL}[], index=0) {
   const {job,url} = variants[index];
   const article = element('article','','card');
   article.dataset.cardStyle=appearance.preset;
-  const teamPhotos:Record<string,string> = {
-    'Red Bull Racing':'red-bull.jpg', 'Scuderia Ferrari':'ferrari.jpg',
-    'Mercedes-AMG F1':'mercedes.jpg', 'Aston Martin F1':'aston-martin.jpg',
-  };
   const teamPhoto = teamPhotos[job.company];
   if (catalog === 'racing' && teamPhoto) {
     const photo = element('img','','team-photo');
@@ -549,20 +552,9 @@ function card(variants:{job:Job;url:URL}[], index=0) {
   const brand = vacancyBrand(job);
   article.style.setProperty('--team',brand);
   const top = element('div','','card-top');
-  const employer = element('span','','team');
-  const {icon,logoURL}=vacancyLogo(job);
-  if (logoURL && appearance.logos) {
-    const logo = element('img','','team-icon');
-    if (icon) logo.classList.add('is-local');
-    logo.alt = '';
-    logo.width = 66;
-    logo.height = 66;
-    logo.loading = 'lazy';
-    logo.decoding = 'async';
-    logo.addEventListener('error',() => logo.remove(),{once:true});
-    logo.src = logoURL;
-    employer.append(logo);
-  }
+  const employer = element('button','','team company-link');
+  employer.type='button';employer.onclick=()=>profileCompany(job.company);
+  if (appearance.logos) employer.append(companyLogo(job.company));
   const employerCopy=element('span','','team-copy');
   employerCopy.append(element('span',job.company,'team-name'));
   const subtitle = job.motorsport?.categories?.[0];
@@ -647,36 +639,280 @@ function card(variants:{job:Job;url:URL}[], index=0) {
   link.onauxclick = event => { if (event.button === 1) record(job); };
   footer.append(link);
   const title = element('h3',job.title);
-  article.append(top,title,details,footer);
+  const tools=element('div','','job-tools');
+  if(fresh.has(job.id))tools.append(element('strong',t('New'),'new-tag'));
+  const score=fit(job,profile());
+  if(score>=0)tools.append(element('span',score+'% · '+t('Skill match')));
+  const compare=button(t('Compare'),()=>{
+    if(compared.has(job.id))compared.delete(job.id);
+    else if(compared.size<4)compared.set(job.id,job);
+    else {comparePanel();return;}
+    compare.setAttribute('aria-pressed',String(compared.has(job.id)));
+    byId('compare-count').textContent=String(compared.size);
+  });
+  compare.setAttribute('aria-pressed',String(compared.has(job.id)));tools.append(compare);
+  article.append(top,title,details,tools,footer);
   return article;
 }
 function matchesCatalog(job:Job) {
   return catalog === 'regional' ? job.catalog === 'regional' :
     catalog === 'industry' ? job.catalog === 'industry' : job.catalog !== 'regional' && job.catalog !== 'industry';
 }
+const input=(id:string)=>byId<HTMLInputElement>(id);
+const desk=byId<HTMLDialogElement>('workspace');
+const panel=byId('desk-content');
+const compared=new Map<string,Job>();
+const profile=()=>input('profile-skills').value;
+let internships=false;
+let pendingSearch:JobSearch|undefined;
+function searchState():JobSearch {
+  return {catalog,query:query.value,companies:[...selectedCompanies],experience:[...selectedExperience],skills:[...selectedSkills],
+    country:facets.country.value,category:facets.category.value,work:facets.work.value,employment:facets.employment.value,
+    allSkills:input('skill-mode').value==='all',days:Number(input('freshness').value),internships,unseen:input('hide-seen').checked,order:input('job-order').value};
+}
+function restoreSearch(s:JobSearch) {
+  if(s.catalog!==catalog){pendingSearch=s;switchCatalog(s.catalog);return;}
+  byId('reset').click();
+  query.value=s.query;
+  s.companies.forEach(v=>selectedCompanies.add(v));
+  s.skills.forEach(v=>selectedSkills.add(v));
+  s.experience.forEach(v=>selectedExperience.add(v));
+  updateFacets();
+  for(const key of ['country','category','work','employment'] as const)facets[key].value=s[key];
+  input('skill-mode').value=s.allSkills?'all':'any';
+  input('freshness').value=String(s.days);input('hide-seen').checked=s.unseen;input('job-order').value=s.order;
+  internships=s.internships;
+  tab(false);focusVacancies();
+}
+function openDesk(title:string) {
+  panel.replaceChildren();
+  byId('desk-title').textContent=t(title);
+  if(!desk.open)desk.showModal();
+  panel.scrollTop=0;
+}
+desk.onclick=e=>{if(e.target===desk)desk.close();};
+function row(label:string,...actions:HTMLElement[]) {
+  const box=element('div','','desk-row');
+  box.append(element('strong',label),...actions);return box;
+}
+function jobButton(job:Job) {
+  const b=button(job.title,()=>{
+    const url=jobURL(job);
+    if(url){desk.close();openVacancy(job,url);}
+  });
+  b.className='desk-job';
+  b.append(element('small',job.company+' · '+job.location));
+  return b;
+}
+function profileCompany(name:string) {
+  openDesk(name);
+  const list=jobs.filter(j=>j.company===name && jobURL(j));
+  const sample=list[0];if(!sample)return;
+  const banner=element('div','','company-banner');
+  banner.style.setProperty('--brand',vacancyBrand(sample));
+  if (appearance.logos) banner.append(companyLogo(name));
+  const categories=[...new Set(list.flatMap(j=>j.motorsport?.categories ?? []))].map(v=>t(v));
+  banner.append(element('strong',name),element('span',categories.join(' · ')));
+  if(teamPhotos[name]) {
+    const photo=element('img','','banner-photo');photo.src='/team-photos/'+teamPhotos[name];photo.alt='';banner.prepend(photo);
+  }
+  const overview=element('p','','company-copy');
+  const roles=list.slice(0,3).map(j=>j.title).join(' · ');
+  overview.textContent=t('Vacancies')+' · '+roles;
+  panel.append(banner,overview);
+  const params=new URLSearchParams({catalog,detail:sample.id});
+  void fetch('/api/jobs?'+params,{signal:AbortSignal.timeout(14000)}).then(res=>res.json()).then(({description})=>{
+    if(!overview.isConnected || !description)return;
+    const about=splitDescription(cleanText(description)).find(section=>section.label==='About the company');
+    if(about)overview.textContent=about.body.length>600?about.body.slice(0,600)+'…':about.body;
+  }).catch(()=>{});
+  const actions=element('div','','desk-actions');
+  if(sample.company_url?.startsWith('https://')) {
+    const a=element('a',t('Careers site')+' ↗');a.href=sample.company_url;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
+  }
+  actions.append(button(t(preferences.following.includes(name)?'Unfollow':'Follow'),()=>{toggle(preferences.following,name);profileCompany(name);}),
+    button(t(preferences.blocked.includes(name)?'Unblock':'Block'),()=>{toggle(preferences.blocked,name);draw();profileCompany(name);}));
+  panel.append(actions,element('h3',t('Vacancy locations')),element('p',[...new Set(list.map(j=>j.location).filter(Boolean))].join(' · ')),
+    element('h3',t('{n} vacancies',{n:list.length})),...list.map(jobButton));
+}
+function companyDirectory() {
+  openDesk('Companies');
+  const field=element('input');field.placeholder=t('Find a company');field.setAttribute('aria-label',field.placeholder);
+  const list=element('div','','directory');
+  panel.append(field,list);
+  const counts=new Map<string,number>();
+  for(const j of jobs)counts.set(j.company,(counts.get(j.company)??0)+1);
+  const names=[...counts.keys()].sort((a,b)=>Number(preferences.following.includes(b))-Number(preferences.following.includes(a))||a.localeCompare(b));
+  const fill=()=>list.replaceChildren(...names.filter(n=>n.toLowerCase().includes(field.value.toLowerCase())).map(n=>
+    button((preferences.blocked.includes(n)?'⊘ ':preferences.following.includes(n)?'★ ':'')+n+' · '+counts.get(n),()=>profileCompany(n))));
+  field.oninput=fill;fill();field.focus();
+}
+function comparePanel() {
+  openDesk('Compare');
+  const cols=element('div','','compare-cols');
+  if(!compared.size)panel.append(element('p',t('Select up to four vacancies on their cards.')));
+  for(const j of compared.values()){
+    const col=element('section');col.append(jobButton(j));
+    const value=fit(j,profile());
+    for(const [key,v] of [['Salary',j.salary],['Work format',t(j.motorsport?.work??'Unspecified')],['Employment type',t(j.motorsport?.employment??'Unspecified')],
+      ['Experience',jobLevels(j).map(l=>t(l)).join(', ')],['Skill match',value<0?'':value+'%'],['Technology skills',j.skills_mentioned?.join(', ')]]) {
+      col.append(element('small',t(key!)),element('p',v||'—'));
+    }
+    col.append(button(t('Remove'),()=>{compared.delete(j.id);draw();comparePanel();}));cols.append(col);
+  }
+  panel.append(cols);
+}
+function searches() {
+  openDesk('Saved searches');
+  const name=element('input');name.placeholder=t('Search name');name.maxLength=80;
+  name.setAttribute('aria-label',name.placeholder);
+  name.value=[query.value,...selectedCompanies,facets.country.value,facets.category.value,...selectedSkills,internships?t('Internships'):''].filter(Boolean).join(' · ').slice(0,80);
+  panel.append(name,button(t('Save search'),()=>{
+    const label=name.value.trim()||t('Search vacancies')+' '+(preferences.searches.length+1);
+    preferences.searches.push({name:label,filter:searchState(),alert:false});store();searches();
+  }));
+  preferences.searches.forEach((entry,i)=>{
+    panel.append(row(entry.name+' · '+entry.filter.catalog,button(t('Open'),()=>{desk.close();restoreSearch(entry.filter);}),
+      button('Telegram '+(entry.alert?'✓':'+'),()=>{entry.alert=!entry.alert;store();searches();}),
+      button(t('Remove'),()=>{preferences.searches.splice(i,1);store();searches();})));
+  });
+  panel.append(element('p',t('Publish alerts from My workspace after changing subscriptions.')),button(t('My workspace'),personal));
+}
+function palette(){
+  openDesk('Quick search');
+  const f=element('input');f.placeholder=t('Search vacancies');f.setAttribute('aria-label',f.placeholder);
+  const list=element('div');panel.append(f,list);
+  const fill=()=>{
+    list.replaceChildren();
+    for(const [label,fn] of [['My workspace',personal],['Companies',companyDirectory],['Saved searches',searches],['Compare',comparePanel]] as const)
+      if(t(label).toLowerCase().includes(f.value.toLowerCase()))list.append(button(t(label),fn));
+    list.append(...jobs.filter(j=>!preferences.blocked.includes(j.company) && (j.title+' '+j.company+' '+j.location).toLowerCase().includes(f.value.toLowerCase())).slice(0,12).map(jobButton));
+  };
+  f.oninput=fill;f.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click();};
+  fill();f.focus();
+}
+function personal(){
+  openDesk('My workspace');
+  const skills=element('input');skills.value=profile();skills.setAttribute('aria-label',t('My skills'));skills.placeholder='Python, SQL, React';
+  const upload=element('input');upload.type='file';upload.accept='application/pdf';upload.setAttribute('aria-label',t('Import PDF résumé'));
+  const status=element('small',t('Text PDFs only. The file stays on this device.'));status.role='status';
+  const saveSkills=()=>{input('profile-skills').value=skills.value;try{localStorage.setItem('grid-profile-skills',skills.value);}catch{status.textContent=t('Changes may be lost on reload.');}draw();};
+  skills.onchange=saveSkills;
+  upload.onchange=async()=>{
+    const file=upload.files?.[0];if(!file)return;
+    status.textContent='…';
+    try{
+      const found=await pdfSkills(file);
+      if(!found.length)throw Error();
+      skills.value=[...new Set([...skills.value.split(',').map(s=>s.trim()).filter(Boolean),...found])].join(', ');
+      saveSkills();status.textContent=t('Skills mentioned')+': '+found.join(', ');
+    }catch{status.textContent=t('No readable skills. Enter them manually.');}
+  };
+  panel.append(element('h3',t('My skills')),skills,element('h3',t('Import PDF résumé')),upload,status);
+  const counts=element('div','','stage-graph');
+  const board=element('div','','stage-board');
+  function move(item:Activity,stage:Stage) {
+    const scroll=panel.scrollTop, left=board.scrollLeft;
+    record(item,stage);personal();
+    panel.scrollTop=scroll;byId('desk-content').querySelector('.stage-board')!.scrollLeft=left;
+  }
+  for(const [stage,label] of Object.entries(stages)){
+    const items=[...activity.values()].filter(a=>a.stage===stage);
+    const bar=element('meter');bar.max=Math.max(1,activity.size);bar.value=items.length;
+    counts.append(row(t(label)+' · '+items.length,bar));
+    const col=element('div');col.append(element('strong',t(label)));
+    col.ondragover=e=>{e.preventDefault();col.classList.add('over');};
+    col.ondragleave=()=>col.classList.remove('over');
+    col.ondrop=e=>{
+      e.preventDefault();col.classList.remove('over');
+      const item=activity.get(e.dataTransfer?.getData('application/x-grid-job')??'');
+      if(item)move(item,stage as Stage);
+    };
+    for(const item of items){
+      const select=stageControl(item);select.onchange=()=>move(item,select.value as Stage);
+      const card=element('article');card.append(element('strong',item.title),element('small',item.company),select,
+        button(t('Schedule'),()=>{eventName.value=item.company+' · '+item.title;eventDate.focus();}));
+      card.draggable=true;
+      card.ondragstart=e=>e.dataTransfer?.setData('application/x-grid-job',item.id);
+      col.append(card);
+    }
+    board.append(col);
+  }
+  const eventName=element('input');eventName.placeholder=t('Interview');eventName.setAttribute('aria-label',t('Interview'));
+  const eventDate=element('input');eventDate.type='datetime-local';eventDate.setAttribute('aria-label',t('Schedule'));
+  const events=element('div');
+  for(const ev of [...preferences.events].sort((a,b)=>a.when.localeCompare(b.when))) {
+    events.append(row(t(ev.kind)+' · '+new Date(ev.when).toLocaleString(document.documentElement.lang)+' · '+ev.label,
+      button(t('Remove'),()=>{preferences.events=preferences.events.filter(v=>v.id!==ev.id);store();personal();})));
+  }
+  const calendar=element('div');
+  const month=new Date();month.setDate(1);
+  function displayMonth(delta:number) {
+    month.setMonth(month.getMonth()+delta);
+    const lang=document.documentElement.lang;
+    const label=month.toLocaleDateString(lang,{month:'long',year:'numeric'});
+    const head=element('div','','month-head');
+    head.append(button('←',()=>displayMonth(-1)),element('strong',label),button('→',()=>displayMonth(1)));
+    const grid=element('div','','month-grid');
+    for(let i=1;i<=7;i++)grid.append(element('small',new Date(2024,0,i).toLocaleDateString(lang,{weekday:'short'})));
+    for(let i=0;i<(month.getDay()+6)%7;i++)grid.append(element('span'));
+    for(let day=1;day<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();day++){
+      const date=new Date(month.getFullYear(),month.getMonth(),day);
+      const tasks=preferences.events.filter(e=>new Date(e.when).toDateString()===date.toDateString());
+      const item=button(String(day),()=>{
+        eventDate.value=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(day).padStart(2,'0')].join('-')+'T10:00';
+        eventName.focus();
+      });
+      if(date.toDateString()===new Date().toDateString())item.setAttribute('aria-current','date');
+      if(tasks.length){item.className='has-event';item.title=tasks.map(e=>e.label).join(' · ');}
+      grid.append(item);
+    }
+    calendar.replaceChildren(head,grid);
+  }
+  displayMonth(0);
+  panel.append(element('h3',t('My activity')),counts,board,element('h3',t('Calendar')),calendar,eventName,eventDate,
+    button(t('Schedule'),()=>{
+      if(!eventName.value.trim()||!eventDate.value){eventName.required=eventDate.required=true;eventName.reportValidity()&&eventDate.reportValidity();return;}
+      preferences.events.push({kind:'Interview',id:String(Date.now()),when:new Date(eventDate.value).toISOString(),label:eventName.value});store();personal();
+    }),events);
+  for(const [title,names] of [['Following',preferences.following],['Blocked companies',preferences.blocked]] as const){
+    if(names.length)panel.append(element('h3',t(title)));
+    for(const name of names)panel.append(row(name,button(t('Remove'),()=>{toggle(names,name);draw();personal();})));
+  }
+  syncTools(panel);
+}
+byId('desk-profile').onclick=personal;
+byId('desk-palette').onclick=palette;
+byId('desk-companies').onclick=companyDirectory;
+byId('desk-searches').onclick=byId('save-search').onclick=searches;
+byId('desk-compare').onclick=comparePanel;
+document.addEventListener('keydown',event=>{
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k' && !vacancyDialog.open){event.preventDefault();palette();}
+});
+byId('internships').onclick=()=>{internships=!internships;tab(false);};
+for(const b of document.querySelectorAll<HTMLButtonElement>('#layouts button'))b.onclick=()=>{preferences.view=b.dataset.view!;store();draw();};
+vacancyDialog.addEventListener('close',()=>{if(input('hide-seen').checked)draw();});
+
 function draw() {
   updateTracker();
-  const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const state=searchState();
+  byId('internships').setAttribute('aria-pressed',String(internships));
+  byId('compare-count').textContent=String(compared.size);
+  for(const b of document.querySelectorAll<HTMLButtonElement>('#layouts button'))b.setAttribute('aria-pressed',String(b.dataset.view===preferences.view));
   const matches = uniqueListings((showingSaved ? activeSaved() : jobs).flatMap(job => {
-    const info = job.motorsport;
-    const url = jobURL(job);
-    if (!url || !info) return [];
-    const {countries,regions} = jobLocation(job);
-    const selected = facets.country.value;
-    if (selected && !countries.has(selected) && !regions.has(selected)) return [];
-    const translatedLocations = [...countries,...regions].map(locationLabel);
-    const haystack = [job.title,job.company,job.location,...translatedLocations,...info.categories.map(category => t(category)),...countries,countries.has('United States') ? 'USA' : '',...regions,...info.categories].join(' ').toLowerCase();
-    if (!terms.every(term=>haystack.includes(term)) ||
-        selectedCompanies.size && !selectedCompanies.has(job.company) ||
-        facets.category.value && !info.categories.includes(facets.category.value) ||
-        selectedExperience.size && !jobLevels(job).some(level=>selectedExperience.has(level)) ||
-        facets.work.value && info.work !== facets.work.value ||
-        facets.employment.value && (info.employment ?? 'Unspecified') !== facets.employment.value) return [];
-    const mentioned = new Set(job.skills_mentioned ?? extractSkills(job.title,job.tags));
-    const matchingSkills = [...selectedSkills].filter(skill=>mentioned.has(skill)).length;
-    if (selectedSkills.size && (byId<HTMLSelectElement>('skill-mode').value === 'all' ? matchingSkills !== selectedSkills.size : matchingSkills === 0)) return [];
-    return [{job,url}];
+    if(preferences.blocked.includes(job.company) || state.unseen && seen.has(job.id))return [];
+    const url=jobURL(job);
+    if(!url||!job.motorsport)return [];
+    const places=jobLocation(job);
+    const localNames=state.query ? [...job.motorsport.categories.map(v=>t(v)),...[...places.countries,...places.regions].map(locationLabel)] : [];
+    return matchesSearch(job,state,localNames,places)?[{job,url}]:[];
   }));
+  if(state.order!=='default'){
+    const scores=new Map(matches.map(({job})=>[job.id,rank(job,state.order,profile())]));
+    matches.sort((a,b)=>scores.get(b.job.id)!-scores.get(a.job.id)!);
+  }
+  byId('tools-message').textContent=state.order==='salary'?t('Nominal amounts. Currencies and periods may differ.'):
+    state.order==='match'&&!profile()?t('Add skills in My workspace'):'';
   const list = groupListings(matches);
   for (const button of byId('disciplines').querySelectorAll('button')) {
     button.setAttribute('aria-pressed',String(button.dataset.category === facets.category.value));
@@ -685,6 +921,7 @@ function draw() {
   page = Math.min(page,pages);
   const start = (page-1)*pageSize;
   const results = byId('results');
+  results.dataset.view=preferences.view;
   if (loading && !list.length && !showingSaved) {
     results.setAttribute('aria-busy','true');
     results.replaceChildren(...Array.from({length:6},()=>{
@@ -695,7 +932,12 @@ function draw() {
     }));
   } else {
     results.removeAttribute('aria-busy');
-    results.replaceChildren(...list.slice(start,start+pageSize).map(group=>card(group)));
+    if(preferences.view==='map' && matches.length) {
+      const counts=new Map<string,number>();
+      for(const {job} of matches)for(const c of jobLocation(job).countries)counts.set(c,(counts.get(c)??0)+1);
+      renderMap(results,counts,name=>{facets.country.value=name;preferences.view='grid';store();page=1;draw();});
+      if(!counts.size)results.textContent=t('No mapped locations');
+    } else results.replaceChildren(...list.slice(start,start+pageSize).map(group=>card(group)));
   }
   byId('board-title').textContent = t(showingSaved ? 'Saved vacancies' :
     catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' : 'The job grid');
@@ -708,7 +950,8 @@ function draw() {
     loading ? (catalog==='regional'?'Loading HeadHunter vacancies…':'Loading vacancies from employers…') : failed ? (catalog==='regional'?'HeadHunter is temporarily unavailable.':'Employer feeds are temporarily unavailable.') :
     jobs.length ? 'No vacancies match these filters.' : 'There are no verified vacancies available right now.');
   const pager = byId('pages');
-  pager.hidden = pages < 2;
+  pager.hidden = pages < 2 || preferences.view==='map';
+  if(preferences.view==='map' && list.length)byId('count').textContent=t('{n} vacancies',{n:matches.length});
   function button(label:string,target:number,disabled:boolean) {
     const item = element('button',t(label));
     item.type = 'button';
@@ -752,8 +995,10 @@ async function load() {
     const feed = await requestFeed(catalog);
     if (version !== loadVersion) return;
     jobs = feed.jobs;
+    rememberCatalog(catalog,jobs);
     for (const job of jobs) if (saved.has(job.id)) saved.set(job.id,job);
     updateFacets();
+    if(pendingSearch?.catalog===catalog){const state=pendingSearch;pendingSearch=undefined;restoreSearch(state);}
   } catch {
     if (version !== loadVersion) return;
     failed = true;
@@ -799,8 +1044,15 @@ function setTheme(theme:'light'|'dark') {
 }
 
 function switchCatalog(next:Catalog, updateUrl = true) {
-  if (catalog === next) return;
+  if (catalog === next) {
+    if(internships){internships=false;tab(false);}
+    return;
+  }
+  const hero=document.querySelector<HTMLElement>('.hero-copy')!;
+  hero.classList.remove('changing');void hero.offsetWidth;hero.classList.add('changing');
   catalog = next;
+  internships=false;
+  compared.clear();
   jobs = feeds.get(next)?.data.jobs ?? [];
   HTMLFormElement.prototype.reset.call(filters);
   selectedCompanies.clear();
@@ -857,6 +1109,7 @@ companySearch.oninput = () => {
     option.hidden = Boolean(term) && !option.dataset.company?.includes(term);
 };
 byId('reset').onclick = () => {
+  internships=false;
   HTMLFormElement.prototype.reset.call(filters); selectedCompanies.clear(); selectedSkills.clear(); selectedExperience.clear(); updateFacets(); page=1; draw();
 };
 byId('retry').onclick = load;
@@ -882,4 +1135,6 @@ const adDialog = byId<HTMLDialogElement>('ad-dialog');
 adDialog.onclick = event => {
   if (event.target === adDialog) adDialog.close();
 };
-adDialog.showModal();
+// adDialog.showModal();
+
+if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(()=>{});
