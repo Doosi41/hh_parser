@@ -1,6 +1,6 @@
 import {button,fit,markViewed,preferences,fresh,rank,rememberCatalog,renderMap,seen,store,toggle,pdfSkills} from './workspace.js';
 import {syncTools} from './sync-client.js';
-import {splitDescription,cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
+import {recommendations,splitDescription,cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
 import {setupLanguage, locationLabel, t} from './language.js';
 import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobLevels, matchesSearch, type JobSearch, listingURL, companyIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
@@ -796,7 +796,30 @@ function personal(){
   const skills=element('input');skills.value=profile();skills.setAttribute('aria-label',t('My skills'));skills.placeholder='Python, SQL, React';
   const upload=element('input');upload.type='file';upload.accept='application/pdf';upload.setAttribute('aria-label',t('Import PDF résumé'));
   const status=element('small',t('Text PDFs only. The file stays on this device.'));status.role='status';
-  const saveSkills=()=>{input('profile-skills').value=skills.value;try{localStorage.setItem('grid-profile-skills',skills.value);}catch{status.textContent=t('Changes may be lost on reload.');}draw();};
+  const picks=element('section','','match-picks');
+  function showPicks(){
+    const available=jobs.filter(j=>jobURL(j) && !preferences.blocked.includes(j.company));
+    const best=recommendations(available,skills.value);
+    picks.replaceChildren(element('h3',t('Résumé matches')));
+    if(!best.length){
+      picks.append(element('small',t(skills.value.trim()?'No matching skills in this catalogue':'Add skills or import a PDF')));
+      return;
+    }
+    picks.append(element('small',t('Ranked locally. Rarer shared skills carry more weight.')));
+    const seen=new Set<string>();
+    for(const {job,hits,gaps} of best){
+      const key=job.company+'|'+job.title;
+      if(seen.has(key))continue;
+      seen.add(key);
+      const item=jobButton(job);
+      item.append(element('small',t('Matched')+' · '+hits.join(', '),'match-hits'));
+      if(gaps.length)item.append(element('small',t('Not in profile')+' · '+gaps.join(', ')));
+      picks.append(item);
+      if(seen.size===5)break;
+    }
+  }
+  showPicks();
+  const saveSkills=()=>{showPicks();input('profile-skills').value=skills.value;try{localStorage.setItem('grid-profile-skills',skills.value);}catch{status.textContent=t('Changes may be lost on reload.');}draw();};
   skills.onchange=saveSkills;
   upload.onchange=async()=>{
     const file=upload.files?.[0];if(!file)return;
@@ -808,7 +831,7 @@ function personal(){
       saveSkills();status.textContent=t('Skills mentioned')+': '+found.join(', ');
     }catch{status.textContent=t('No readable skills. Enter them manually.');}
   };
-  panel.append(element('h3',t('My skills')),skills,element('h3',t('Import PDF résumé')),upload,status);
+  panel.append(element('h3',t('My skills')),skills,element('h3',t('Import PDF résumé')),upload,status,picks);
   const counts=element('div','','stage-graph');
   const board=element('div','','stage-board');
   function move(item:Activity,stage:Stage) {
