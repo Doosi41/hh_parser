@@ -546,4 +546,9 @@ html:has(#workspace[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   html[data-animations=true] .hero-copy.changing{animation:grid-enter .32s ease-out}
 }
+
+/* Résumé recommendations and the default compact vacancy grid */
+.match-picks{display:grid;gap:10px;min-width:0}
+.match-picks .desk-job{display:grid;gap:5px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.match-picks .desk-job .match-hits{color:var(--green)}
 #match-explanation:not(:empty){margin:6px 0 12px;font-size:.9rem;overflow-wrap:anywhere}
