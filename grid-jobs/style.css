@@ -569,3 +569,6 @@ html:has(#workspace[open]){overflow:hidden}
 :root[data-card-style="f1-broadcast"] .results[data-view="grid"] .job-tools{
   padding-top:10px;border-top:1px solid #ffffff1a;gap:8px;
 }
+:root[data-card-style="f1-broadcast"][data-density="comfortable"] .results[data-view="grid"] .card h3{
+  margin-block:14px 10px;line-height:1.2;min-height:2.4em;
+}
