@@ -1,3 +1,4 @@
+import {listingSkills,profileSet} from './vacancy.js';
 import {type Job,type JobSearch,extractSkills} from './types.js';
 import {t,locationLabel} from './language.js';
 
@@ -38,8 +39,8 @@ export function markViewed(id:string) {
   seen.add(id);fresh.delete(id);write('viewed',[...seen].slice(-5000));
 }
 export function fit(job:Job,profile:string) {
-  const skills=job.skills_required?.length ? job.skills_required : job.skills_mentioned ?? extractSkills(job.title,job.tags);
-  const mine=new Set(profile.toLowerCase().split(/[,;\n]/).map(v=>v.trim()).filter(Boolean));
+  const skills=listingSkills(job);
+  const mine=profileSet(profile);
   if(!skills.length || !mine.size)return -1;
   return Math.round(100*skills.filter(s=>mine.has(s.toLowerCase())).length/skills.length);
 }
