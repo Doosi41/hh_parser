@@ -227,6 +227,15 @@ export function translationControl(box:HTMLElement,source:URL,body:string,summar
   }).catch(()=>{ /* The external translation link remains available. */ });
 }
 
+const cachedSkills=new WeakMap<Job,string[]>();
+export function listingSkills(job:Job) {
+  let basis=cachedSkills.get(job);
+  if(!basis){
+    basis=skillMatch(job,job.excerpt??'','').basis;
+    cachedSkills.set(job,basis);
+  }
+  return basis;
+}
 export function profileSet(profile:string){
   const aliases:Record<string,string>={js:'javascript',ts:'typescript',postgres:'postgresql',nodejs:'node.js',k8s:'kubernetes',golang:'go',ml:'machine learning',reactjs:'react'};
   return new Set(profile.toLowerCase().split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).flatMap(s=>Object.hasOwn(aliases,s)?[s,aliases[s]]:[s]));
