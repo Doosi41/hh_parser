@@ -1,3 +1,4 @@
+import {positionDescription} from './portals.ts';
 import {applicationURL,listingURL,type Job} from '../types.ts';
 import {hhAccessToken} from '../sources.ts';
 import {atsCandidates,atsRef} from './ats.ts';
@@ -24,6 +25,8 @@ export async function vacancyDetails(job:Job,signal:AbortSignal) {
   }
   const url=job.is_verified && applicationURL(job.source,job.original_url ?? '');
   if (!url) return {description:''};
+  const position=await positionDescription(url,signal);
+  if(position)return {description:position};
   const ref=atsRef(url.href);
   if (ref?.id) {
     const candidates=await atsCandidates(ref,async endpoint=>JSON.parse((await readATS(endpoint,signal)).body),{full:true});
