@@ -1,3 +1,4 @@
+import {registeredEmployer} from './employers.ts';
 import {positionDescription} from './portals.ts';
 import {applicationURL,listingURL,type Job} from '../types.ts';
 import {hhAccessToken} from '../sources.ts';
@@ -27,7 +28,12 @@ export async function vacancyDetails(job:Job,signal:AbortSignal) {
   if (!url) return {description:''};
   const position=await positionDescription(url,signal);
   if(position)return {description:position};
-  const ref=atsRef(url.href);
+  let ref=atsRef(url.href);
+  const id=url.searchParams.get('gh_jid');
+  if(!ref && id && /^\d+$/.test(id)){
+    const board=atsRef(registeredEmployer(job.company)?.board ?? '');
+    if(board?.provider==='Greenhouse')ref={...board,id};
+  }
   if (ref?.id) {
     const candidates=await atsCandidates(ref,async endpoint=>JSON.parse((await readATS(endpoint,signal)).body),{full:true});
     const description=candidates[0]?.description;
