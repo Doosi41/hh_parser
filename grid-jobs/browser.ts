@@ -461,6 +461,7 @@ async function showDescription(job:Job,original:URL) {
 
 function vacancyBrand(job:Job) {
   const brandColors:Record<string,string> = {
+    'Volkswagen Group Services':'#003b79','Volkswagen AG':'#003b79','Databricks':'#c83521','Dragos':'#17665b',
     'Planet Labs':'#00a3b4','Scuderia Ferrari':'#e4002b','Ferrari':'#e4002b','Canonical':'#f04e23','The Qt Group':'#41cd52','Qt Group':'#41cd52',
     'Red Bull Racing':'#3674b8','Racing Bulls':'#3674b8','Williams Racing':'#00a0e4','Mercedes-AMG F1':'#00a19b',
     'McLaren Racing':'#ff8000','Aston Martin F1':'#00665e','Audi F1':'#e4002b','Haas F1':'#e10600','Alpine F1':'#0090ff',
