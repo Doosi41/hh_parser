@@ -43,7 +43,7 @@ export function skillMatch(job:Job,body:string,profile:string) {
   const requirements=splitDescription(body).filter(p=>p.label==='Requirements').map(p=>p.body).join(' ');
   const required=job.skills_required?.length ? job.skills_required : extractSkills('',[],requirements);
   const names=[...new Set([...required,...job.skills_mentioned ?? [],...job.skills_preferred ?? [],...extractSkills(job.title,job.tags,body)])];
-  const mine=new Set(profile.toLowerCase().split(/[,;\n]/).map(s=>s.trim()).filter(Boolean));
+  const mine=profileSet(profile);
   const basis=required.length ? [...new Set(required)] : names;
   const matched=basis.filter(s=>mine.has(s.toLowerCase())).length;
   return {names,mine,basis,required:!!required.length,matched};
@@ -225,4 +225,9 @@ export function translationControl(box:HTMLElement,source:URL,body:string,summar
       finally {button.disabled=false;}
     };
   }).catch(()=>{ /* The external translation link remains available. */ });
+}
+
+export function profileSet(profile:string){
+  const aliases:Record<string,string>={js:'javascript',ts:'typescript',postgres:'postgresql',nodejs:'node.js',k8s:'kubernetes',golang:'go',ml:'machine learning',reactjs:'react'};
+  return new Set(profile.toLowerCase().split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).flatMap(s=>Object.hasOwn(aliases,s)?[s,aliases[s]]:[s]));
 }
