@@ -924,6 +924,10 @@ byId('internships').onclick=()=>{internships=!internships;tab(false);};
 for(const b of document.querySelectorAll<HTMLButtonElement>('#layouts button'))b.onclick=()=>{preferences.view=b.dataset.view!;store();draw();};
 vacancyDialog.addEventListener('close',()=>{if(input('hide-seen').checked||profileEdited){profileEdited=false;draw();}});
 
+const topbar=document.querySelector<HTMLElement>('.topbar')!;
+new ResizeObserver(()=>{
+  document.documentElement.style.setProperty('--header-height',topbar.offsetHeight+'px');
+}).observe(topbar);
 function draw() {
   updateTracker();
   const state=searchState();
