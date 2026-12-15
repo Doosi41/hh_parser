@@ -20,6 +20,7 @@ export const employers: Employer[] = [
   {name:'Duolingo',includeDescriptions:true,careers:'https://careers.duolingo.com/',board:'https://job-boards.greenhouse.io/duolingo',industries:['Education']},
   {name:'Asana',includeDescriptions:true,careers:'https://asana.com/jobs',board:'https://job-boards.greenhouse.io/asana',industries:['Software Engineering']},
   {name:'Airbnb',includeDescriptions:true,careers:'https://careers.airbnb.com/',board:'https://job-boards.greenhouse.io/airbnb',industries:['Travel']},
+  {name:'Okta',includeDescriptions:true,careers:'https://www.okta.com/company/careers/',board:'https://job-boards.greenhouse.io/okta',industries:['Cybersecurity']},
   {name:'O! (Nur Telecom)',careers:'https://o.kg/ru/o-kompanii/job/professional/',country:'Kyrgyzstan',adapter:'telecom',aliases:['НУР Телеком'],industries:['Telecommunications','Internet Infrastructure','Data Platforms']},
   {name:'Beeline',careers:'https://beeline.kg/ru/jobs',country:'Kyrgyzstan',adapter:'beeline',aliases:['Скай Мобайл'],industries:['Telecommunications','Internet Infrastructure','Cybersecurity']},
   {name:'EPAM Systems',careers:'https://careers.epam.com/en/jobs/kyrgyzstan',sitemap:'https://careers.epam.com/sitemap.xml.gz',
