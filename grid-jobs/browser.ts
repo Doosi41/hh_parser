@@ -644,7 +644,11 @@ function card(variants:{job:Job;url:URL}[], index=0) {
   const tools=element('div','','job-tools');
   if(fresh.has(job.id))tools.append(element('strong',t('New'),'new-tag'));
   const score=fit(job,profile());
-  if(score>=0)tools.append(element('span',score+'% · '+t('Skill match')));
+  if(score>=0){
+    const label=element('span',score+'% · '+t('Skill match'),'skill-score');
+    label.style.setProperty('--score',score+'%');
+    tools.append(label);
+  }
   const compare=button(t('Compare'),()=>{
     if(compared.has(job.id))compared.delete(job.id);
     else if(compared.size<4)compared.set(job.id,job);

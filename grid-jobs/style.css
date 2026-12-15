@@ -552,3 +552,5 @@ html:has(#workspace[open]){overflow:hidden}
 .match-picks .desk-job{display:grid;gap:5px;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .match-picks .desk-job .match-hits{color:var(--green)}
 #match-explanation:not(:empty){margin:6px 0 12px;font-size:.9rem;overflow-wrap:anywhere}
+.skill-score{display:grid;gap:5px;max-width:100%;font-variant-numeric:tabular-nums}
+.skill-score::after{content:"";height:4px;border-radius:2px;background:linear-gradient(to right,var(--green) var(--score),color-mix(in srgb,currentColor 18%,transparent) 0)}
