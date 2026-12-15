@@ -344,6 +344,7 @@ export function locationFilters(location:string, country = '') {
 
 export const companyIcons: Readonly<Record<string,string>> = {
   'Amazon':'amazon.com.png',
+  'Microsoft':'microsoft.com.png',
   'Volkswagen Group Services':'volkswagen.com.png',
   'Planet Labs':'planet.com.png',
   'Dragos':'dragos.com.png',
