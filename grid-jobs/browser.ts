@@ -2,7 +2,7 @@ import {button,fit,markViewed,preferences,fresh,rank,rememberCatalog,renderMap,s
 import {syncTools} from './sync-client.js';
 import {recommendations,splitDescription,cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
 import {setupLanguage, locationLabel, t} from './language.js';
-import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, jobLevels, matchesSearch, type JobSearch, listingURL, companyIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, isInternship, jobLevels, matchesSearch, type JobSearch, listingURL, companyIcons, verifiedJobURL, type Feed, type Job } from './types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
@@ -150,9 +150,10 @@ const teamIdentity:Record<string,{accent:string;soft:string;surface:string}> = {
 
 let jobs:Job[] = [];
 let showingSaved = false;
-type Catalog = 'racing' | 'regional' | 'industry';
+type Catalog = 'racing' | 'regional' | 'industry' | 'internships';
 function currentCatalog(): Catalog {
   const param = new URL(document.URL).searchParams.get('catalog');
+  if (param === 'internships') return 'internships';
   if (param === 'regional' || param === 'kz' || param === 'kg' || param === 'ru') return 'regional';
   return param === 'racing' ? 'racing' : 'industry';
 }
@@ -165,15 +166,32 @@ function requestFeed(scope:Catalog):Promise<Feed> {
   if (cached && Date.now()-cached.at < 60_000) return Promise.resolve(cached.data);
   const pending = requests.get(scope);
   if (pending) return pending;
-  const catalogURL = scope === 'regional' ? '/api/jobs?catalog=regional' :
-    scope === 'industry' ? '/api/jobs?catalog=industry' : '/api/jobs';
-  const request = fetch(catalogURL,{signal:AbortSignal.timeout(scope === 'regional' ? 50_000 : 28_000)})
-    .then(async response=>{
-      if (!response.ok) throw new Error('Feed unavailable');
-      const data = await response.json() as Feed;
+  const request = (async()=>{
+    if (scope === 'internships') {
+      const results = await Promise.allSettled((['industry','regional','racing'] as const).map(requestFeed));
+      const available = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+      if (!available.length) {
+        throw new AggregateError(results.map(result => result.status === 'rejected' ? result.reason : undefined),
+          'No vacancy catalogs are available for the internship feed');
+      }
+      const unique = new Map<string,Job>();
+      for (const feed of available) {
+        for (const job of feed.jobs) {
+          if (isInternship(job) && !unique.has(job.id)) unique.set(job.id,job);
+        }
+      }
+      const data:Feed = {jobs:[...unique.values()],sources:available.flatMap(feed=>feed.sources)};
       feeds.set(scope,{data,at:Date.now()});
       return data;
-    }).finally(()=>requests.delete(scope));
+    }
+    const catalogURL = scope === 'regional' ? '/api/jobs?catalog=regional' :
+      scope === 'industry' ? '/api/jobs?catalog=industry' : '/api/jobs';
+    const response = await fetch(catalogURL,{signal:AbortSignal.timeout(scope === 'regional' ? 50_000 : 28_000)});
+    if (!response.ok) throw new Error('Feed unavailable');
+    const data = await response.json() as Feed;
+    feeds.set(scope,{data,at:Date.now()});
+    return data;
+  })().finally(()=>requests.delete(scope));
   requests.set(scope,request);
   return request;
 }
@@ -223,7 +241,7 @@ function activeSaved() {
   return [...saved.values()].filter(job => job.motorsport && jobURL(job) && matchesCatalog(job));
 }
 function jobURL(job:Job):URL|null {
-  if (catalog==='regional' && job.source==='HeadHunter' && job.resolution_status==='source_only' && !job.is_verified) {
+  if (job.catalog==='regional' && job.source==='HeadHunter' && job.resolution_status==='source_only' && !job.is_verified) {
     const url=listingURL('HeadHunter',job.source_url ?? job.url);
     return url && /^\/vacancy\/\d+\/?$/.test(url.pathname) ? url : null;
   }
@@ -663,7 +681,8 @@ function card(variants:{job:Job;url:URL}[], index=0) {
   return article;
 }
 function matchesCatalog(job:Job) {
-  return catalog === 'regional' ? job.catalog === 'regional' :
+  return catalog === 'internships' ? isInternship(job) :
+    catalog === 'regional' ? job.catalog === 'regional' :
     catalog === 'industry' ? job.catalog === 'industry' : job.catalog !== 'regional' && job.catalog !== 'industry';
 }
 const input=(id:string)=>byId<HTMLInputElement>(id);
@@ -671,12 +690,12 @@ const desk=byId<HTMLDialogElement>('workspace');
 const panel=byId('desk-content');
 const compared=new Map<string,Job>();
 const profile=()=>input('profile-skills').value;
-let internships=false;
+let internships=catalog==='internships';
 let pendingSearch:JobSearch|undefined;
 function searchState():JobSearch {
   return {catalog,query:query.value,companies:[...selectedCompanies],experience:[...selectedExperience],skills:[...selectedSkills],
     country:facets.country.value,category:facets.category.value,work:facets.work.value,employment:facets.employment.value,
-    allSkills:input('skill-mode').value==='all',days:Number(input('freshness').value),internships,unseen:input('hide-seen').checked,order:input('job-order').value};
+    allSkills:input('skill-mode').value==='all',days:Number(input('freshness').value),internships:internships||catalog==='internships',unseen:input('hide-seen').checked,order:input('job-order').value};
 }
 function restoreSearch(s:JobSearch) {
   if(s.catalog!==catalog){pendingSearch=s;switchCatalog(s.catalog);return;}
@@ -975,7 +994,7 @@ const revealCards=new IntersectionObserver(entries=>{
 function draw() {
   updateTracker();
   const state=searchState();
-  byId('internships').setAttribute('aria-pressed',String(internships));
+  byId('internships').setAttribute('aria-pressed',String(catalog==='internships'));
   byId('compare-count').textContent=String(compared.size);
   for(const b of document.querySelectorAll<HTMLButtonElement>('#layouts button'))b.setAttribute('aria-pressed',String(b.dataset.view===preferences.view));
   const matches = uniqueListings((showingSaved ? activeSaved() : jobs).flatMap(job => {
@@ -1025,15 +1044,16 @@ function draw() {
     }
   }
   byId('board-title').textContent = t(showingSaved ? 'Saved vacancies' :
-    catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' : 'The job grid');
+    catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' :
+      catalog === 'internships' ? 'Internship vacancies' : 'The job grid');
   byId('saved-count').textContent = String(activeSaved().length);
   byId('count').textContent = loading && !showingSaved ? '' : list.length ?
     t('Showing {range} of {total}', {range:`${start+1}–${Math.min(start+pageSize,list.length)}`, total:list.length}) : t('0 vacancies');
   const empty = byId('empty');
   empty.hidden = list.length > 0 || (loading && !showingSaved);
   empty.textContent = t(showingSaved ? (activeSaved().length ? 'No saved vacancies match these filters.' : 'Saved vacancies will appear here.') :
-    loading ? (catalog==='regional'?'Loading HeadHunter vacancies…':'Loading vacancies from employers…') : failed ? (catalog==='regional'?'HeadHunter is temporarily unavailable.':'Employer feeds are temporarily unavailable.') :
-    jobs.length ? 'No vacancies match these filters.' : 'There are no verified vacancies available right now.');
+    loading ? (catalog==='regional'?'Loading HeadHunter vacancies…':catalog==='internships'?'Loading internship listings…':'Loading vacancies from employers…') : failed ? (catalog==='regional'?'HeadHunter is temporarily unavailable.':catalog==='internships'?'Internship listings are temporarily unavailable.':'Employer feeds are temporarily unavailable.') :
+    jobs.length ? 'No vacancies match these filters.' : catalog==='internships' ? 'No internship opportunities are available right now.' : 'There are no verified vacancies available right now.');
   const pager = byId('pages');
   pager.hidden = pages < 2 || preferences.view==='map';
   if(preferences.view==='map' && list.length)byId('count').textContent=t('{n} vacancies',{n:matches.length});
@@ -1059,13 +1079,14 @@ function tab(savedOnly:boolean) {
 }
 function updateFeedStatus() {
   const regional = catalog === 'regional';
+  const internship = catalog === 'internships';
   const status = byId('feed-status');
-  if (loading) status.textContent = t(regional ? 'Checking HeadHunter' : 'Checking employer feeds');
-  else if (failed) status.textContent = t(regional ? 'HeadHunter unavailable' : 'Employer feeds unavailable');
+  if (loading) status.textContent = t(regional ? 'Checking HeadHunter' : internship ? 'Checking internship listings' : 'Checking employer feeds');
+  else if (failed) status.textContent = t(regional ? 'HeadHunter unavailable' : internship ? 'Internship listings unavailable' : 'Employer feeds unavailable');
   else {
     const sources = feeds.get(catalog)?.data.sources ?? [];
     const active = sources.filter(source => source.status === 'live' || source.status === 'cached').length;
-    const provider = regional ? 'HeadHunter' : t('{n} employer feeds',{n:active});
+    const provider = regional ? 'HeadHunter' : internship ? t('{n} sources',{n:active}) : t('{n} employer feeds',{n:active});
     status.textContent = t('{n} vacancies',{n:jobs.length}) + ' · ' + provider;
   }
 }
@@ -1095,21 +1116,25 @@ async function load() {
 function updateCatalogHeading() {
   const regional = catalog === 'regional';
   const industry = catalog === 'industry';
+  const internship = catalog === 'internships';
   byId('catalog-hero').classList.toggle('hero-regional',regional);
-  byId('catalog-hero').classList.toggle('hero-racing',!regional && !industry);
+  byId('catalog-hero').classList.toggle('hero-racing',catalog==='racing');
   byId('catalog-eyebrow').textContent = t(regional ? 'HeadHunter vacancies' :
-    industry ? 'Global technology industries' : 'Formula 1 & motorsport careers');
+    industry ? 'Global technology industries' : internship ? 'Internship opportunities' : 'Formula 1 & motorsport careers');
   byId('headline-prefix').textContent = t('WORK IN');
-  byId('headline-region').textContent = t(regional ? 'HEADHUNTER.' : industry ? 'TECH INDUSTRIES.' : 'MOTORSPORT.');
+  byId('headline-region').textContent = t(regional ? 'HEADHUNTER.' : industry ? 'TECH INDUSTRIES.' : internship ? 'INTERNSHIPS.' : 'MOTORSPORT.');
   byId('catalog-description').textContent = t(regional
     ? 'Browse IT vacancies and apply directly on HeadHunter.'
     : industry
     ? 'Explore IT careers across aerospace, infrastructure, manufacturing, science, space and emerging technology.'
+    : internship
+    ? 'Find internships, trainee roles, placements and early-career programs across all catalogs.'
     : 'Find open roles across racing teams, championships and the companies behind them.');
-  document.title = 'GRIDJOBS — ' + t(regional ? 'HeadHunter vacancies' : industry ? 'Global IT jobs' : 'Motorsport');
-  byId('catalog-racing').setAttribute('aria-pressed',String(!regional && !industry));
+  document.title = 'GRIDJOBS — ' + t(regional ? 'HeadHunter vacancies' : industry ? 'Global IT jobs' : internship ? 'Internship opportunities' : 'Motorsport');
   byId('catalog-regional').setAttribute('aria-pressed',String(regional));
   byId('catalog-industry').setAttribute('aria-pressed',String(industry));
+  byId('catalog-racing').setAttribute('aria-pressed',String(catalog==='racing'));
+  byId('internships').setAttribute('aria-pressed',String(internship));
 }
 
 function updateThemeLabel() {
@@ -1129,13 +1154,10 @@ function setTheme(theme:'light'|'dark') {
 }
 
 function switchCatalog(next:Catalog, updateUrl = true) {
-  if (catalog === next) {
-    if(internships){internships=false;tab(false);}
-    return;
-  }
+  if (catalog === next) return;
   revealHero();
   catalog = next;
-  internships=false;
+  internships=next==='internships';
   compared.clear();
   jobs = feeds.get(next)?.data.jobs ?? [];
   HTMLFormElement.prototype.reset.call(filters);
@@ -1146,8 +1168,7 @@ function switchCatalog(next:Catalog, updateUrl = true) {
   updateExperienceSummary();
   if (updateUrl) {
     const url = new URL(document.URL);
-    if (next === 'regional') url.searchParams.set('catalog','regional');
-    else url.searchParams.set('catalog',next);
+    url.searchParams.set('catalog',next);
     document.defaultView?.history.pushState(null,'',url);
   }
   updateCatalogHeading();
@@ -1180,6 +1201,17 @@ for (const [id,scope] of [['catalog-racing','racing'],['catalog-regional','regio
   button.addEventListener('pointerenter',preload,{once:true});
   button.addEventListener('focus',preload,{once:true});
 }
+const internshipsButton=byId('internships');
+internshipsButton.onclick=()=>switchCatalog('internships');
+const preloadInternships=()=>{if(catalog!=='internships')void requestFeed('internships').catch(()=>{});};
+internshipsButton.addEventListener('pointerenter',preloadInternships,{once:true});
+internshipsButton.addEventListener('focus',preloadInternships,{once:true});
+byId<HTMLAnchorElement>('footer-internships').onclick=event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  switchCatalog('internships');
+  focusVacancies();
+};
 document.defaultView?.addEventListener('popstate',()=>{
   switchCatalog(currentCatalog(),false);
 });

@@ -12,6 +12,16 @@ test('saved searches use rolling age limits, skills and catalog restrictions',()
   assert.ok(!matchesSearch(job,{...filter,internships:true}));
   assert.ok(!matchesSearch(job,{...filter,skills:['C++']}));
 });
+test('internship catalog combines early-career roles independently of their source catalog',()=>{
+  const internship:Job={...job,id:'intern1',title:'Software Engineering Internship Program'};
+  const trainee:Job={...job,id:'trainee1',title:'Graduate Trainee - Data Engineering',catalog:'regional'};
+  const bishkek:Job={...job,id:'kg-intern1',company:'Local KG Tech',catalog:'industry',title:'Стажировка: разработчик ПО',location:'Bishkek, Kyrgyzstan'};
+  const internshipFilter={...filter,catalog:'internships' as const,query:'',country:'',category:'',experience:[],skills:[],work:'',employment:''};
+  assert.ok(matchesSearch(internship,internshipFilter));
+  assert.ok(matchesSearch(trainee,internshipFilter));
+  assert.ok(matchesSearch(bishkek,internshipFilter));
+  assert.ok(!matchesSearch(job,internshipFilter));
+});
 test('alerts deduplicate overlapping filters and respect hidden and viewed listings',()=>{
   const snapshot={generated_at:'',catalogs:{industry:{jobs:[job,job],sources:[]}}};
   const rules={filters:[filter,filter],seen:[],blocked:[],following:[]};

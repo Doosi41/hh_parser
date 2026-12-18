@@ -37,6 +37,7 @@ PORT=4189 npm start
 | Motorsport | `/api/jobs` |
 | HH | `/api/jobs?catalog=regional` |
 | Industries | `/api/jobs?catalog=industry` |
+| Internships | UI catalog; combines internship and early-career vacancies from all three feeds |
 
 В API у каждой записи есть источник и статус разрешения ссылки. В ответе каталога доступны статусы и счётчики источников; Industry feed также возвращает число вакансий по категориям.
 

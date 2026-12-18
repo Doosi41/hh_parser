@@ -131,9 +131,12 @@ export function isTechJob(job: Pick<Job, 'title' | 'tags'>): boolean {
     (technicalTitle.test(title) && (techSkill.test(title) || job.tags.some(tag => technicalTag.test(tag.trim()))));
 }
 
-export function isInternship(job: Pick<Job, 'title' | 'tags'>): boolean {
-  const placement = /\b(?:internships?|interns?|trainees?|apprentice(?:ships?)?|praktikum|werkstudent\w*|working students?|co[- ]op)\b/i;
-  return /стаж[её]р|стажировк|практикант|такшалуучу/i.test(job.title) || placement.test(job.title) || job.tags.some(tag => placement.test(tag));
+export function isInternship(job: Pick<Job, 'title' | 'tags'> & {motorsport?:Job['motorsport']}): boolean {
+  const placement = /\b(?:internships?|interns?|trainees?|apprentice(?:ships?)?|praktikum|werkstudent\w*|working students?|co[- ]op|(?:industrial|student|graduate|year[- ]in[- ]industry) placements?|graduate programs?|early[ -]career programs?)\b/i;
+  const localPlacement = /стаж[её]р|стажировк|практикант|такшалуучу|практик[аи]/i;
+  return localPlacement.test(job.title) || placement.test(job.title) ||
+    job.tags.some(tag => localPlacement.test(tag) || placement.test(tag)) ||
+    job.motorsport?.employment==='Internship' || Boolean(job.motorsport?.categories.includes('Internships'));
 }
 
 const kyrgyzstanLocation = /\b(?:kyrgyzstan|bishkek|osh)\b|бишкек|кыргызстан|киргизия/i;
@@ -460,7 +463,7 @@ export function groupListings<T extends {job:{company:string;title:string}}>(ite
 }
 
 export interface JobSearch {
-  catalog:'industry'|'regional'|'racing';
+  catalog:'industry'|'regional'|'racing'|'internships';
   query:string; category:string; country:string; employment:string; work:string;
   companies:string[]; experience:string[]; skills:string[]; allSkills:boolean;
   days:number; internships:boolean; unseen:boolean; order:string;
@@ -473,10 +476,11 @@ export function jobLevels(job:Job) {
 }
 export function matchesSearch(job:Job,s:JobSearch,localNames:string[]=[],places=locationFilters(job.location,job.motorsport?.country),now=Date.now()) {
   const info=job.motorsport;
-  if (!info || (job.catalog ?? 'racing')!==s.catalog) return false;
+  if (!info || (s.catalog==='internships' ? !isInternship(job) : (job.catalog ?? 'racing')!==s.catalog)) return false;
   const age=now-Date.parse(job.date);
   if (s.days && !(age>=0 && age<=s.days*86400000)) return false;
-  if (s.internships && info.employment!=='Internship' && !jobLevels(job).includes('Internship')) return false;
+  if ((s.internships || s.catalog==='internships') && !isInternship(job) &&
+      info.employment!=='Internship' && !jobLevels(job).includes('Internship')) return false;
   if (s.country && !places.countries.has(s.country) && !places.regions.has(s.country)) return false;
   if (s.companies.length && !s.companies.includes(job.company) ||
       s.category && !info.categories.includes(s.category) ||
