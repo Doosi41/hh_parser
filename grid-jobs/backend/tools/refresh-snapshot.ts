@@ -3,10 +3,10 @@ import { dirname, resolve } from 'node:path';
 import { getFeed } from '../job-feed.ts';
 import { getIndustryFeed } from '../industry-feed.ts';
 import { getRegionalFeed } from '../regional-feed.ts';
-import { verifiedJobURL, listingURL, isTechJob, type Feed, type Job } from '../types.ts';
+import { verifiedJobURL, listingURL, isTechJob, type Feed, type Job } from '../../shared/types.ts';
 import { isBlacklistedEmployer } from '../resolver/employers.ts';
 
-const output=resolve('data/catalog.snapshot.json');
+const output=resolve('backend/data/catalog.snapshot.json');
 const isPublishable=(job:Job, racing:boolean) => (verifiedJobURL(job) !== null ||
   job.catalog==='regional' && job.source==='HeadHunter' && job.resolution_status==='source_only' && job.is_verified===false &&
   Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/))) && (racing || isTechJob(job)) &&

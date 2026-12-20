@@ -1,4 +1,4 @@
-import { experienceLevels, jobCountries, jobExperience, kyrgyzstanEligibility, verifiedJobURL, type Feed } from '../types.ts';
+import { experienceLevels, jobCountries, jobExperience, kyrgyzstanEligibility, verifiedJobURL, type Feed } from '../../shared/types.ts';
 
 async function readCatalog(catalog:string) {
   const query = catalog === 'racing' ? '' : `?catalog=${catalog}`;
