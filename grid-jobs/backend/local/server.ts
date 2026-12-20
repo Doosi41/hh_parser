@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import jobs from '../jobs-handler.ts';
-import { companyIcons } from '../types.ts';
+import { companyIcons } from '../../shared/types.ts';
 
 if (!process.env.GRIDJOBS_SYNC_TOKEN) {
-  try { process.env.GRIDJOBS_SYNC_TOKEN=(await readFile(new URL('../.grid-private/access-key',import.meta.url),'utf8')).trim(); }
+  try { process.env.GRIDJOBS_SYNC_TOKEN=(await readFile(new URL('../../.grid-private/access-key',import.meta.url),'utf8')).trim(); }
   catch (error) { if ((error as NodeJS.ErrnoException).code!=='ENOENT') throw error; }
 }
 
@@ -13,15 +13,15 @@ const files = new Map([
   ['/customize',['dist/customize.html','text/html; charset=utf-8']],
   ['/customize.html',['dist/customize.html','text/html; charset=utf-8']],
   ['/style.css',['dist/style.css','text/css; charset=utf-8']],
-  ['/types.js',['dist/types.js','text/javascript; charset=utf-8']],
-  ['/language.js',['dist/language.js','text/javascript; charset=utf-8']],
+  ['/types.js',['dist/shared/types.js','text/javascript; charset=utf-8']],
+  ['/language.js',['dist/frontend/language.js','text/javascript; charset=utf-8']],
   ['/browser.js',['dist/browser.js','text/javascript; charset=utf-8']],
   ['/customize.js',['dist/customize.js','text/javascript; charset=utf-8']],
-  ['/themes/registry.js',['dist/themes/registry.js','text/javascript; charset=utf-8']],
-  ['/customization/defaults.js',['dist/customization/defaults.js','text/javascript; charset=utf-8']],
-  ['/customization/storage.js',['dist/customization/storage.js','text/javascript; charset=utf-8']],
-  ['/customization/validation.js',['dist/customization/validation.js','text/javascript; charset=utf-8']],
-  ['/customization/preview.js',['dist/customization/preview.js','text/javascript; charset=utf-8']],
+  ['/themes/registry.js',['dist/frontend/themes/registry.js','text/javascript; charset=utf-8']],
+  ['/customization/defaults.js',['dist/frontend/customization/defaults.js','text/javascript; charset=utf-8']],
+  ['/customization/storage.js',['dist/frontend/customization/storage.js','text/javascript; charset=utf-8']],
+  ['/customization/validation.js',['dist/frontend/customization/validation.js','text/javascript; charset=utf-8']],
+  ['/customization/preview.js',['dist/frontend/customization/preview.js','text/javascript; charset=utf-8']],
   ['/hh-skyline.png',['dist/hh-skyline.png','image/png']],
   ['/motorsport-start.png',['dist/motorsport-start.png','image/png']],
   ['/hero.webp',['dist/hero.webp','image/webp']],
@@ -49,7 +49,7 @@ createServer(async (req,res) => {
   const file = files.get(path);
   if (file) {
     try {
-      const content = await readFile(new URL('../'+file[0],import.meta.url));
+      const content = await readFile(new URL('../../'+file[0],import.meta.url));
       res.writeHead(200,{'Content-Type':file[1]});
       return res.end(content);
     } catch {}
