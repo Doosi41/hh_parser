@@ -10,7 +10,7 @@
 ## Stage 1 — architecture audit: complete
 
 - Runtime: Node.js 24 + TypeScript browser application; local Node HTTP server; Vercel API function.
-- Source adapters and ATS resolution are under `resolver/`; feed aggregation is in `job-feed.ts`, `regional-feed.ts`, and `industry-feed.ts`.
+- Source adapters and ATS resolution are under `backend/resolver/`; feed aggregation is in `backend/job-feed.ts`, `backend/regional-feed.ts`, and `backend/industry-feed.ts`.
 - Root registry contains 109 general employer candidates; motorsport catalog is a separate 17-source registry. Candidate count is not the same as connected sources.
 - Before changes, serverless API requests collected sources at read time, risking function timeouts and relying on process or `/tmp` cache. Local server also ran a 15-minute all-catalog refresh interval.
 - Existing Formula 1 visual theme, filters, pagination, catalog tabs, and localStorage saved jobs were retained.

@@ -67,7 +67,7 @@ npm run discover -- employer "Company Name"
 npm run report
 ```
 
-Основной реестр источников находится в `resolver/employers.ts` и `resolver/racing-sources.ts`.
+Основной реестр источников находится в `backend/resolver/employers.ts` и `backend/resolver/racing-sources.ts`.
 `npm run report` формирует матрицу покрытия из фактических ответов источников; URL в реестре сам по себе не считается подключённым источником.
 
 ## Разработка
@@ -83,13 +83,15 @@ npm run test:industry
 
 Структура проекта:
 
-- `browser.ts`, `index.html`, `style.css` — Formula 1 и motorsport интерфейс.
-- `types.ts` — общая схема вакансии и правила классификации.
-- `resolver/` — источники, ATS-адаптеры, SSRF-защита, проверка ссылок и дедупликация.
-- `job-feed.ts`, `regional-feed.ts`, `industry-feed.ts` — сборка каталогов.
-- `jobs-handler.ts`, `local/server.ts`, `api/` — HTTP API и локальный сервер.
+- `frontend/` — браузерный код, HTML, CSS, темы, настройка интерфейса и статические ресурсы.
+- `shared/types.ts` — общая схема вакансии и правила классификации.
+- `backend/resolver/` — источники, ATS-адаптеры, SSRF-защита, проверка ссылок и дедупликация.
+- `backend/*-feed.ts` — сборка каталогов.
+- `backend/jobs-handler.ts`, `backend/local/` — HTTP API и локальный сервер.
+- `api/` — тонкие Vercel entrypoints, ведущие к собранному backend.
 - `tests/` — unit и live integration tests.
-- `tools/` — аудит источников, обнаружение и отчёты.
+- `backend/tools/` — аудит источников, обнаружение, отчёты и обновление snapshot.
+- `frontend/tools/` — проверка тем.
 
 ## Правила источников и контента
 

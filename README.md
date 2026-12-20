@@ -10,11 +10,11 @@ GRIDJOBS собирает реальные вакансии гоночных к�
 
 | Red Bull Racing | Scuderia Ferrari |
 | --- | --- |
-| ![Болид Red Bull Racing на трассе](grid-jobs/public/team-photos/red-bull.jpg) | ![Красный болид Ferrari](grid-jobs/public/team-photos/ferrari.jpg) |
+| ![Болид Red Bull Racing на трассе](grid-jobs/frontend/public/team-photos/red-bull.jpg) | ![Красный болид Ferrari](grid-jobs/frontend/public/team-photos/ferrari.jpg) |
 | **Mercedes-AMG F1** | **Aston Martin F1** |
-| ![Кузов болида Mercedes-AMG](grid-jobs/public/team-photos/mercedes.jpg) | ![Колесо и кузов болида Aston Martin](grid-jobs/public/team-photos/aston-martin.jpg) |
+| ![Кузов болида Mercedes-AMG](grid-jobs/frontend/public/team-photos/mercedes.jpg) | ![Колесо и кузов болида Aston Martin](grid-jobs/frontend/public/team-photos/aston-martin.jpg) |
 
-[Вакансии команд](https://workparser.vercel.app/?catalog=racing#vacancies) · [Авторы фотографий](grid-jobs/public/team-photos/CREDITS.md)
+[Вакансии команд](https://workparser.vercel.app/?catalog=racing#vacancies) · [Авторы фотографий](grid-jobs/frontend/public/team-photos/CREDITS.md)
 
 <img src="docs/readme/overview.svg" alt="The grid — возможности" width="100%">
 
@@ -72,11 +72,13 @@ Live-проверки зависят от доступности внешних 
 
 ```text
 .
-├── main.js                 # JavaScript CLI для HeadHunter и Remotive
-├── hh_parser.js            # экспорт вакансий HeadHunter в CSV
-├── config.json             # запросы и фильтры CLI
-├── package.json            # зависимости CSV-парсера
-└── grid-jobs/               # веб-каталог GRIDJOBS: frontend, API и сборщики
+├── tools/
+│   └── hh-parser/           # CLI для HeadHunter и Remotive, конфигурация и CSV
+└── grid-jobs/
+    ├── frontend/            # интерфейс, стили и статические ресурсы
+    ├── backend/             # API-логика, источники вакансий и сервер
+    ├── shared/              # общие типы
+    └── api/                 # тонкие Vercel entrypoints
 ```
 
 <br>
@@ -85,13 +87,15 @@ Live-проверки зависят от доступности внешних 
 
 ## JavaScript CLI-парсер HeadHunter
 
-В корне также сохранён самостоятельный CLI-парсер вакансий. Он получает вакансии через API HeadHunter и умеет искать удалённые вакансии через Remotive.
+Отдельный CLI-парсер хранится в `tools/hh-parser/`. Он получает вакансии через API HeadHunter и умеет искать удалённые вакансии через Remotive.
 
 ```sh
+cd tools/hh-parser
+npm ci
 node main.js
 ```
 
-Перед первым запуском настройте `.env`: укажите контактную почту в `HH_USER_AGENT`, домен каталога в `HH_HOST` (например, `hh.kz` или `headhunter.kg`) и задайте **токен приложения** в `HH_ACCESS_TOKEN` либо пару `HH_CLIENT_ID` и `HH_CLIENT_SECRET`. `HH_ACCESS_TOKEN` — это OAuth access token из кабинета приложения, не ID пользователя, не ID приложения и не Client ID. Если сохранённый токен будет отвергнут, парсер один раз попробует получить новый через Client ID/Secret. Значения из окружения имеют приоритет над `.env`. Данные приложения и токен находятся в [кабинете разработчика hh.kz](https://dev.hh.kz/admin); документация — [API HeadHunter](https://api.hh.ru/openapi/redoc).
+Перед первым запуском настройте корневой `.env` по образцу `.env.example`: укажите контактную почту в `HH_USER_AGENT`, домен каталога в `HH_HOST` (например, `hh.kz` или `headhunter.kg`) и задайте **токен приложения** в `HH_ACCESS_TOKEN` либо пару `HH_CLIENT_ID` и `HH_CLIENT_SECRET`. `HH_ACCESS_TOKEN` — это OAuth access token из кабинета приложения, не ID пользователя, не ID приложения и не Client ID. Если сохранённый токен будет отвергнут, парсер один раз попробует получить новый через Client ID/Secret. Значения из окружения имеют приоритет над `.env`. Данные приложения и токен находятся в [кабинете разработчика hh.kz](https://dev.hh.kz/admin); документация — [API HeadHunter](https://api.hh.ru/openapi/redoc).
 
 Для поиска без токена через публичный API Remotive:
 
@@ -103,7 +107,7 @@ node main.js --source remotive
 
 ### Выгрузка в CSV
 
-Из корня репозитория установите зависимости командой `npm ci`. Для поиска через API используются те же настройки HeadHunter. Сохранённые страницы можно обрабатывать без токена.
+Команды выполняются из `tools/hh-parser/`. Для поиска через API используются те же настройки HeadHunter. Сохранённые страницы можно обрабатывать без токена.
 
 ```sh
 node hh_parser.js "Backend" --bishkek --remote --limit 100 --output backend.csv
@@ -119,7 +123,7 @@ node hh_parser.js --help
 
 Мы не принимаем фиктивные вакансии и ссылки, подмену ссылки на вакансию ссылкой на сайт компании. Для GRIDJOBS действуют ограничения по источникам и содержанию: см. [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Изменения GRIDJOBS вносятся в `grid-jobs/`; README веб-каталога находится в [grid-jobs/README.md](grid-jobs/README.md). Для CLI нужен Node.js 24 или новее.
+Изменения GRIDJOBS вносятся в `grid-jobs/`; README веб-каталога находится в [grid-jobs/README.md](grid-jobs/README.md). Клиентский код находится в `grid-jobs/frontend/`, серверная реализация — в `grid-jobs/backend/`, общие типы — в `grid-jobs/shared/`. Для CLI нужен Node.js 24 или новее.
 
 ## Лицензия
 

@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cp grid-jobs/data/catalog.snapshot.json "$RUNNER_TEMP/catalog.snapshot.json"
+          cp grid-jobs/backend/data/catalog.snapshot.json "$RUNNER_TEMP/catalog.snapshot.json"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if git ls-remote --exit-code --heads origin gridjobs-data >/dev/null 2>&1; then
@@ -43,9 +43,9 @@ jobs:
             git checkout --orphan gridjobs-data
             git rm -rf .
           fi
-          mkdir -p grid-jobs/data
-          cp "$RUNNER_TEMP/catalog.snapshot.json" grid-jobs/data/catalog.snapshot.json
-          git add grid-jobs/data/catalog.snapshot.json
+          mkdir -p grid-jobs/backend/data
+          cp "$RUNNER_TEMP/catalog.snapshot.json" grid-jobs/backend/data/catalog.snapshot.json
+          git add grid-jobs/backend/data/catalog.snapshot.json
           if git diff --cached --quiet; then
             echo 'Snapshot is unchanged.'
             exit 0

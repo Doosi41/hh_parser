@@ -4,15 +4,15 @@ Themes are presentation-only presets. Vacancy data, links, filtering and saved-j
 
 ## Add a theme
 
-1. Add a unique lowercase slug, display name and short description to `themes/registry.ts`.
-2. Add the visual rules to the preset section at the end of `style.css`, using `:root[data-card-style="your-slug"]` for catalogue cards and `[data-card-style="your-slug"]` for the live preview where necessary.
+1. Add a unique lowercase slug, display name and short description to `frontend/themes/registry.ts`.
+2. Add the visual rules to the preset section at the end of `frontend/style.css`, using `:root[data-card-style="your-slug"]` for catalogue cards and `[data-card-style="your-slug"]` for the live preview where necessary.
 3. Add a small CSS thumbnail treatment to `.preset-sample[data-card-style="your-slug"]` so the option is recognizable before selection.
 4. Keep the shared card structure and link and bookmark controls intact. Use only CSS and the existing vacancy fields.
 5. Run `npm run themes:check` and `npm run build`, then inspect desktop and mobile widths before opening a pull request.
 
 ## Design tokens
 
-The shared token contract is in `themes/tokens.ts`. Core runtime properties include `--canvas`, `--surface`, `--ink`, `--muted`, `--line`, `--team`, `--card-radius`, `--card-scale`, `--text-scale`, and `--grid-columns`. Use those properties instead of embedding unrelated colors throughout a theme. Employer color can be disabled by the user, so the card must remain readable in neutral mode.
+The shared token contract is in `frontend/themes/tokens.ts`. Core runtime properties include `--canvas`, `--surface`, `--ink`, `--muted`, `--line`, `--team`, `--card-radius`, `--card-scale`, `--text-scale`, and `--grid-columns`. Use those properties instead of embedding unrelated colors throughout a theme. Employer color can be disabled by the user, so the card must remain readable in neutral mode.
 
 ## Responsive layout
 
@@ -28,7 +28,7 @@ Themes must work with the shared grid: the chosen 1–4 columns apply on desktop
 
 ## Employer logos
 
-Use only official assets already available in `public/team-icons/` or assets whose use is authorized and whose origin is documented. Do not recreate logos as text, initials or arbitrary shapes. An unavailable logo should remain absent; the company name is the text alternative.
+Use only official assets already available in `frontend/public/team-icons/` or assets whose use is authorized and whose origin is documented. Do not recreate logos as text, initials or arbitrary shapes. An unavailable logo should remain absent; the company name is the text alternative.
 
 ## Minimal preset example
 
@@ -47,7 +47,7 @@ Use only official assets already available in `public/team-icons/` or assets who
 }
 ```
 
-Register the slug in `themes/registry.ts` and add a matching thumbnail selector. Theme settings are validated against the registry; importing a configuration cannot load JavaScript or CSS from an arbitrary source.
+Register the slug in `frontend/themes/registry.ts` and add a matching thumbnail selector. Theme settings are validated against the registry; importing a configuration cannot load JavaScript or CSS from an arbitrary source.
 
 ## Pull requests
 
