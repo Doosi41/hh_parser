@@ -2,7 +2,7 @@ import { jobExcerpt } from './resolver/text.ts';
 import { motorsportCategories, racingEmployment, racingWork } from './motorsport.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
-import { isTechJob, jobCountries, listingURL, type Feed, type HHCountry, type Job } from './types.ts';
+import { isTechJob, jobCountries, listingURL, type Feed, type HHCountry, type Job } from '../shared/types.ts';
 import { loadSource } from './sources.ts';
 import { requestPublic } from './resolver/http.ts';
 

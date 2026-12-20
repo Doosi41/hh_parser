@@ -2,7 +2,7 @@ import { readVolkswagen, vwSource } from './resolver/volkswagen.ts';
 import { collectEmployers, employers, isBlockedEmployer, isBlacklistedEmployer, type Employer } from './resolver/employers.ts';
 import { atsRef } from './resolver/ats.ts';
 import { deduplicate } from './resolver/dedupe.ts';
-import { isTechJob, jobCountries, type Feed, type Job } from './types.ts';
+import { isTechJob, jobCountries, type Feed, type Job } from '../shared/types.ts';
 import { racingEmployment, racingWork } from './motorsport.ts';
 import { getFeed as getMotorsportFeed } from './job-feed.ts';
 import { readRacingSource } from './resolver/racing.ts';

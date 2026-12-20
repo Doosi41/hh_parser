@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { applicationURL, isTechJob, listingURL, type Source, type HHCountry } from './types.ts';
+import { applicationURL, isTechJob, listingURL, type Source, type HHCountry } from '../shared/types.ts';
 import { cachedHHHints, loadHHHints, type HHHints } from './resolver/headhunter.ts';
 import { pageLinks } from './resolver/html.ts';
 import { atsRef } from './resolver/ats.ts';

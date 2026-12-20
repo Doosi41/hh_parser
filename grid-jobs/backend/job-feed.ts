@@ -1,4 +1,4 @@
-import { type Feed, type Job } from './types.ts';
+import { type Feed, type Job } from '../shared/types.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
 import { readRacingSource } from './resolver/racing.ts';

@@ -1,4 +1,4 @@
-import { isInternship, type Job } from './types.ts';
+import { isInternship, type Job } from '../shared/types.ts';
 
 const disciplines: [string,RegExp][] = [
   ['Software Engineering',/software|developer|programmer|coding|softwareentwicklung|full.stack|front.end|back.end/i],
