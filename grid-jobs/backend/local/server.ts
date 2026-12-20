@@ -27,6 +27,7 @@ const files = new Map([
   ['/hero.webp',['dist/hero.webp','image/webp']],
   ['/gridjobs-logo-dark.svg',['dist/gridjobs-logo-dark.svg','image/svg+xml']],
   ['/gridjobs-logo-light.svg',['dist/gridjobs-logo-light.svg','image/svg+xml']],
+  ['/favicon.svg',['dist/favicon.svg','image/svg+xml']],
 ]);
 
 for (const icon of Object.values(companyIcons)) {

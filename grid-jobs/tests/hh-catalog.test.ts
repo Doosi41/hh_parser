@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getRegionalFeed } from '../backend/regional-feed.ts';
+import { getCentralAsiaFeed, getRegionalFeed } from '../backend/regional-feed.ts';
 import { hhCountries, listingURL } from '../shared/types.ts';
 
 test('HeadHunter Kazakhstan vacancy links are accepted',()=>{
@@ -73,4 +73,28 @@ test('country tabs request the selected HH area and label cities outside the cap
     assert.equal(feed.jobs[0]?.motorsport?.country,country.name);
     assert.equal(feed.jobs[0]?.location,`${city}, ${country.name}`);
   }
+});
+
+test('combined regional feed searches HeadHunter in both Kyrgyzstan and Kazakhstan',async()=>{
+  const requested=new Set<string>();
+  const feed=await getCentralAsiaFeed(async url=>{
+    const params=new URL(url).searchParams;
+    const host=params.get('host')!;
+    const area=params.get('area')!;
+    requested.add(`${host}:${area}`);
+    const city=area==='48'?'Bishkek':'Almaty';
+    const companies=area==='48'?['MEGA','O! (Nur Telecom)','Mashina.kg']:['Kcell','Example Systems','Kolesa.kz'];
+    return Response.json({items:companies.map((company,index)=>{
+      const id=String(Number(area)*100+index+1);
+      return {
+        id,name:'Software Engineer',employer:{name:company},area:{name:city},
+        alternate_url:`https://${host}/vacancy/${id}`,
+      };
+    })});
+  });
+  assert.deepEqual([...requested].sort(),['headhunter.kg:48','hh.kz:40']);
+  assert.deepEqual(new Set(feed.jobs.map(job=>job.motorsport?.country)),new Set(['Kazakhstan','Kyrgyzstan']));
+  assert.deepEqual(new Set(feed.jobs.map(job=>job.company)),new Set(['MEGA','O! (Nur Telecom)','Kcell','Example Systems']));
+  assert.equal(feed.jobs.length,4);
+  assert.equal(feed.sources.length,2);
 });

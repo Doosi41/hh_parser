@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Find verified IT vacancies across global technology and civil technology industries worldwide.">
 <meta name="theme-color" content="#101015" id="theme-color">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>GRIDJOBS — Global IT careers</title>
@@ -42,8 +43,8 @@
     <div class="catalog-tabs" role="group" aria-label="Job catalog">
       <button id="catalog-industry" type="button" aria-pressed="true">All industries</button>
       <button id="catalog-racing" type="button" aria-pressed="false">Motorsport</button>
-      <button id="catalog-regional" type="button" aria-pressed="false">HH</button>
       <button id="internships" type="button" aria-pressed="false">Internships</button>
+      <button id="catalog-regional" type="button" aria-pressed="false">HH · KG + KZ</button>
     </div>
     <div class="desk-bar">
       <button id="desk-profile" type="button">My workspace</button>
@@ -98,8 +99,12 @@
         <select id="job-order" aria-label="Sort"><option value="default">Default order</option><option value="date">Newest first</option><option value="salary">Highest salary</option><option value="match">Skill match</option></select>
         <label><input type="checkbox" id="hide-seen"><span>Hide viewed</span></label>
         <button type="button" id="save-search">Save search</button>
-        <div id="layouts"><button type="button" data-view="grid">Grid</button><button type="button" data-view="list">List</button><button type="button" data-view="map">Map</button></div>
+        <div id="layouts"><button type="button" data-view="grid">Grid</button><button type="button" data-view="map">Map</button></div>
       </div>
+      <aside class="ad-placeholder" aria-label="Ad space">
+        <span>Your ad could be here</span>
+        <a href="https://t.me/al_tarazii" target="_blank" rel="noopener noreferrer">For advertising or partnerships, contact us on Telegram ↗</a>
+      </aside>
       <small id="tools-message" role="status"></small>
       <div id="disciplines" class="disciplines" role="group" aria-label="Quick discipline filters"></div>
     </form>
@@ -200,6 +205,7 @@
   <form method="dialog" class="ad-panel">
     <button class="ad-close" aria-label="Close" autofocus>×</button>
     <h2 id="ad-title">Your ad<br><span>could be here</span></h2>
+    <a class="ad-contact" href="https://t.me/al_tarazii" target="_blank" rel="noopener noreferrer">For advertising or partnerships, contact us on Telegram ↗</a>
     <button class="ad-continue">Continue</button>
   </form>
 </dialog>

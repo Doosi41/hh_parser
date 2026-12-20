@@ -7,6 +7,7 @@ import {applySettings,loadSettings,saveSettings} from './customization/storage.j
 import type {CustomizationSettings} from './themes/registry.js';
 
 let appearance:CustomizationSettings=loadSettings();
+if(preferences.view==='list'){preferences.view='grid';store();}
 
 function byId<T extends HTMLElement = HTMLElement>(id:string) {
   return document.getElementById(id) as T;
@@ -298,8 +299,7 @@ function updateFacets() {
     return label;
   }));
   updateSkillSummary();
-  const shortcuts = catalog === 'industry' ? [['Software','Software Engineering'],['Cloud','Cloud & DevOps'],
-    ['Data & AI','Data & AI'],['Cybersecurity','Cybersecurity'],['Embedded','Embedded Systems'],['HPC','HPC']] :
+  const shortcuts = catalog === 'industry' ? [] :
     catalog === 'regional' ? [['Software','Software Engineering'],['Data','Data Science & Analytics'],
     ['Sales','Sales'],['Marketing','Marketing & Media'],['Early careers','Internships']] : [
     ['Software','Software Engineering'],['Data','Data Science & Analytics'],['Aerodynamics','Aerodynamics'],
@@ -1217,6 +1217,21 @@ document.defaultView?.addEventListener('popstate',()=>{
 });
 filters.onsubmit = event => event.preventDefault();
 filters.oninput = () => { page=1; draw(); };
+const filterPopovers=[...filters.querySelectorAll<HTMLDetailsElement>(
+  '.company-filter details,.experience-filter details,.skills-filter details',
+)];
+document.addEventListener('pointerdown',event=>{
+  if(!(event.target instanceof Node))return;
+  for(const popup of filterPopovers){
+    if(!popup.open)continue;
+    const content=popup.querySelector('.company-popover,.experience-options,.skills-popover');
+    const trigger=popup.querySelector('summary');
+    if(!content?.contains(event.target)&&!trigger?.contains(event.target))popup.open=false;
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape')for(const popup of filterPopovers)popup.open=false;
+});
 byId('all').onclick = () => tab(false);
 byId('saved').onclick = () => tab(true);
 companySearch.oninput = () => {

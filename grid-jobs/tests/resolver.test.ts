@@ -34,7 +34,7 @@ test('permits only HTTPS public URLs without credentials, IP literals, or non-de
 });
 
 test('strictly excludes prohibited employers and industries', () => {
-  for (const name of ['Bakai Bank','MBANK','Kaspi.kz','Kolesa.kz','Krisha.kz',
+  for (const name of ['Bakai Bank','MBANK','Kaspi.kz','Kolesa.kz','Krisha.kz','Mashina.kg',
     'Example Casino','Sportsbook Company','Music Streaming Inc','Film Studio',
     'Recording Label','iGaming Group','Mortgage Finance','Spotify','Банк Компаньон','МФО Акча Кредит']) {
     assert.equal(isBlacklistedEmployer(name),true,name);

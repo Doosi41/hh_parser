@@ -2,7 +2,7 @@ import { jobExcerpt } from './resolver/text.ts';
 import { motorsportCategories, racingEmployment, racingWork } from './motorsport.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { deduplicate } from './resolver/dedupe.ts';
-import { isTechJob, jobCountries, listingURL, type Feed, type HHCountry, type Job } from '../shared/types.ts';
+import { hhCountries, isTechJob, jobCountries, listingURL, type Feed, type HHCountry, type Job } from '../shared/types.ts';
 import { loadSource } from './sources.ts';
 import { requestPublic } from './resolver/http.ts';
 
@@ -50,4 +50,15 @@ export async function getRegionalFeed(download?: (url:string,headers?:Record<str
     return {jobs:[],sources:[{name:'HeadHunter',careers:'https://headhunter.kg/',provider:'HeadHunter public API',status:'unavailable',collected:0,verified:0,published:0,
       reason:error instanceof Error?error.message:'HeadHunter feed unavailable'}]};
   }
+}
+
+export async function getCentralAsiaFeed(download?: (url:string,headers?:Record<string,string>)=>Promise<Response>):Promise<Feed> {
+  const feeds=await Promise.all([
+    getRegionalFeed(download,hhCountries.kg),
+    getRegionalFeed(download,hhCountries.kz),
+  ]);
+  return {
+    jobs:deduplicate(feeds.flatMap(feed=>feed.jobs)),
+    sources:feeds.flatMap(feed=>feed.sources),
+  };
 }

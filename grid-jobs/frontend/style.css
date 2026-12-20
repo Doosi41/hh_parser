@@ -52,6 +52,8 @@ h1,h2,p{margin-top:0}h1{margin-bottom:16px;font:900 clamp(3.5rem,7vw,6.3rem)/.8 
 .board{padding-block:30px 58px}.board-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}h2{margin:0;font:800 clamp(2.2rem,4vw,3.2rem)/.9 var(--display);letter-spacing:.015em;text-transform:uppercase}#count{margin:0 0 2px;color:var(--muted);font-size:.83rem;text-align:right}
 .catalog-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.catalog-tabs button{min-height:35px;padding:0 13px;border:1px solid var(--line);border-radius:var(--radius-pill);background:transparent;color:var(--muted);font-size:.8rem;font-weight:700;transition:all .18s var(--ease)}.catalog-tabs button:hover{border-color:var(--ink);color:var(--ink)}.catalog-tabs button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--canvas)}
 #filters{margin:0 0 18px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:background .2s,border-color .2s}
+.ad-placeholder{display:grid;place-items:center;gap:8px;min-height:100px;margin:14px 0 0;padding:16px;border:1px dashed var(--subtle);border-radius:14px;background:var(--canvas);color:var(--muted);font-size:.82rem;font-weight:650;letter-spacing:.02em;text-align:center}
+.ad-placeholder a{color:var(--red);font-size:.78rem;font-weight:750;line-height:1.4;text-decoration:underline;text-underline-offset:3px}.ad-placeholder a:hover{color:var(--red-hover)}
 .search-line{display:flex;align-items:end;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--line)}.search-line label{flex:1}label{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:.7rem;font-weight:700;letter-spacing:.015em}
 input,select{width:100%;min-width:0;height:40px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);color:var(--ink);font-size:.86rem;transition:border-color .16s,background .2s,box-shadow .16s}input::placeholder{color:var(--subtle)}input:focus,select:focus{outline:0;border-color:#e24540;box-shadow:0 0 0 3px #e106001b}
 #reset,.secondary,.pages button{min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised);color:var(--ink);font-size:.8rem;font-weight:700;transition:background .18s,border-color .18s,transform .18s}.secondary:hover,.pages button:not(:disabled):hover,#reset:hover{border-color:var(--subtle);background:var(--surface);transform:translateY(-1px)}
@@ -288,6 +290,7 @@ html:has(#ad-dialog[open]){overflow:hidden}
 .ad-close:hover{background:#101114}
 #ad-title{margin:0 0 30px;font:800 clamp(1.55rem,7.5vw,2.75rem)/1.08 var(--body);letter-spacing:-.04em;text-transform:none}
 #ad-title span{color:#ff514c}
+.ad-contact{display:inline-flex;align-items:center;margin:-14px 0 24px;color:#ff817c;font-weight:700;line-height:1.45;text-decoration:underline;text-underline-offset:3px}
 .ad-continue{padding:12px 22px;border:0;border-radius:8px;background:var(--red);color:white;font-weight:700}
 .ad-continue:hover{background:var(--red-hover)}
 
@@ -542,6 +545,21 @@ html:has(#workspace[open]){overflow:hidden}
 }
 @media(min-width:1100px){.facets{grid-template-columns:repeat(7,minmax(0,1fr))}.facets>*{min-width:0}}
 @media(min-width:641px) and (max-width:1099px){.facets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){
+  .board{display:grid;grid-template-columns:minmax(270px,320px) minmax(0,1fr);column-gap:20px;align-items:start}
+  .board>.catalog-tabs,.board>.desk-bar,.board>#tracker,.board>.board-head{grid-column:1/-1}
+  #filters{grid-column:1;margin:0}
+  #results{grid-column:2;grid-template-columns:repeat(var(--grid-columns,2),minmax(0,1fr));width:100%;margin:0}
+  #empty,#retry,#pages{grid-column:2}
+  .facets{grid-template-columns:minmax(0,1fr)}
+  #filters .company-popover,#filters .experience-options,#filters .skills-popover{top:0;left:calc(100% + 12px)}
+  .search-line{display:grid;align-items:stretch;gap:8px}
+  .search-line label{width:100%}
+  .search-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .search-tools select{width:100%}
+  #save-search,#layouts{grid-column:1/-1}
+}
+@media(min-width:1500px){#results{grid-template-columns:repeat(var(--grid-columns,3),minmax(0,1fr))}}
 .stage-board article[draggable]{cursor:grab}
 .stage-board>div.over{outline:2px solid var(--red);outline-offset:-2px}
 .stage-board>div{min-height:130px}

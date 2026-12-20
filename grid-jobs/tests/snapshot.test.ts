@@ -3,35 +3,65 @@ import { test } from 'node:test';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import jobsHandler from '../backend/jobs-handler.ts';
 
-test('Vercel API reads a saved snapshot and does not crawl employer feeds per request',async()=>{
+test('Vercel API caches successful catalog responses in Redis',async()=>{
   const oldVercel=process.env.VERCEL;
   const oldURL=process.env.GRIDJOBS_SNAPSHOT_URL;
+  const oldRedisURL=process.env.UPSTASH_REDIS_REST_URL;
+  const oldRedisToken=process.env.UPSTASH_REDIS_REST_TOKEN;
   const oldFetch=globalThis.fetch;
   process.env.VERCEL='1';
   process.env.GRIDJOBS_SNAPSHOT_URL='https://raw.githubusercontent.com/Doosi41/hh_parser/gridjobs-data/grid-jobs/backend/data/catalog.snapshot.json';
+  process.env.UPSTASH_REDIS_REST_URL='https://redis.test';
+  process.env.UPSTASH_REDIS_REST_TOKEN='test-token';
   const listing='https://jobs.lever.co/acme/123';
   const validJob={id:'test:1',source:'Employer',title:'Software Engineer',company:'Acme',location:'Remote, Worldwide',tags:[],salary:'',date:'',url:listing,source_url:listing,original_url:listing,direct_apply_url:null,ats_provider:'Lever',resolution_status:'verified',is_verified:true,verified_at:new Date().toISOString()};
   const payload={generated_at:new Date().toISOString(),catalogs:{industry:{jobs:[validJob],sources:[{name:'Acme',status:'live'}]}}};
-  let reads=0;
-  globalThis.fetch=async input=>{
-    reads++;
+  const redis=new Map<string,string>();
+  let snapshotReads=0;
+  let redisReads=0;
+  let redisWrites=0;
+  globalThis.fetch=async (input,init)=>{
+    if(new URL(String(input)).origin==='https://redis.test'){
+      const command=JSON.parse(String(init?.body)) as string[];
+      if(command[0]==='GET'){
+        redisReads++;
+        return Response.json({result:redis.get(command[1]!)??null});
+      }
+      if(command[0]==='SET'){
+        redisWrites++;
+        redis.set(command[1]!,command[2]!);
+        return Response.json({result:'OK'});
+      }
+      throw new Error('Unexpected Redis command');
+    }
+    snapshotReads++;
     assert.equal(new URL(String(input)).hostname,'raw.githubusercontent.com');
     return Response.json(payload);
   };
   try {
-    const result=await new Promise<{status:number;body:Record<string,unknown>}>((resolve,reject)=>{
+    const request=()=>new Promise<{status:number;headers:Record<string,string>;body:Record<string,unknown>}>((resolve,reject)=>{
       const req={url:'/api/jobs?catalog=industry'} as IncomingMessage;
-      const res={status:0,writeHead(this:{status:number},status:number){this.status=status;return this;},end(this:{status:number},body:string){resolve({status:this.status,body:JSON.parse(body)});}} as unknown as ServerResponse & {status:number};
+      const res={status:0,headers:{} as Record<string,string>,writeHead(this:{status:number;headers:Record<string,string>},status:number,headers:Record<string,string>){this.status=status;this.headers=headers;return this;},end(this:{status:number;headers:Record<string,string>},body:string){resolve({status:this.status,headers:this.headers,body:JSON.parse(body)});}} as unknown as ServerResponse & {status:number;headers:Record<string,string>};
       void jobsHandler(req,res).catch(reject);
     });
+    const result=await request();
     assert.equal(result.status,200);
     assert.equal((result.body.jobs as unknown[]).length,1);
     assert.equal(result.body.snapshot_status,'fresh');
-    assert.equal(reads,1);
+    assert.equal(result.headers['X-GridJobs-Cache'],'MISS');
+    const cached=await request();
+    assert.equal(cached.status,200);
+    assert.equal(cached.headers['X-GridJobs-Cache'],'HIT');
+    assert.deepEqual(cached.body,result.body);
+    assert.equal(snapshotReads,1);
+    assert.equal(redisReads,2);
+    assert.equal(redisWrites,1);
   } finally {
     globalThis.fetch=oldFetch;
     if(oldVercel===undefined) delete process.env.VERCEL; else process.env.VERCEL=oldVercel;
     if(oldURL===undefined) delete process.env.GRIDJOBS_SNAPSHOT_URL; else process.env.GRIDJOBS_SNAPSHOT_URL=oldURL;
+    if(oldRedisURL===undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL=oldRedisURL;
+    if(oldRedisToken===undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN=oldRedisToken;
   }
 });
 
@@ -81,7 +111,7 @@ test('authenticated Vercel HH route attempts OAuth and reports the upstream erro
   let payload='';
   const res={writeHead(code:number){status=code;},end(body:string){payload=body;}} as unknown as ServerResponse;
   await jobsHandler({url:'/api/jobs?catalog=regional'} as IncomingMessage,res);
-  assert.equal(oauthRequests,1);
+  assert.equal(oauthRequests,2);
   assert.equal(status,503);
   assert.match(JSON.parse(payload).sources[0].reason,/token endpoint returned HTTP 401/);
 });

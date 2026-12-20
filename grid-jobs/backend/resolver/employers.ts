@@ -136,7 +136,7 @@ export const employers: Employer[] = [
 ];
 
 const bannedEmployers = [
-  'bakai bank','mbank','kaspi','kolesa','krisha','коммерческий банк',
+  'bakai bank','mbank','kaspi','kolesa','krisha','mashina','коммерческий банк',
   'банк компаньон','demirbank','banking','bank','banco','banque','banca','credit union','credit institution','microfinance',
   'mortgage','payday loan','lending','loan company','music','music streaming','record label','recording label','recording company','cinema','film studio','movie studio',
   'spotify','soundcloud','deezer','tidal','universal music','sony music','warner music','apple music',

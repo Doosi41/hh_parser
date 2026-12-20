@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
 import {readBundledCatalogSnapshot,readCatalogSnapshot,type CatalogSnapshot} from './catalog-snapshot.ts';
 import {verifiedJobURL,listingURL,matchesSearch,type JobSearch} from '../shared/types.ts';
+import {redisCommand,redisConfigured} from './redis.ts';
 
 interface Rules {
   filters:JobSearch[];following:string[];blocked:string[];seen:string[];
@@ -10,16 +11,14 @@ interface Rules {
 type Subscriptions=Rules & {known:string[]};
 const folder='.grid-private';
 async function storage(key:'backup'|'alerts',value?:unknown) {
-  const remote=process.env.UPSTASH_REDIS_REST_URL;
-  const token=process.env.UPSTASH_REDIS_REST_TOKEN;
-  if(remote && token && remote.startsWith('https://')){
+  if(redisConfigured()){
     const name='gridjobs:v1:'+key;
-    const r=await fetch(remote,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify(value===undefined?['GET',name]:['SET',name,JSON.stringify(value)])});
-    if(!r.ok)throw Error();
-    const {result,error}=await r.json();
-    if(error)throw Error();
-    return value===undefined && result ? JSON.parse(result):null;
+    const result=await redisCommand(value===undefined?['GET',name]:['SET',name,JSON.stringify(value)]);
+    if(value===undefined && result!==null && result!==undefined) {
+      if(typeof result!=='string')throw Error('Invalid Redis workspace value');
+      return JSON.parse(result);
+    }
+    return null;
   }
   if(process.env.VERCEL)throw Error('Private storage not configured');
   const file=folder+'/'+key+'.json';
