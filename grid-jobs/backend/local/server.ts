@@ -25,6 +25,8 @@ const files = new Map([
   ['/hh-skyline.png',['dist/hh-skyline.png','image/png']],
   ['/motorsport-start.png',['dist/motorsport-start.png','image/png']],
   ['/hero.webp',['dist/hero.webp','image/webp']],
+  ['/gridjobs-logo-dark.svg',['dist/gridjobs-logo-dark.svg','image/svg+xml']],
+  ['/gridjobs-logo-light.svg',['dist/gridjobs-logo-light.svg','image/svg+xml']],
 ]);
 
 for (const icon of Object.values(companyIcons)) {
