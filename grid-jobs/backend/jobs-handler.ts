@@ -1,7 +1,7 @@
 import {workspace} from './workspace-api.ts';
 import { vacancyDetails } from './resolver/details.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { hhCountries, isTechJob, listingURL, verifiedJobURL } from './types.ts';
+import { hhCountries, isTechJob, listingURL, verifiedJobURL } from '../shared/types.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
 import { getRegionalFeed } from './regional-feed.ts';
 import { getIndustryFeed } from './industry-feed.ts';
@@ -43,7 +43,7 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
       jobs:feed.jobs.filter(job=>job.source==='HeadHunter' && (!country || job.motorsport?.country === country.name)),
       sources:feed.sources.filter(source=>source.name==='HeadHunter')};
     const unavailable = !feed.jobs.length && feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
-    const hasAllowedListing=(job:import('./types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
+    const hasAllowedListing=(job:import('../shared/types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
       job.resolution_status==='source_only' && job.is_verified===false && job.original_url===null && job.direct_apply_url===null &&
       Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/));
     const visible = feed.jobs.filter(job=>(verifiedJobURL(job) || hasAllowedListing(job)) && (catalog==='racing' || isTechJob(job)) &&

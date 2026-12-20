@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type { Feed } from './types.ts';
+import type { Feed } from '../shared/types.ts';
 
 export type CatalogName = 'industry'|'regional'|'racing';
 export interface CatalogSnapshot {
@@ -7,7 +7,7 @@ export interface CatalogSnapshot {
   catalogs:Partial<Record<CatalogName,Feed>>;
 }
 
-const DEFAULT_SNAPSHOT_URL='https://raw.githubusercontent.com/Doosi41/hh_parser/gridjobs-data/grid-jobs/data/catalog.snapshot.json';
+const DEFAULT_SNAPSHOT_URL='https://raw.githubusercontent.com/Doosi41/hh_parser/gridjobs-data/grid-jobs/backend/data/catalog.snapshot.json';
 const MAX_SNAPSHOT_BYTES=8_000_000;
 let cache:{snapshot:CatalogSnapshot;until:number}|undefined;
 let pending:Promise<CatalogSnapshot>|undefined;

@@ -2,7 +2,7 @@ import type {IncomingMessage,ServerResponse} from 'node:http';
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
 import {readBundledCatalogSnapshot,readCatalogSnapshot,type CatalogSnapshot} from './catalog-snapshot.ts';
-import {verifiedJobURL,listingURL,matchesSearch,type JobSearch} from './types.ts';
+import {verifiedJobURL,listingURL,matchesSearch,type JobSearch} from '../shared/types.ts';
 
 interface Rules {
   filters:JobSearch[];following:string[];blocked:string[];seen:string[];
