@@ -3,8 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const projectRoot = __dirname;
+const repositoryRoot = path.resolve(projectRoot, '../..');
 try {
-  process.loadEnvFile(path.join(projectRoot, '.env'));
+  process.loadEnvFile(path.join(repositoryRoot, '.env'));
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
 }
