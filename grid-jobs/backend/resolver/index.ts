@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { applicationURL, type Job, type JobResolution } from '../types.ts';
+import { applicationURL, type Job, type JobResolution } from '../../shared/types.ts';
 import { atsCandidates, atsRef, type Candidate } from './ats.ts';
 import { headPublic, publicURL, requestPublic } from './http.ts';
 import { list, pageLinks, postingData, record, text } from './html.ts';

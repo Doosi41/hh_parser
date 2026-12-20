@@ -1,4 +1,4 @@
-import { isTechJob, jobExperience } from '../types.ts';
+import { isTechJob, jobExperience } from '../../shared/types.ts';
 import type { Candidate } from './ats.ts';
 import { pageLinks, record, text } from './html.ts';
 import { parsedJobs, readAllowed } from './index.ts';

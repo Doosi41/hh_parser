@@ -1,4 +1,4 @@
-import { applicationURL } from '../types.ts';
+import { applicationURL } from '../../shared/types.ts';
 import { atsRef } from './ats.ts';
 import { list, pageLinks, postingData, record, text } from './html.ts';
 import { companyKey } from './text.ts';

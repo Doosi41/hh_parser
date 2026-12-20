@@ -1,5 +1,5 @@
 import {portalCandidates,portals} from './portals.ts';
-import { applicationURL, candidateWorkEligibility, experienceRequirement, extractSkills, isTechJob, jobExperience, kyrgyzstanEligibility, reviewEligibility, type Job, type Feed } from '../types.ts';
+import { applicationURL, candidateWorkEligibility, experienceRequirement, extractSkills, isTechJob, jobExperience, kyrgyzstanEligibility, reviewEligibility, type Job, type Feed } from '../../shared/types.ts';
 import { atsCandidates, atsRef, type Candidate } from './ats.ts';
 import { headPublic } from './http.ts';
 import { parsedJobs, readAllowed, readATS } from './index.ts';

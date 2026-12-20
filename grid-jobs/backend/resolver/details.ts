@@ -1,6 +1,6 @@
 import {registeredEmployer} from './employers.ts';
 import {positionDescription} from './portals.ts';
-import {applicationURL,listingURL,type Job} from '../types.ts';
+import {applicationURL,listingURL,type Job} from '../../shared/types.ts';
 import {hhAccessToken} from '../sources.ts';
 import {atsCandidates,atsRef} from './ats.ts';
 import {postingData,record,text} from './html.ts';
