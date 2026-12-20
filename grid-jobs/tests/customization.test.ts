@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 // The browser build emits these modules before Node runs the tests.
 // @ts-expect-error generated browser module has no declaration file
-import {themePresets} from '../dist/themes/registry.js';
+import {themePresets} from '../dist/frontend/themes/registry.js';
 // @ts-expect-error generated browser module has no declaration file
-import {defaultSettings} from '../dist/customization/defaults.js';
+import {defaultSettings} from '../dist/frontend/customization/defaults.js';
 // @ts-expect-error generated browser module has no declaration file
-import {parseSettings,validateSettings} from '../dist/customization/validation.js';
+import {parseSettings,validateSettings} from '../dist/frontend/customization/validation.js';
 
 test('registers eleven unique card presets',()=>{
   assert.equal(themePresets.length,11);

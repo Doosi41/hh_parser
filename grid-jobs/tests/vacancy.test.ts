@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-expect-error browser modules are built before running tests
-import {splitDescription,cleanText,skillMatch,relatedJobs,publishedDate,convertPay,salaryLines,evidence} from '../dist/vacancy.js';
+import {splitDescription,cleanText,skillMatch,relatedJobs,publishedDate,convertPay,salaryLines,evidence} from '../dist/frontend/vacancy.js';
 
 const job={id:'a',title:'Backend Developer',company:'First',tags:[],skills_mentioned:['React','Python']};
 
@@ -41,7 +41,7 @@ test('uses calendar days and excludes unrelated positions from suggestions',()=>
 
 test('local recommendations prioritize distinctive matches, normalize aliases and explain gaps',async()=>{
   // @ts-expect-error built before tests
-  const {recommendations}=await import('../dist/vacancy.js');
+  const {recommendations}=await import('../dist/frontend/vacancy.js');
   const rows=[['Python'],['Python'],['Kubernetes'],['Python','SQL']].map((skills_mentioned,i)=>({...job,id:String(i),skills_mentioned}));
   const picks=recommendations(rows,'python, k8s');
   assert.deepEqual(picks[0].hits,['Kubernetes']);
