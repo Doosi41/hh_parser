@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { motorsportCategories, racingCountry, racingWork } from '../motorsport.ts';
-import { discoverRacingPostings, racingPostingURL } from '../resolver/racing.ts';
-import { racingSources } from '../resolver/racing-sources.ts';
-import { experienceRequirement } from '../types.ts';
+import { motorsportCategories, racingCountry, racingWork } from '../backend/motorsport.ts';
+import { discoverRacingPostings, racingPostingURL } from '../backend/resolver/racing.ts';
+import { racingSources } from '../backend/resolver/racing-sources.ts';
+import { experienceRequirement } from '../shared/types.ts';
 
 test('racing categories preserve technical, commercial and early careers roles', () => {
   assert.ok(motorsportCategories('Graduate Aerodynamics Engineer').includes('Graduate Programs'));

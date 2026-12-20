@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import jobs from '../jobs-handler.ts';
+import jobs from '../backend/jobs-handler.ts';
 
 test('private workspace rejects unauthorized requests and restores a large UTF-8 backup',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'grid-sync-'));

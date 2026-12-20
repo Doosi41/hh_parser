@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {vwLinks,vwPortal,vwPosting} from '../resolver/volkswagen.ts';
+import {vwLinks,vwPortal,vwPosting} from '../backend/resolver/volkswagen.ts';
 
 const path='/Volkswagen-Group-Services/job/Lisboa-Junior-AI-&-Data-Engineer-1200-246/1416736933/';
 const url=new URL(path+'?locale=en_US',vwPortal);

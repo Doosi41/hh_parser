@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getFeed } from '../job-feed.ts';
-import { isTechJob, verifiedJobURL } from '../types.ts';
-import { racingSources } from '../resolver/racing-sources.ts';
-import { racingPostingURL } from '../resolver/racing.ts';
-import { atsRef } from '../resolver/ats.ts';
+import { getFeed } from '../backend/job-feed.ts';
+import { isTechJob, verifiedJobURL } from '../shared/types.ts';
+import { racingSources } from '../backend/resolver/racing-sources.ts';
+import { racingPostingURL } from '../backend/resolver/racing.ts';
+import { atsRef } from '../backend/resolver/ats.ts';
 
 test('live feed contains current racing vacancies from multiple allowlisted employers', {timeout:90_000}, async () => {
   const feed = await getFeed();

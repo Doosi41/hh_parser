@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {portalRows} from '../resolver/portals.ts';
+import {portalRows} from '../backend/resolver/portals.ts';
 
 test('Amazon positions require a matching numeric ID on the employer origin',()=>{
   const job={job_path:'/en/jobs/123/software-engineer',id_icims:123,title:'Software Engineer',basic_qualifications:'<p>Python</p>'};

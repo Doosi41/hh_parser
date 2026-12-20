@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import jobsHandler from '../jobs-handler.ts';
+import jobsHandler from '../backend/jobs-handler.ts';
 
 test('Vercel API reads a saved snapshot and does not crawl employer feeds per request',async()=>{
   const oldVercel=process.env.VERCEL;
   const oldURL=process.env.GRIDJOBS_SNAPSHOT_URL;
   const oldFetch=globalThis.fetch;
   process.env.VERCEL='1';
-  process.env.GRIDJOBS_SNAPSHOT_URL='https://raw.githubusercontent.com/Doosi41/hh_parser/gridjobs-data/grid-jobs/data/catalog.snapshot.json';
+  process.env.GRIDJOBS_SNAPSHOT_URL='https://raw.githubusercontent.com/Doosi41/hh_parser/gridjobs-data/grid-jobs/backend/data/catalog.snapshot.json';
   const listing='https://jobs.lever.co/acme/123';
   const validJob={id:'test:1',source:'Employer',title:'Software Engineer',company:'Acme',location:'Remote, Worldwide',tags:[],salary:'',date:'',url:listing,source_url:listing,original_url:listing,direct_apply_url:null,ats_provider:'Lever',resolution_status:'verified',is_verified:true,verified_at:new Date().toISOString()};
   const payload={generated_at:new Date().toISOString(),catalogs:{industry:{jobs:[validJob],sources:[{name:'Acme',status:'live'}]}}};

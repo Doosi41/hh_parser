@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {uniqueListings,groupListings} from '../types.ts';
+import {uniqueListings,groupListings} from '../shared/types.ts';
 
 function listing(id:string,path:string,company='Modal',title='Solutions Architect') {
   return {job:{id,company,title},url:new URL(path,'https://example.org')};

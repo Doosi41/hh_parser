@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { employers, fetchEmployer } from '../resolver/employers.ts';
-import { atsRef } from '../resolver/ats.ts';
-import { verifiedJobURL } from '../types.ts';
+import { employers, fetchEmployer } from '../backend/resolver/employers.ts';
+import { atsRef } from '../backend/resolver/ats.ts';
+import { verifiedJobURL } from '../shared/types.ts';
 
 for (const name of ['GitLab','Sysdig','Supabase','Mad Devs']) {
   test(`live employer feed: ${name}`, {timeout:20_000}, async () => {
@@ -30,7 +30,7 @@ test('live SmartRecruiters policy is honored', {timeout:20_000}, async () => {
   const employer = employers.find(entry => entry.name === 'Devoteam')!;
   const response = await fetch('https://api.smartrecruiters.com/robots.txt',{signal:AbortSignal.timeout(7000)});
   assert.ok(response.ok);
-  const {robotsAllows} = await import('../resolver/index.ts');
+  const {robotsAllows} = await import('../backend/resolver/index.ts');
   if (robotsAllows(await response.text(),'/v1/companies/Devoteam/postings?limit=100')) {
     const feed = await fetchEmployer(employer);
     assert.equal(feed.status,'live');

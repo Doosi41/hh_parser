@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getRegionalFeed } from '../regional-feed.ts';
-import { hhCountries, listingURL } from '../types.ts';
+import { getRegionalFeed } from '../backend/regional-feed.ts';
+import { hhCountries, listingURL } from '../shared/types.ts';
 
 test('HeadHunter Kazakhstan vacancy links are accepted',()=>{
   assert.equal(listingURL('HeadHunter','https://hh.kz/vacancy/12345')?.hostname,'hh.kz');

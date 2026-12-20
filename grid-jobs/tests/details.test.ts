@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {descriptionText} from '../resolver/details.ts';
-import {atsCandidates} from '../resolver/ats.ts';
+import {descriptionText} from '../backend/resolver/details.ts';
+import {atsCandidates} from '../backend/resolver/ats.ts';
 
 test('full descriptions preserve lists and text beyond the preview',()=>{
   const body='Long description. '.repeat(100).trim();

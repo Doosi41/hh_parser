@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {matchesSearch,type JobSearch,type Job} from '../types.ts';
-import {alertMatches} from '../workspace-api.ts';
+import {matchesSearch,type JobSearch,type Job} from '../shared/types.ts';
+import {alertMatches} from '../backend/workspace-api.ts';
 const job:Job={id:'job1',source:'Employer',catalog:'industry',company:'Example',title:'Junior Python Developer',location:'Lisboa, Portugal',tags:[],salary:'',date:'2026-12-14T10:00:00Z',url:'https://jobs.example.org/1',original_url:'https://jobs.example.org/1',is_verified:true,resolution_status:'verified',verified_at:'2026-12-14T12:00:00Z',motorsport:{categories:['Data & AI'],work:'Hybrid',country:'Portugal'}};
 const filter:JobSearch={catalog:'industry',query:'Python example',country:'Europe',category:'Data & AI',companies:[],experience:['Junior'],skills:['Python'],work:'Hybrid',employment:'',days:0,internships:false,allSkills:true,unseen:true,order:'default'};
 test('saved searches use rolling age limits, skills and catalog restrictions',()=>{

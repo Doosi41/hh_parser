@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fetchEmployer, employers } from '../resolver/employers.ts';
-import { atsRef } from '../resolver/ats.ts';
-import { applicationURL, verifiedJobURL } from '../types.ts';
+import { fetchEmployer, employers } from '../backend/resolver/employers.ts';
+import { atsRef } from '../backend/resolver/ats.ts';
+import { applicationURL, verifiedJobURL } from '../shared/types.ts';
 
 const samples = [
   ['Mozilla','Greenhouse'],
@@ -45,7 +45,7 @@ test('live industry sources return current, direct employer or ATS job pages', {
 });
 
 test('SmartRecruiters is queried only when its current robots policy permits it', {timeout:20_000}, async () => {
-  const {robotsAllows} = await import('../resolver/index.ts');
+  const {robotsAllows} = await import('../backend/resolver/index.ts');
   const policy = await fetch('https://api.smartrecruiters.com/robots.txt',{signal:AbortSignal.timeout(7000)});
   assert.ok(policy.ok);
   const allowed = robotsAllows(await policy.text(),'/v1/companies/CERN/postings?limit=100');

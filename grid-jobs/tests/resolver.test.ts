@@ -4,16 +4,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { locationFilters, extractSkills, verifiedJobURL, type Job } from '../types.ts';
-import { atsCandidates, atsRef, type Candidate } from '../resolver/ats.ts';
-import { deduplicate } from '../resolver/dedupe.ts';
-import { loadHHHints } from '../resolver/headhunter.ts';
-import { publicAddress, publicURL, requestPublic, resolvePublicHost } from '../resolver/http.ts';
-import { fallback, matchScore, resolveJob, robotsAllows, type ResolverInput } from '../resolver/index.ts';
-import { ResolutionStore } from '../resolver/store.ts';
-import { isBlacklistedEmployer } from '../resolver/employers.ts';
-import { candidateWorkEligibility, reviewEligibility } from '../types.ts';
-import { jobIndustries } from '../industry-feed.ts';
+import { locationFilters, extractSkills, verifiedJobURL, type Job } from '../shared/types.ts';
+import { atsCandidates, atsRef, type Candidate } from '../backend/resolver/ats.ts';
+import { deduplicate } from '../backend/resolver/dedupe.ts';
+import { loadHHHints } from '../backend/resolver/headhunter.ts';
+import { publicAddress, publicURL, requestPublic, resolvePublicHost } from '../backend/resolver/http.ts';
+import { fallback, matchScore, resolveJob, robotsAllows, type ResolverInput } from '../backend/resolver/index.ts';
+import { ResolutionStore } from '../backend/resolver/store.ts';
+import { isBlacklistedEmployer } from '../backend/resolver/employers.ts';
+import { candidateWorkEligibility, reviewEligibility } from '../shared/types.ts';
+import { jobIndustries } from '../backend/industry-feed.ts';
 
 const job: ResolverInput = {
   id:'Remote OK:1',source:'Remote OK',title:'Senior Backend Developer', company:'Acme Inc',
@@ -79,7 +79,7 @@ test('candidate profile records explicit nationality requirements and leaves mis
 });
 
 test('industry expansion uses a verified live public ATS board and preserves individual job URLs', async () => {
-  const {employers:registry} = await import('../resolver/employers.ts');
+  const {employers:registry} = await import('../backend/resolver/employers.ts');
   for (const [company,provider] of [['Mozilla','Greenhouse'],['Sysdig','Lever'],['Supabase','Ashby'],['inDrive','Pinpoint']] as const) {
     const entry = registry.find(employer=>employer.name===company);
     assert(entry,`${company} missing from employer registry`);
@@ -317,7 +317,7 @@ test('SmartRecruiters uses the URL from active posting details and skips on-site
 });
 
 test('Hire.kg capture tracks publisher evidence independently of external destinations', async () => {
-  const {classifyHirePosting,discoverCareerLinks} = await import('../resolver/discovery.ts');
+  const {classifyHirePosting,discoverCareerLinks} = await import('../backend/resolver/discovery.ts');
   const url = 'https://hire.kg/ru/vakansiya-example-1';
   const data = {'@type':'JobPosting',url,hiringOrganization:{name:'Acme',
     url:'https://hire.kg/ru/kompaniya-acme-2',sameAs:['https://acme.com','https://www.instagram.com/acme']}};
@@ -333,8 +333,8 @@ test('Hire.kg capture tracks publisher evidence independently of external destin
 });
 
 test('local career adapters accept job-specific pages and preserve geographic priority', async () => {
-  const {careerURLs,publishedCareerJob} = await import('../resolver/careers.ts');
-  const {localJobPriority} = await import('../types.ts');
+  const {careerURLs,publishedCareerJob} = await import('../backend/resolver/careers.ts');
+  const {localJobPriority} = await import('../shared/types.ts');
   const source = {name:'O!',careers:'https://o.kg/ru/o-kompanii/job/professional/',adapter:'telecom' as const};
   const url = new URL('engineer',source.careers);
   assert.deepEqual(careerURLs(source,`<a href="${url.href}">Job</a><a href="/">Home</a>`,new URL(source.careers)),[url.href]);
@@ -345,7 +345,7 @@ test('local career adapters accept job-specific pages and preserve geographic pr
 });
 
 test('experience levels use explicit labels and support mixed levels', async () => {
-  const {jobExperience} = await import('../types.ts');
+  const {jobExperience} = await import('../shared/types.ts');
   assert.deepEqual(jobExperience({title:'Junior+/Middle Backend Developer',tags:[]}),['Junior','Middle']);
   assert.deepEqual(jobExperience({title:'Стажёр-разработчик',tags:[]}),['Internship']);
   assert.deepEqual(jobExperience({title:'Lead/Senior Data Engineer',tags:[]}),['Senior','Lead']);
@@ -353,7 +353,7 @@ test('experience levels use explicit labels and support mixed levels', async () 
 });
 
 test('Kyrgyzstan availability distinguishes explicit geography, restrictions and missing evidence', async () => {
-  const {kyrgyzstanEligibility} = await import('../types.ts');
+  const {kyrgyzstanEligibility} = await import('../shared/types.ts');
   assert.equal(kyrgyzstanEligibility('Remote Worldwide'),'eligible');
   assert.equal(kyrgyzstanEligibility('Remote Worldwide','Candidates must be based in Canada.'),'restricted');
   assert.equal(kyrgyzstanEligibility('Remote US Only'),'restricted');
