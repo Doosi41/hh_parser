@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { applicationURL, candidateWorkEligibility, experienceRequirement, extractSkills, kyrgyzstanEligibility, reviewEligibility, type Job } from '../types.ts';
+import { applicationURL, candidateWorkEligibility, experienceRequirement, extractSkills, kyrgyzstanEligibility, reviewEligibility, type Job } from '../../shared/types.ts';
 import { motorsportCategories, racingCountry, racingEmployment, racingWork } from '../motorsport.ts';
 import { atsCandidates, atsRef } from './ats.ts';
 import { list, pageLinks, postingData, record, text } from './html.ts';

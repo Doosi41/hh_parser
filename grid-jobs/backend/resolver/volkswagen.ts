@@ -1,4 +1,4 @@
-import { candidateWorkEligibility, experienceRequirement, extractSkills, isTechJob, kyrgyzstanEligibility, reviewEligibility, type Job } from '../types.ts';
+import { candidateWorkEligibility, experienceRequirement, extractSkills, isTechJob, kyrgyzstanEligibility, reviewEligibility, type Job } from '../../shared/types.ts';
 import { racingEmployment, racingWork } from '../motorsport.ts';
 import { pageLinks } from './html.ts';
 import { readAllowed } from './index.ts';
