@@ -15,10 +15,9 @@
     ]
   },
   "include": [
-    "*.ts",
-    "api/**/*.ts",
-    "local/**/*.ts",
-    "tools/**/*.ts",
+    "backend/**/*.ts",
+    "frontend/**/*.ts",
+    "shared/**/*.ts",
     "tests/**/*.ts"
   ]
 }

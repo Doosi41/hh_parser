@@ -18,4 +18,4 @@ if ! node_ready; then
 fi
 npm ci
 npm run build
-exec node --env-file-if-exists=.env local/server.ts
+exec node --env-file-if-exists=.env backend/local/server.ts
