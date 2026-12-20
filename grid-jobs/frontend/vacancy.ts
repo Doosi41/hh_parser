@@ -1,4 +1,4 @@
-import {extractSkills,jobExperience,type Job} from './types.js';
+import {extractSkills,jobExperience,type Job} from '../shared/types.js';
 import {t} from './language.js';
 
 const sections: [string,RegExp][] = [

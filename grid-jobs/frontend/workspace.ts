@@ -1,5 +1,5 @@
 import {listingSkills,profileSet} from './vacancy.js';
-import {type Job,type JobSearch,extractSkills} from './types.js';
+import {type Job,type JobSearch,extractSkills} from '../shared/types.js';
 import {t,locationLabel} from './language.js';
 
 export const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
