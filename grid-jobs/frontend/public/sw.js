@@ -1,5 +1,5 @@
 const cacheName='gridjobs-shell-v1';
-const shell=['/','/style.css','/browser.js','/icon-192.png','/manifest.webmanifest'];
+const shell=['/','/style.css','/browser.js','/icon-192.png','/manifest.webmanifest','/gridjobs-logo-dark.svg','/gridjobs-logo-light.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell))));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
