@@ -1,9 +1,10 @@
 import {workspace} from './workspace-api.ts';
 import { vacancyDetails } from './resolver/details.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { hhCountries, isTechJob, listingURL, verifiedJobURL } from '../shared/types.ts';
+import { hhCountries, isTechJob, regionalListingURL, verifiedJobURL } from '../shared/types.ts';
 import { isBlacklistedEmployer } from './resolver/employers.ts';
-import { getCentralAsiaFeed, getRegionalFeed } from './regional-feed.ts';
+import { deduplicate } from './resolver/dedupe.ts';
+import { getCentralAsiaFeed, getCentralAsiaHHFeed } from './regional-feed.ts';
 import { getIndustryFeed } from './industry-feed.ts';
 import { getFeed } from './job-feed.ts';
 import { readBundledCatalogSnapshot, readCatalogSnapshot, snapshotFeed, type CatalogName } from './catalog-snapshot.ts';
@@ -31,8 +32,9 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
       if (cached?.stale) staleCache = cached;
     }
     const requested = requestUrl.searchParams.get('catalog');
+    const hhOnly=requested==='hh';
     const country = requested === 'kg' || requested === 'kz' ? hhCountries[requested] : undefined;
-    const catalog:CatalogName = country || requested === 'regional' ? 'regional' : requested === 'industry' ? 'industry' : 'racing';
+    const catalog:CatalogName = country || requested === 'regional' || hhOnly ? 'regional' : requested === 'industry' ? 'industry' : 'racing';
     let feed;
     let snapshotStatus:string|undefined;
     let snapshotGeneratedAt:string|undefined;
@@ -42,14 +44,29 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
     const snapshotMode = process.env.VERCEL || process.env.GRIDJOBS_LIVE_LOCAL !== '1';
     if (country || authenticatedHH || !snapshotMode) {
       feed = catalog === 'regional'
-        ? country ? await getRegionalFeed(undefined,country) : await getCentralAsiaFeed()
+        ? hhOnly || authenticatedHH && snapshotMode && !country ? await getCentralAsiaHHFeed() : await getCentralAsiaFeed()
         : catalog === 'industry' ? await getIndustryFeed() : await getFeed();
+    }
+    if (!hhOnly && authenticatedHH && snapshotMode && !country && feed?.sources.some(source=>source.status==='live' || source.status==='cached')) {
+      try {
+        const snapshot=await (process.env.VERCEL?readCatalogSnapshot():readBundledCatalogSnapshot());
+        const saved=snapshotFeed(snapshot,'regional');
+        feed={
+          jobs:deduplicate([...saved.jobs.filter(job=>job.source!=='HeadHunter'),...feed.jobs]),
+          sources:[...saved.sources.filter(source=>source.name!=='HeadHunter'),...feed.sources],
+        };
+        snapshotGeneratedAt=snapshot.generated_at;
+        const age=Date.now()-Date.parse(snapshot.generated_at);
+        snapshotStatus=Number.isFinite(age)&&age<=30*60*60_000?'fresh':'stale';
+      } catch(error) {
+        console.error('Grid Jobs regional snapshot unavailable',error instanceof Error?error.message:'Unknown error');
+      }
     }
     if (!feed || ((authenticatedHH || country) && feed.sources.every(source => source.status === 'unavailable'))) {
       try {
         const snapshot = process.env.VERCEL ? await readCatalogSnapshot() : await readBundledCatalogSnapshot();
         const saved = snapshotFeed(snapshot, catalog);
-        if (!feed || saved.jobs.some(job => job.source === 'HeadHunter' && (!country || job.motorsport?.country === country.name))) {
+        if (!feed || saved.jobs.some(job=>job.catalog==='regional' && (!country || job.motorsport?.country===country.name))) {
           feed = saved;
           snapshotGeneratedAt = snapshot.generated_at;
           const age = Date.now() - Date.parse(snapshot.generated_at);
@@ -60,12 +77,10 @@ export default async function jobs(req: IncomingMessage, res: ServerResponse) {
       }
     }
     if(catalog==='regional') feed={...feed,
-      jobs:feed.jobs.filter(job=>job.source==='HeadHunter' && (!country || job.motorsport?.country === country.name)),
-      sources:feed.sources.filter(source=>source.name==='HeadHunter')};
+      jobs:feed.jobs.filter(job=>(!country || job.motorsport?.country === country.name) && (!hhOnly || job.source==='HeadHunter')),
+      sources:hhOnly?feed.sources.filter(source=>source.name==='HeadHunter'):feed.sources};
     const unavailable = !feed.jobs.length && feed.sources.every(entry => entry.status !== 'live' && entry.status !== 'cached');
-    const hasAllowedListing=(job:import('../shared/types.ts').Job)=>catalog==='regional' && job.source==='HeadHunter' &&
-      job.resolution_status==='source_only' && job.is_verified===false && job.original_url===null && job.direct_apply_url===null &&
-      Boolean(listingURL('HeadHunter',job.source_url ?? job.url)?.pathname.match(/^\/vacancy\/\d+\/?$/));
+    const hasAllowedListing=(job:import('../shared/types.ts').Job)=>catalog==='regional' && regionalListingURL(job)!==null;
     const visible = feed.jobs.filter(job=>(verifiedJobURL(job) || hasAllowedListing(job)) && (catalog==='racing' || isTechJob(job)) &&
       !isBlacklistedEmployer(job.company) && job.kyrgyzstan_eligibility!=='restricted' && job.candidate_work_eligibility!=='restricted');
     const detail = requestUrl.searchParams.get('detail');

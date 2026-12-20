@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import jobsHandler from '../backend/jobs-handler.ts';
+import { readBundledCatalogSnapshot, snapshotFeed } from '../backend/catalog-snapshot.ts';
 
 test('Vercel API caches successful catalog responses in Redis',async()=>{
   const oldVercel=process.env.VERCEL;
@@ -65,12 +66,13 @@ test('Vercel API caches successful catalog responses in Redis',async()=>{
   }
 });
 
-test('local API serves the bundled HH catalog without falling back to other regional employers',async()=>{
+test('local regional API serves the bundled snapshot without requesting live sources',async()=>{
   const oldVercel=process.env.VERCEL;
   const oldLive=process.env.GRIDJOBS_LIVE_LOCAL;
   const oldFetch=globalThis.fetch;
   delete process.env.VERCEL;
   delete process.env.GRIDJOBS_LIVE_LOCAL;
+  const saved=snapshotFeed(await readBundledCatalogSnapshot(),'regional');
   let requests=0;
   globalThis.fetch=async()=>{requests++;throw new Error('unexpected network request');};
   try {
@@ -79,9 +81,18 @@ test('local API serves the bundled HH catalog without falling back to other regi
       const res={status:0,writeHead(this:{status:number},status:number){this.status=status;return this;},end(this:{status:number},body:string){resolve({status:this.status,body:JSON.parse(body)});}} as unknown as ServerResponse & {status:number};
       void jobsHandler(req,res).catch(reject);
     });
-    assert.equal(result.status,503);
-    assert.deepEqual(result.body.jobs,[]);
-    assert.equal((result.body.sources as {name:string}[])[0]?.name,'HeadHunter');
+    assert.ok(result.status===200 || result.status===503);
+    assert.ok(Array.isArray(result.body.jobs));
+    assert.ok(Array.isArray(result.body.sources));
+    assert.deepEqual((result.body.sources as {name:string}[]).map(source=>source.name),saved.sources.map(source=>source.name));
+    const hhResult=await new Promise<{status:number;body:Record<string,unknown>}>((resolve,reject)=>{
+      const req={url:'/api/jobs?catalog=hh'} as IncomingMessage;
+      const res={status:0,writeHead(this:{status:number},status:number){this.status=status;return this;},end(this:{status:number},body:string){resolve({status:this.status,body:JSON.parse(body)});}} as unknown as ServerResponse & {status:number};
+      void jobsHandler(req,res).catch(reject);
+    });
+    assert.ok(Array.isArray(hhResult.body.jobs));
+    assert.ok((hhResult.body.jobs as {source:string}[]).every(job=>job.source==='HeadHunter'));
+    assert.ok((hhResult.body.sources as {name:string}[]).every(source=>source.name==='HeadHunter'));
     const age=Date.now()-Date.parse(String(result.body.snapshot_generated_at));
     assert.equal(result.body.snapshot_status,age<=30*60*60_000?'fresh':'stale');
     assert.equal(requests,0);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getCentralAsiaFeed, getRegionalFeed } from '../backend/regional-feed.ts';
+import { getCentralAsiaHHFeed, getRegionalFeed } from '../backend/regional-feed.ts';
 import { hhCountries, listingURL } from '../shared/types.ts';
 
 test('HeadHunter Kazakhstan vacancy links are accepted',()=>{
@@ -75,9 +75,9 @@ test('country tabs request the selected HH area and label cities outside the cap
   }
 });
 
-test('combined regional feed searches HeadHunter in both Kyrgyzstan and Kazakhstan',async()=>{
+test('combined HH source searches HeadHunter in both Kyrgyzstan and Kazakhstan',async()=>{
   const requested=new Set<string>();
-  const feed=await getCentralAsiaFeed(async url=>{
+  const feed=await getCentralAsiaHHFeed(async url=>{
     const params=new URL(url).searchParams;
     const host=params.get('host')!;
     const area=params.get('area')!;

@@ -2,7 +2,7 @@ import type {IncomingMessage,ServerResponse} from 'node:http';
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
 import {readBundledCatalogSnapshot,readCatalogSnapshot,type CatalogSnapshot} from './catalog-snapshot.ts';
-import {verifiedJobURL,listingURL,matchesSearch,type JobSearch} from '../shared/types.ts';
+import {verifiedJobURL,regionalListingURL,matchesSearch,type JobSearch} from '../shared/types.ts';
 import {redisCommand,redisConfigured} from './redis.ts';
 
 interface Rules {
@@ -37,7 +37,7 @@ export function alertMatches(snapshot:CatalogSnapshot,rules:Rules){
   for(const feed of Object.values(snapshot.catalogs))for(const j of feed?.jobs??[]){
     if(excluded.has(j.company))continue;
     if(!rules.following.includes(j.company)&&!rules.filters.some(s=>(!s.unseen||!seen.has(j.id))&&matchesSearch(j,s)))continue;
-    const url=verifiedJobURL(j)??(j.source==='HeadHunter'?listingURL(j.source,j.url):null);
+    const url=verifiedJobURL(j)??regionalListingURL(j);
     if(url)found.set(j.id,{title:j.company+' · '+j.title+' · '+j.location,url:url.href});
   }
   return found;

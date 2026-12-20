@@ -6,10 +6,12 @@ export const SETTINGS_KEY='gridjobs-appearance-v1';
 export function loadSettings():CustomizationSettings {
   try{return safeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)??'null'));}catch{return {...defaultSettings};}
 }
-export function saveSettings(settings:CustomizationSettings):void {
-  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{/* Storage may be unavailable. */}
+export function saveSettings(settings:CustomizationSettings):boolean {
+  let persisted=true;
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{persisted=false;}
   applySettings(settings);
   window.dispatchEvent(new CustomEvent('gridjobs:appearance',{detail:settings}));
+  return persisted;
 }
 export function applySettings(settings:CustomizationSettings):void {
   const root=document.documentElement;

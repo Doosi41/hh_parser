@@ -2,8 +2,8 @@ import {button,fit,markViewed,preferences,fresh,rank,rememberCatalog,renderMap,s
 import {syncTools} from './sync-client.js';
 import {recommendations,splitDescription,cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
 import {setupLanguage, locationLabel, t} from './language.js';
-import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, isInternship, jobLevels, matchesSearch, type JobSearch, listingURL, companyIcons, verifiedJobURL, type Feed, type Job } from '../shared/types.js';
-import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
+import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, isInternship, jobLevels, matchesSearch, type JobSearch, companyIcons, regionalListingURL, verifiedJobURL, hhCountries, type Feed, type Job } from '../shared/types.js';
+import {applySettings,loadSettings,saveSettings,SETTINGS_KEY} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
 let appearance:CustomizationSettings=loadSettings();
@@ -151,11 +151,13 @@ const teamIdentity:Record<string,{accent:string;soft:string;surface:string}> = {
 
 let jobs:Job[] = [];
 let showingSaved = false;
-type Catalog = 'racing' | 'regional' | 'industry' | 'internships';
+type Catalog = 'racing' | 'regional' | 'industry' | 'internships' | 'hh' | 'kg' | 'kz';
 function currentCatalog(): Catalog {
   const param = new URL(document.URL).searchParams.get('catalog');
   if (param === 'internships') return 'internships';
-  if (param === 'regional' || param === 'kz' || param === 'kg' || param === 'ru') return 'regional';
+  if (param === 'hh') return 'hh';
+  if (param === 'kg' || param === 'kz') return param;
+  if (param === 'regional' || param === 'ru') return 'regional';
   return param === 'racing' ? 'racing' : 'industry';
 }
 let catalog = currentCatalog();
@@ -169,7 +171,7 @@ function requestFeed(scope:Catalog):Promise<Feed> {
   if (pending) return pending;
   const request = (async()=>{
     if (scope === 'internships') {
-      const results = await Promise.allSettled((['industry','regional','racing'] as const).map(requestFeed));
+      const results = await Promise.allSettled((['industry','kg','kz','racing'] as const).map(requestFeed));
       const available = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
       if (!available.length) {
         throw new AggregateError(results.map(result => result.status === 'rejected' ? result.reason : undefined),
@@ -186,8 +188,10 @@ function requestFeed(scope:Catalog):Promise<Feed> {
       return data;
     }
     const catalogURL = scope === 'regional' ? '/api/jobs?catalog=regional' :
+      scope === 'kg' || scope === 'kz' ? `/api/jobs?catalog=${scope}` :
+      scope === 'hh' ? '/api/jobs?catalog=hh' :
       scope === 'industry' ? '/api/jobs?catalog=industry' : '/api/jobs';
-    const response = await fetch(catalogURL,{signal:AbortSignal.timeout(scope === 'regional' ? 50_000 : 28_000)});
+    const response = await fetch(catalogURL,{signal:AbortSignal.timeout(scope === 'regional' || scope === 'kg' || scope === 'kz' || scope === 'hh' ? 50_000 : 28_000)});
     if (!response.ok) throw new Error('Feed unavailable');
     const data = await response.json() as Feed;
     feeds.set(scope,{data,at:Date.now()});
@@ -242,10 +246,7 @@ function activeSaved() {
   return [...saved.values()].filter(job => job.motorsport && jobURL(job) && matchesCatalog(job));
 }
 function jobURL(job:Job):URL|null {
-  if (job.catalog==='regional' && job.source==='HeadHunter' && job.resolution_status==='source_only' && !job.is_verified) {
-    const url=listingURL('HeadHunter',job.source_url ?? job.url);
-    return url && /^\/vacancy\/\d+\/?$/.test(url.pathname) ? url : null;
-  }
+  if (job.catalog==='regional' && job.resolution_status==='source_only') return regionalListingURL(job);
   return verifiedJobURL(job);
 }
 function updateFacets() {
@@ -300,7 +301,7 @@ function updateFacets() {
   }));
   updateSkillSummary();
   const shortcuts = catalog === 'industry' ? [] :
-    catalog === 'regional' ? [['Software','Software Engineering'],['Data','Data Science & Analytics'],
+    catalog === 'regional' || catalog === 'hh' || catalog === 'kg' || catalog === 'kz' ? [['Software','Software Engineering'],['Data','Data Science & Analytics'],
     ['Sales','Sales'],['Marketing','Marketing & Media'],['Early careers','Internships']] : [
     ['Software','Software Engineering'],['Data','Data Science & Analytics'],['Aerodynamics','Aerodynamics'],
     ['Race engineering','Race Engineering'],['Marketing','Marketing & Media'],['Early careers','Internships'],
@@ -682,6 +683,9 @@ function card(variants:{job:Job;url:URL}[], index=0) {
 }
 function matchesCatalog(job:Job) {
   return catalog === 'internships' ? isInternship(job) :
+    catalog === 'hh' ? job.catalog === 'regional' && job.source === 'HeadHunter' :
+    catalog === 'kg' ? job.catalog === 'regional' && job.motorsport?.country === hhCountries.kg.name :
+    catalog === 'kz' ? job.catalog === 'regional' && job.motorsport?.country === hhCountries.kz.name :
     catalog === 'regional' ? job.catalog === 'regional' :
     catalog === 'industry' ? job.catalog === 'industry' : job.catalog !== 'regional' && job.catalog !== 'industry';
 }
@@ -1044,7 +1048,7 @@ function draw() {
     }
   }
   byId('board-title').textContent = t(showingSaved ? 'Saved vacancies' :
-    catalog === 'regional' ? 'HeadHunter vacancies' : catalog === 'industry' ? 'Global IT jobs' :
+    catalog === 'hh' ? 'HeadHunter vacancies' : catalog === 'regional' ? 'KG + KZ vacancies' : catalog === 'industry' ? 'Global IT jobs' :
       catalog === 'internships' ? 'Internship vacancies' : 'The job grid');
   byId('saved-count').textContent = String(activeSaved().length);
   byId('count').textContent = loading && !showingSaved ? '' : list.length ?
@@ -1052,7 +1056,7 @@ function draw() {
   const empty = byId('empty');
   empty.hidden = list.length > 0 || (loading && !showingSaved);
   empty.textContent = t(showingSaved ? (activeSaved().length ? 'No saved vacancies match these filters.' : 'Saved vacancies will appear here.') :
-    loading ? (catalog==='regional'?'Loading HeadHunter vacancies…':catalog==='internships'?'Loading internship listings…':'Loading vacancies from employers…') : failed ? (catalog==='regional'?'HeadHunter is temporarily unavailable.':catalog==='internships'?'Internship listings are temporarily unavailable.':'Employer feeds are temporarily unavailable.') :
+    loading ? (catalog==='hh'?'Loading HeadHunter vacancies…':catalog==='kg'?'Loading Kyrgyzstan vacancies…':catalog==='kz'?'Loading Kazakhstan vacancies…':catalog==='regional'?'Loading KG + KZ vacancies…':catalog==='internships'?'Loading internship listings…':'Loading vacancies from employers…') : failed ? (catalog==='hh'?'HeadHunter is temporarily unavailable.':catalog==='kg'?'Kyrgyzstan sources are temporarily unavailable.':catalog==='kz'?'Kazakhstan sources are temporarily unavailable.':catalog==='regional'?'KG + KZ sources are temporarily unavailable.':catalog==='internships'?'Internship listings are temporarily unavailable.':'Employer feeds are temporarily unavailable.') :
     jobs.length ? 'No vacancies match these filters.' : catalog==='internships' ? 'No internship opportunities are available right now.' : 'There are no verified vacancies available right now.');
   const pager = byId('pages');
   pager.hidden = pages < 2 || preferences.view==='map';
@@ -1078,15 +1082,16 @@ function tab(savedOnly:boolean) {
   draw();
 }
 function updateFeedStatus() {
-  const regional = catalog === 'regional';
+  const regional = catalog === 'regional' || catalog === 'kg' || catalog === 'kz';
+  const hh = catalog === 'hh';
   const internship = catalog === 'internships';
   const status = byId('feed-status');
-  if (loading) status.textContent = t(regional ? 'Checking HeadHunter' : internship ? 'Checking internship listings' : 'Checking employer feeds');
-  else if (failed) status.textContent = t(regional ? 'HeadHunter unavailable' : internship ? 'Internship listings unavailable' : 'Employer feeds unavailable');
+  if (loading) status.textContent = t(hh ? 'Checking HeadHunter' : catalog==='kg'?'Checking Kyrgyzstan sources':catalog==='kz'?'Checking Kazakhstan sources':regional ? 'Checking KG + KZ sources' : internship ? 'Checking internship listings' : 'Checking employer feeds');
+  else if (failed) status.textContent = t(hh ? 'HeadHunter unavailable' : catalog==='kg'?'Kyrgyzstan sources unavailable':catalog==='kz'?'Kazakhstan sources unavailable':regional ? 'KG + KZ sources unavailable' : internship ? 'Internship listings unavailable' : 'Employer feeds unavailable');
   else {
     const sources = feeds.get(catalog)?.data.sources ?? [];
     const active = sources.filter(source => source.status === 'live' || source.status === 'cached').length;
-    const provider = regional ? 'HeadHunter' : internship ? t('{n} sources',{n:active}) : t('{n} employer feeds',{n:active});
+    const provider = regional || internship ? t('{n} sources',{n:active}) : hh ? 'HeadHunter' : t('{n} employer feeds',{n:active});
     status.textContent = t('{n} vacancies',{n:jobs.length}) + ' · ' + provider;
   }
 }
@@ -1114,24 +1119,30 @@ async function load() {
   }
 }
 function updateCatalogHeading() {
-  const regional = catalog === 'regional';
+  const country=catalog==='kg'?'Kyrgyzstan':catalog==='kz'?'Kazakhstan':'';
+  const regional = catalog === 'regional' || Boolean(country);
+  const hh = catalog === 'hh';
   const industry = catalog === 'industry';
   const internship = catalog === 'internships';
   byId('catalog-hero').classList.toggle('hero-regional',regional);
   byId('catalog-hero').classList.toggle('hero-racing',catalog==='racing');
-  byId('catalog-eyebrow').textContent = t(regional ? 'HeadHunter vacancies' :
+  byId('catalog-eyebrow').textContent = t(country ? `${country} vacancies` : hh ? 'HeadHunter vacancies' : regional ? 'KG + KZ vacancies' :
     industry ? 'Global technology industries' : internship ? 'Internship opportunities' : 'Formula 1 & motorsport careers');
   byId('headline-prefix').textContent = t('WORK IN');
-  byId('headline-region').textContent = t(regional ? 'HEADHUNTER.' : industry ? 'TECH INDUSTRIES.' : internship ? 'INTERNSHIPS.' : 'MOTORSPORT.');
+  byId('headline-region').textContent = t(country ? country.toUpperCase()+'.' : hh ? 'HEADHUNTER.' : regional ? 'KYRGYZSTAN & KAZAKHSTAN.' : industry ? 'TECH INDUSTRIES.' : internship ? 'INTERNSHIPS.' : 'MOTORSPORT.');
   byId('catalog-description').textContent = t(regional
+    ? 'Browse IT vacancies from HeadHunter, official career pages, and local job communities.'
+    : hh
     ? 'Browse IT vacancies and apply directly on HeadHunter.'
     : industry
     ? 'Explore IT careers across aerospace, infrastructure, manufacturing, science, space and emerging technology.'
     : internship
     ? 'Find internships, trainee roles, placements and early-career programs across all catalogs.'
     : 'Find open roles across racing teams, championships and the companies behind them.');
-  document.title = 'GRIDJOBS — ' + t(regional ? 'HeadHunter vacancies' : industry ? 'Global IT jobs' : internship ? 'Internship opportunities' : 'Motorsport');
-  byId('catalog-regional').setAttribute('aria-pressed',String(regional));
+  document.title = 'GRIDJOBS — ' + t(country ? `${country} jobs` : hh ? 'HeadHunter vacancies' : regional ? 'KG + KZ vacancies' : industry ? 'Global IT jobs' : internship ? 'Internship opportunities' : 'Motorsport');
+  byId('catalog-hh').setAttribute('aria-pressed',String(hh));
+  byId('catalog-kg').setAttribute('aria-pressed',String(catalog==='kg'));
+  byId('catalog-kz').setAttribute('aria-pressed',String(catalog==='kz'));
   byId('catalog-industry').setAttribute('aria-pressed',String(industry));
   byId('catalog-racing').setAttribute('aria-pressed',String(catalog==='racing'));
   byId('internships').setAttribute('aria-pressed',String(internship));
@@ -1187,7 +1198,9 @@ byId('footer-saved').onclick = () => {
   focusVacancies();
 };
 
-for (const [id,scope] of [['catalog-racing','racing'],['catalog-regional','regional'],['catalog-industry','industry']] as const) {
+for (const [id,scope] of [
+  ['catalog-racing','racing'],['catalog-hh','hh'],['catalog-kg','kg'],['catalog-kz','kz'],['catalog-industry','industry'],
+] as const) {
   const button = byId(id);
   button.onclick = () => switchCatalog(scope);
   byId(`footer-${scope}`).onclick = event => {
@@ -1246,6 +1259,17 @@ byId('reset').onclick = () => {
 byId('retry').onclick = load;
 byId('theme-toggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 applySettings(appearance);
+function restoreAppearance(){
+  const next=loadSettings();
+  const changed=JSON.stringify(next)!==JSON.stringify(appearance);
+  appearance=next;
+  applySettings(appearance);
+  if(changed){pageSize=next.pageSize;page=1;draw();}
+}
+window.addEventListener('pageshow',restoreAppearance);
+window.addEventListener('storage',event=>{
+  if(event.key===SETTINGS_KEY || event.key===null)restoreAppearance();
+});
 window.addEventListener('gridjobs:appearance',event=>{
   const next=(event as CustomEvent<CustomizationSettings>).detail;
   if(next){appearance=next;pageSize=next.pageSize;page=1;applySettings(appearance);draw();}
@@ -1260,6 +1284,7 @@ setupLanguage(() => {
 updateThemeLabel();
 updateCatalogHeading();
 updateFacets();
+if (new URL(document.URL).searchParams.get('view') === 'saved') tab(true);
 void load();
 
 const adDialog = byId<HTMLDialogElement>('ad-dialog');

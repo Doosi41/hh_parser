@@ -12,6 +12,24 @@ test('saved searches use rolling age limits, skills and catalog restrictions',()
   assert.ok(!matchesSearch(job,{...filter,internships:true}));
   assert.ok(!matchesSearch(job,{...filter,skills:['C++']}));
 });
+test('HeadHunter searches include only HeadHunter jobs from the regional catalog',()=>{
+  const hh:Job={...job,id:'hh1',source:'HeadHunter',catalog:'regional',location:'Bishkek, Kyrgyzstan'};
+  const devkg:Job={...job,id:'devkg1',source:'DevKG',catalog:'regional',location:'Bishkek, Kyrgyzstan'};
+  const hhFilter:JobSearch={...filter,catalog:'hh',query:'',country:'',category:'',companies:[],experience:[],skills:[],work:'',employment:''};
+  assert.ok(matchesSearch(hh,hhFilter));
+  assert.ok(!matchesSearch(devkg,hhFilter));
+});
+test('country catalog searches keep Kyrgyzstan and Kazakhstan jobs separate',()=>{
+  const kg:Job={...job,id:'kg1',source:'DevKG',catalog:'regional',company:'KG employer',location:'Bishkek, Kyrgyzstan',
+    motorsport:{...job.motorsport!,country:'Kyrgyzstan'}};
+  const kz:Job={...job,id:'kz1',source:'HeadHunter',catalog:'regional',company:'KZ employer',location:'Almaty, Kazakhstan',
+    motorsport:{...job.motorsport!,country:'Kazakhstan'}};
+  const countryFilter={...filter,query:'',country:'',category:'',companies:[],experience:[],skills:[],work:'',employment:''};
+  assert.ok(matchesSearch(kg,{...countryFilter,catalog:'kg'}));
+  assert.ok(!matchesSearch(kz,{...countryFilter,catalog:'kg'}));
+  assert.ok(matchesSearch(kz,{...countryFilter,catalog:'kz'}));
+  assert.ok(!matchesSearch(kg,{...countryFilter,catalog:'kz'}));
+});
 test('internship catalog combines early-career roles independently of their source catalog',()=>{
   const internship:Job={...job,id:'intern1',title:'Software Engineering Internship Program'};
   const trainee:Job={...job,id:'trainee1',title:'Graduate Trainee - Data Engineering',catalog:'regional'};

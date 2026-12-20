@@ -4,10 +4,14 @@
   "git": { "deploymentEnabled": { "gridjobs-kyrgyzstan": false, "gridjobs-data": false } },
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/customize", "destination": "/customize.html" }],
+  "rewrites": [
+    { "source": "/customize", "destination": "/customize.html" },
+    { "source": "/sources", "destination": "/sources.html" }
+  ],
   "crons": [{ "path": "/api/alerts", "schedule": "15 6 * * *" }],
   "functions": {
     "api/alerts.mjs": { "maxDuration": 60 },
-    "api/jobs.mjs": { "maxDuration": 60 }
+    "api/jobs.mjs": { "maxDuration": 60 },
+    "api/sources.mjs": { "maxDuration": 10 }
   }
 }

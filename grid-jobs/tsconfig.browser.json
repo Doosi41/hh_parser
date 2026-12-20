@@ -6,5 +6,5 @@
     "outDir": "./dist",
     "types": []
   },
-  "include": ["frontend/browser.ts", "frontend/customize.ts", "shared/types.ts", "frontend/themes/**/*.ts", "frontend/customization/**/*.ts"]
+  "include": ["frontend/browser.ts", "frontend/customize.ts", "frontend/sources.ts", "shared/types.ts", "frontend/themes/**/*.ts", "frontend/customization/**/*.ts"]
 }

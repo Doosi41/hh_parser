@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Browse the job sources used by GRIDJOBS.">
+<meta name="theme-color" content="#101015">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+<title>GRIDJOBS — Sources</title>
+</head>
+<body class="sources-page">
+<a class="skip" href="#sources">Skip to sources</a>
+<header id="top" class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="/" aria-label="GridJobs home"><img class="brand-logo brand-logo-dark" src="/gridjobs-logo-dark.svg" alt="" aria-hidden="true"><img class="brand-logo brand-logo-light" src="/gridjobs-logo-light.svg" alt="" aria-hidden="true"></a>
+    <nav aria-label="Main navigation">
+      <a class="nav-link" href="/">Back to vacancies</a>
+      <label class="language-switch">
+        <span id="language-code" aria-hidden="true">EN</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+    </nav>
+  </div>
+</header>
+<main id="sources" class="shell source-directory">
+  <header class="source-heading">
+    <p class="eyebrow">GRIDJOBS DIRECTORY</p>
+    <h1>Sources used by GRIDJOBS</h1>
+    <p>Browse the configured employer career pages, job boards and public channels.</p>
+  </header>
+  <p class="source-note">A listed source may currently have no vacancies or be temporarily unavailable. Internships use the same feeds, filtered by listing type.</p>
+  <div class="source-search">
+    <label for="source-query">Search sources</label>
+    <input id="source-query" type="search" placeholder="Company, platform or provider" autocomplete="off">
+    <p id="source-count" role="status">Loading source directory…</p>
+  </div>
+  <div id="source-groups" aria-live="polite"></div>
+  <p id="source-empty" class="source-empty" hidden>No sources match your search.</p>
+</main>
+<footer class="shell footer">
+  <div class="footer-main">
+    <div class="footer-info">
+      <a class="brand" href="#top" aria-label="GridJobs home"><img class="brand-logo brand-logo-dark" src="/gridjobs-logo-dark.svg" alt="" aria-hidden="true"><img class="brand-logo brand-logo-light" src="/gridjobs-logo-light.svg" alt="" aria-hidden="true"></a>
+      <p>Independent global IT careers directory</p>
+      <nav class="footer-contacts" aria-labelledby="contact-title">
+        <strong id="contact-title">Contact the developer</strong>
+        <a href="https://t.me/al_tarazii" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+        <a href="https://www.instagram.com/ab.dussi/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      </nav>
+    </div>
+    <nav class="footer-links" aria-label="Vacancies">
+      <strong>Vacancies</strong>
+      <a href="/?catalog=industry#vacancies">All industries</a>
+      <a href="/?catalog=racing#vacancies">Motorsport</a>
+      <a href="/?catalog=hh#vacancies">HeadHunter</a>
+      <a href="/?catalog=kg#vacancies">Kyrgyzstan</a>
+      <a href="/?catalog=kz#vacancies">Kazakhstan</a>
+      <a href="/?catalog=internships#vacancies">Internships</a>
+      <a href="/?view=saved#vacancies">Saved vacancies</a>
+    </nav>
+    <nav class="footer-links" aria-label="Project">
+      <strong>Project</strong>
+      <a href="/sources">Sources</a>
+      <a href="/customize">Customize</a>
+      <a href="https://github.com/Doosi41/hh_parser" rel="noopener" target="_blank">GitHub ↗</a>
+      <a href="https://github.com/Doosi41/hh_parser/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/Doosi41/hh_parser/issues">Report an issue</a>
+    </nav>
+    <nav class="footer-links" aria-label="Authors">
+      <strong>Authors</strong>
+      <a href="https://abdussi-resume.vercel.app">Алтай Абдурахим ↗</a>
+      <a href="https://j-nursultan.vercel.app">Жоомартов Нурсултан ↗</a>
+    </nav>
+    <aside class="sponsor-slot">
+      <strong>Sponsor space</strong>
+      <span class="sponsor-logo">Your logo</span>
+    </aside>
+  </div>
+  <nav class="footer-bottom" aria-label="Footer navigation">
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+<script type="module" src="/sources.js"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@ GRIDJOBS собирает вакансии гоночных команд, раб
 
 ## Возможности
 
-- По умолчанию открыт общий каталог всех подключённых индустрий; каталоги Motorsport и HH доступны отдельно.
+- По умолчанию открыт общий каталог всех подключённых индустрий; каталоги Motorsport, HH, Кыргызстана и Казахстана доступны отдельно.
 - Общий каталог включает подтверждённые IT-вакансии из источников гражданских технологических отраслей и из существующих источников Formula 1 / motorsport.
 - Поиск и фильтры по работодателю, категории, стране, опыту и формату работы.
 - Избранное хранится в браузере пользователя.
@@ -35,9 +35,13 @@ PORT=4189 npm start
 | Каталог | URL |
 | --- | --- |
 | Motorsport | `/api/jobs` |
-| HH | `/api/jobs?catalog=regional` |
+| HeadHunter | `/api/jobs?catalog=hh` |
+| Kyrgyzstan | `/api/jobs?catalog=kg` |
+| Kazakhstan | `/api/jobs?catalog=kz` |
 | Industries | `/api/jobs?catalog=industry` |
-| Internships | UI catalog; combines internship and early-career vacancies from all three feeds |
+| Internships | UI catalog; combines internship and early-career vacancies across catalogs |
+
+The public source directory is available at `/sources`; it lists configured employer career pages, ATS boards, motorsport organizations, and separate KG and KZ sources, with source favicons. Kazakhstan also includes verified public job-board and company-career links; only sources shown in the vacancy API feed are currently parsed for vacancies. The directory remains available when vacancy feeds are temporarily offline. Internships reuse the same feeds with an internship filter.
 
 В API у каждой записи есть источник и статус разрешения ссылки. В ответе каталога доступны статусы и счётчики источников; Industry feed также возвращает число вакансий по категориям.
 
@@ -45,9 +49,9 @@ PORT=4189 npm start
 
 ## Обновление и проверка источников
 
-Вкладка HH объединяет технические объявления из публичного API HeadHunter по Кыргызстану и Казахстану (Бишкек, Ош, Алматы и другие регионы), включая вакансии любых компаний, публикующихся на HeadHunter, а не только операторов связи. Она открывает страницу самого объявления на `hh.kg`, `headhunter.kg` или `hh.kz`; такие ссылки помечены `source_only` и не считаются прямыми ссылками работодателя. При недоступности API каталог явно сообщает об ошибке и не подменяет вакансии компаниями из других источников. Запросы идут через SSRF-safe HTTP-клиент с таймаутом и лимитом параллелизма. Для HeadHunter укажите `HH_USER_AGENT` с контактной информацией в соответствии с требованиями API.
+Вкладка HeadHunter показывает только объявления из публичного API по Кыргызстану и Казахстану. Отдельные вкладки Кыргызстана и Казахстана объединяют технические вакансии соответствующей страны: HeadHunter, официальные карьерные страницы настроенных работодателей, региональные job-сайты и публичные Telegram-каналы, включая IT Jobs (DSML.KZ) для Казахстана. Каталог источников также содержит проверенные ссылки на дополнительные местные job-сайты и страницы карьеры, которые пока не парсятся автоматически. Публикации сверяются по странам, IT-профилю и списку исключённых работодателей; каналы не открывают произвольные ссылки из постов. Для объявлений с исходным листингом карточка ведёт на страницу источника и помечает ссылку как `source_only`, а не как прямую ссылку работодателя. Для HeadHunter укажите `HH_USER_AGENT` с контактной информацией в соответствии с требованиями API.
 
-Локально и на Vercel каталог HH обращается к API при наличии `HH_ACCESS_TOKEN` или пары `HH_CLIENT_ID` и `HH_CLIENT_SECRET`. На Vercel задайте переменные для Production и создайте новый deployment. Если первая страница недоступна, сервер проверяет сохранённые вакансии HH. Если запрос прервался на последующих страницах, сервер отдаёт полученные вакансии и указывает количество загруженных страниц в `sources[].reason`.
+Локально каталог обращается ко всем источникам при `GRIDJOBS_LIVE_LOCAL=1`. Vercel API читает агрегированный снапшот; при заданных учетных данных HeadHunter обновляет HH live через API и сохраняет в выдаче данные остальных источников из снапшота. Ежедневный workflow обновляет HeadHunter, официальные региональные карьерные страницы, DevKG, Hire.kg и Telegram previews. Если источник недоступен, его статус и причина отражаются отдельно в `sources`; остальные источники продолжают выдачу. HeadHunter использует публичный API и, при наличии, `HH_ACCESS_TOKEN` или пару `HH_CLIENT_ID` и `HH_CLIENT_SECRET`.
 
 Локальный API по умолчанию читает bundled snapshot для быстрого старта без сетевого обхода на пользовательский запрос. Для явной live-проверки источников включите `GRIDJOBS_LIVE_LOCAL=1`. Сборщик ограничивает параллелизм тремя HTTP-запросами, соблюдает доступные правила `robots.txt`, таймауты и ограничения источников. Постоянный локальный worker не запускается.
 

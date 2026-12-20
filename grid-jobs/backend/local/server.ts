@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import jobs from '../jobs-handler.ts';
+import sources from '../sources-handler.ts';
 import { companyIcons } from '../../shared/types.ts';
 
 if (!process.env.GRIDJOBS_SYNC_TOKEN) {
@@ -12,11 +13,14 @@ const files = new Map([
   ['/',['dist/index.html','text/html; charset=utf-8']],
   ['/customize',['dist/customize.html','text/html; charset=utf-8']],
   ['/customize.html',['dist/customize.html','text/html; charset=utf-8']],
+  ['/sources',['dist/sources.html','text/html; charset=utf-8']],
+  ['/sources.html',['dist/sources.html','text/html; charset=utf-8']],
   ['/style.css',['dist/style.css','text/css; charset=utf-8']],
   ['/types.js',['dist/shared/types.js','text/javascript; charset=utf-8']],
   ['/language.js',['dist/frontend/language.js','text/javascript; charset=utf-8']],
   ['/browser.js',['dist/browser.js','text/javascript; charset=utf-8']],
   ['/customize.js',['dist/customize.js','text/javascript; charset=utf-8']],
+  ['/sources.js',['dist/sources.js','text/javascript; charset=utf-8']],
   ['/themes/registry.js',['dist/frontend/themes/registry.js','text/javascript; charset=utf-8']],
   ['/customization/defaults.js',['dist/frontend/customization/defaults.js','text/javascript; charset=utf-8']],
   ['/customization/storage.js',['dist/frontend/customization/storage.js','text/javascript; charset=utf-8']],
@@ -48,6 +52,9 @@ createServer(async (req,res) => {
   const path = (req.url ?? '/').split('?')[0];
   if (path === '/api/jobs') {
     return jobs(req, res);
+  }
+  if (path === '/api/sources') {
+    return sources(req, res);
   }
   const file = files.get(path);
   if (file) {

@@ -11,6 +11,7 @@ export const sourceHomes = {
   HeadHunter: 'https://headhunter.kg/',
   'Hire.kg': 'https://hire.kg/ru/rabota',
   DevKG: 'https://devkg.com/ru/rabota',
+  Telegram: 'https://t.me/',
   'Hacker News': 'https://news.ycombinator.com/jobs',
 } as const;
 export type Source = keyof typeof sourceHomes;
@@ -105,6 +106,18 @@ export function extractSkills(title:string, tags:string[] = [], description = ''
 export function verifiedJobURL(job: Job): URL | null {
   if (job.resolution_status !== 'verified' || !job.is_verified || !job.verified_at) return null;
   return applicationURL(job.source,job.direct_apply_url ?? '') ?? applicationURL(job.source,job.original_url ?? '');
+}
+
+export function regionalListingURL(job:Job):URL|null {
+  if (job.catalog!=='regional' || job.resolution_status!=='source_only' || job.is_verified!==false ||
+      job.original_url!==null || job.direct_apply_url!==null) return null;
+  const url=listingURL(job.source,job.source_url ?? job.url);
+  if (!url) return null;
+  const valid = job.source==='HeadHunter' ? /^\/vacancy\/\d+\/?$/.test(url.pathname) :
+    job.source==='DevKG' ? /^\/(?:ru\/)?vakansiya-[a-z0-9%-]+-\d+$/i.test(url.pathname) :
+    job.source==='Hire.kg' ? /^\/(?:ru\/)?(?:vakansiya|jumush)-[a-z0-9%-]+-\d+$/i.test(url.pathname) :
+    job.source==='Telegram' ? /^\/(?:devkg|devkz_jobs|hirekg|it_jobs_kz)\/\d+$/.test(url.pathname) : false;
+  return valid ? url : null;
 }
 
 export interface Feed {
@@ -252,10 +265,17 @@ export const hhCountries = {
 export type HHCountry = typeof hhCountries[keyof typeof hhCountries];
 
 const reportCountries: readonly [string,RegExp][] = [
-  ['Kyrgyzstan',kyrgyzstanLocation], ['Kazakhstan',/\b(?:kazakhstan|almaty|astana)\b|казахстан|алматы|астана/i],
+  ['Kyrgyzstan',/\b(?:kyrgyzstan|kyrgyz republic|kg|bishkek|osh|karakol|tokmok|naryn|talas|batken|jalal[- ]?abad|cholpon[- ]?ata|kara[- ]?balta|balykchy|kant)\b|кыргызстан|киргизия|бишкек|ош|каракол|токмок|нарын|талас|баткен|жалал[- ]?абад|чолпон[- ]?ата|кара[- ]?балта|балыкчы|кант/i],
+  ['Kazakhstan',/\b(?:kazakhstan|kz|almaty|astana|shymkent|atyrau|aktau|aktobe|karaganda|pavlodar|kostanay|taraz|kyzylorda|turkistan|kokshetau|uralsk|oral|semey|oskemen|ust[- ]?kamenogorsk)\b|казахстан|алматы|астана|шымкент|атырау|актау|актобе|караганда|павлодар|костанай|тараз|кызылорда|туркестан|кокшетау|уральск|оральск|семей|оскемен|усть[- ]?каменогорск/i],
   ['Uzbekistan',/\b(?:uzbekistan|tashkent)\b|узбекистан|ташкент/i],
   ['United States',/\b(?:united states|usa|us)\b/i], ['Canada',/\bcanada\b/i],
   ['United Kingdom',/\b(?:united kingdom|uk)\b/i], ['Germany',/\bgermany\b/i],
+  ['Russia',/\b(?:russia|moscow|saint petersburg|st\.? petersburg)\b|россия|москва|санкт[- ]?петербург/i],
+  ['Georgia',/\b(?:georgia|tbilisi)\b|грузия|тбилиси/i], ['Armenia',/\b(?:armenia|yerevan)\b|армения|ереван/i],
+  ['Azerbaijan',/\b(?:azerbaijan|baku)\b|азербайджан|баку/i],
+  ['Tajikistan',/\b(?:tajikistan|dushanbe)\b|таджикистан|душанбе/i],
+  ['Turkmenistan',/\b(?:turkmenistan|ashgabat)\b|туркменистан|ашхабад/i],
+  ['Turkey',/\b(?:turkey|türkiye|istanbul|ankara)\b|турция|стамбул|анкара/i],
   ['India',/\bindia\b/i], ['Poland',/\bpoland\b/i], ['Ireland',/\bireland\b/i],
   ['Spain',/\bspain\b/i], ['France',/\bfrance\b/i], ['Netherlands',/\bnetherlands\b/i],
   ['Brazil',/\bbrazil\b/i], ['Mexico',/\bmexico\b/i], ['Australia',/\baustralia\b/i],
@@ -463,7 +483,7 @@ export function groupListings<T extends {job:{company:string;title:string}}>(ite
 }
 
 export interface JobSearch {
-  catalog:'industry'|'regional'|'racing'|'internships';
+  catalog:'industry'|'regional'|'racing'|'internships'|'hh'|'kg'|'kz';
   query:string; category:string; country:string; employment:string; work:string;
   companies:string[]; experience:string[]; skills:string[]; allSkills:boolean;
   days:number; internships:boolean; unseen:boolean; order:string;
@@ -476,7 +496,12 @@ export function jobLevels(job:Job) {
 }
 export function matchesSearch(job:Job,s:JobSearch,localNames:string[]=[],places=locationFilters(job.location,job.motorsport?.country),now=Date.now()) {
   const info=job.motorsport;
-  if (!info || (s.catalog==='internships' ? !isInternship(job) : (job.catalog ?? 'racing')!==s.catalog)) return false;
+  const matchesCatalog=s.catalog==='internships' ? isInternship(job) :
+    s.catalog==='hh' ? job.catalog==='regional' && job.source==='HeadHunter' :
+    s.catalog==='kg' ? job.catalog==='regional' && info?.country===hhCountries.kg.name :
+    s.catalog==='kz' ? job.catalog==='regional' && info?.country===hhCountries.kz.name :
+    (job.catalog ?? 'racing')===s.catalog;
+  if (!info || !matchesCatalog) return false;
   const age=now-Date.parse(job.date);
   if (s.days && !(age>=0 && age<=s.days*86400000)) return false;
   if ((s.internships || s.catalog==='internships') && !isInternship(job) &&

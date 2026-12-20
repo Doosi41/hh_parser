@@ -211,9 +211,9 @@ const hh: Load = async (download, regional) => {
   });
 };
 
-type ResearchSource = 'Hire.kg' | 'DevKG';
+type ResearchSource = 'Hire.kg' | 'DevKG' | 'Telegram';
 export function isResearchSource(source:Source): source is ResearchSource {
-  return source === 'Hire.kg' || source === 'DevKG';
+  return source === 'Hire.kg' || source === 'DevKG' || source === 'Telegram';
 }
 
 const adapters: Record<Exclude<Source,ResearchSource>,Load> = {
