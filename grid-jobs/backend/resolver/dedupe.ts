@@ -1,4 +1,4 @@
-import type { Job } from '../types.ts';
+import type { Job } from '../../shared/types.ts';
 import { atsRef } from './ats.ts';
 import { companyKey, normalized } from './text.ts';
 

@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import type { Job, JobResolution } from '../types.ts';
+import type { Job, JobResolution } from '../../shared/types.ts';
 
 export class ResolutionStore {
   private db: DatabaseSync;
