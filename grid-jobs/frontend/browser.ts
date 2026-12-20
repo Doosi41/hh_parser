@@ -2,7 +2,7 @@ import {button,fit,markViewed,preferences,fresh,rank,rememberCatalog,renderMap,s
 import {syncTools} from './sync-client.js';
 import {recommendations,splitDescription,cleanText,evidence,publishedDate,relatedJobs,renderPay,renderSections,salaryLines,skillMatch,translationControl} from './vacancy.js';
 import {setupLanguage, locationLabel, t} from './language.js';
-import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, isInternship, jobLevels, matchesSearch, type JobSearch, listingURL, companyIcons, verifiedJobURL, type Feed, type Job } from './types.js';
+import { kyrgyzstanEligibility, applicationURL, groupListings, uniqueListings, locationFilters, experienceLevels, experienceRequirement, extractSkills, isInternship, jobLevels, matchesSearch, type JobSearch, listingURL, companyIcons, verifiedJobURL, type Feed, type Job } from '../shared/types.js';
 import {applySettings,loadSettings,saveSettings} from './customization/storage.js';
 import type {CustomizationSettings} from './themes/registry.js';
 
