@@ -6,7 +6,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/customize", "destination": "/customize.html" },
-    { "source": "/sources", "destination": "/sources.html" }
+    { "source": "/sources", "destination": "/sources.html" },
+    { "source": "/authors", "destination": "/authors.html" },
+    { "source": "/partnership", "destination": "/partnership.html" },
+    { "source": "/career-guide", "destination": "/career-guide.html" }
   ],
   "crons": [{ "path": "/api/alerts", "schedule": "15 6 * * *" }],
   "functions": {

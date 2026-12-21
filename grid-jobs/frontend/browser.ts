@@ -20,6 +20,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag:K, text = '', classN
 }
 
 const filters = byId<HTMLFormElement>('filters');
+const adSpace = byId<HTMLElement>('ad-space');
 const query = byId<HTMLInputElement>('query');
 const companySearch = byId<HTMLInputElement>('company-search');
 const companyOptions = byId<HTMLDivElement>('company-options');
@@ -978,7 +979,9 @@ function scheduleBanner(){
 }
 window.addEventListener('scroll',scheduleBanner,{passive:true});
 window.addEventListener('resize',scheduleBanner);
+window.addEventListener('resize',syncAdHeight);
 window.addEventListener('gridjobs:appearance',scheduleBanner);
+window.addEventListener('gridjobs:appearance',syncAdHeight);
 reducedMotion.addEventListener('change',scheduleBanner);
 scheduleBanner();
 
@@ -995,6 +998,15 @@ const revealCards=new IntersectionObserver(entries=>{
     delay+=40;
   }
 });
+function syncAdHeight() {
+  const results=byId('results');
+  if(!window.matchMedia('(min-width:1100px)').matches){
+    adSpace.style.height='';
+    return;
+  }
+  const height=results.getBoundingClientRect().bottom-adSpace.getBoundingClientRect().top;
+  adSpace.style.height=height>100?`${height}px`:'';
+}
 function draw() {
   updateTracker();
   const state=searchState();
@@ -1073,6 +1085,7 @@ function draw() {
     return item;
   }
   pager.replaceChildren(button('← Previous',page-1,page===1),element('span',`${page} / ${pages}`),button('Next →',page+1,page===pages));
+  syncAdHeight();
 }
 function tab(savedOnly:boolean) {
   showingSaved = savedOnly;

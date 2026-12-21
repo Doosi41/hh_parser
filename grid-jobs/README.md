@@ -41,6 +41,8 @@ PORT=4189 npm start
 | Industries | `/api/jobs?catalog=industry` |
 | Internships | UI catalog; combines internship and early-career vacancies across catalogs |
 
+Project information pages are available at `/authors`, `/partnership`, and `/career-guide`.
+
 The public source directory is available at `/sources`; it lists configured employer career pages, ATS boards, motorsport organizations, and separate KG and KZ sources, with source favicons. Kazakhstan also includes verified public job-board and company-career links; only sources shown in the vacancy API feed are currently parsed for vacancies. The directory remains available when vacancy feeds are temporarily offline. Internships reuse the same feeds with an internship filter.
 
 В API у каждой записи есть источник и статус разрешения ссылки. В ответе каталога доступны статусы и счётчики источников; Industry feed также возвращает число вакансий по категориям.
