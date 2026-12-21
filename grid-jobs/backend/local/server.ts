@@ -35,6 +35,8 @@ const files = new Map([
   ['/customization/preview.js',['dist/frontend/customization/preview.js','text/javascript; charset=utf-8']],
   ['/hh-skyline.png',['dist/hh-skyline.png','image/png']],
   ['/motorsport-start.png',['dist/motorsport-start.png','image/png']],
+  ['/partnership-hero.png',['dist/partnership-hero.png','image/png']],
+  ['/sources-background.png',['dist/sources-background.png','image/png']],
   ['/hero.webp',['dist/hero.webp','image/webp']],
   ['/gridjobs-logo-dark.svg',['dist/gridjobs-logo-dark.svg','image/svg+xml']],
   ['/gridjobs-logo-light.svg',['dist/gridjobs-logo-light.svg','image/svg+xml']],
