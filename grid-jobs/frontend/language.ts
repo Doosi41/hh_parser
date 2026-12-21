@@ -86,7 +86,7 @@ const translations: Record<string, [string,string,string]> = {
   "Preview": ["Предпросмотр","Алдын ала қарау","Алдын ала көрүү"],
   "Your Brand Here": ["Здесь может быть ваш бренд","Мұнда сіздің брендіңіз болуы мүмкін","Бул жерде сиздин брендиңиз болушу мүмкүн"],
   "View Catalog": ["Открыть каталог","Каталогты ашу","Каталогду ачуу"],
-  "© 2025 GridJobs. All rights reserved.": ["© 2025 GridJobs. Все права защищены.","© 2025 GridJobs. Барлық құқықтар қорғалған.","© 2025 GridJobs. Бардык укуктар корголгон."],
+  "© 2026 GridJobs. All rights reserved.": ["© 2026 GridJobs. Все права защищены.","© 2026 GridJobs. Барлық құқықтар қорғалған.","© 2026 GridJobs. Бардык укуктар корголгон."],
   "GRIDJOBS / PARTNERSHIPS": ["GRIDJOBS / ПАРТНЁРСТВО","GRIDJOBS / СЕРІКТЕСТІК","GRIDJOBS / ӨНӨКТӨШТҮК"],
   "Advertising & partnerships": ["Реклама и сотрудничество","Жарнама және серіктестік","Жарнама жана өнөктөштүк"],
   "A practical IT job directory for global roles and Central Asia. Reach out if you want to advertise, support the project or suggest a source.": [
